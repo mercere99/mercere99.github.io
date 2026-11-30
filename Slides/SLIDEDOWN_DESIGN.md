@@ -691,7 +691,7 @@ These questions should remain visible until explicitly resolved:
 1. Resolved: `.psl` is canonical and `.sd` remains supported as a legacy extension, including in VS Code.
 2. Resolved in Phase 3: retain 6px rectangle and 12px textbox defaults for compatibility; use round=0 for square corners.
 3. Should a later phase add symbolic named layers on top of the implemented numeric `{z=number}` and `front/back/forward/backward` vocabulary?
-4. Phase 3 supports whole-table, header/body, even-row, and column width/alignment controls; individual row/cell selectors remain a future design question.
+4. Tables support whole-table, header/body, even-row, and column width/alignment controls. A one-based `label[row,col]` selector supports showing and hiding cell contents. Should future operations also address whole rows or replace cell text?
 5. Which module/build tooling best preserves a simple single-file release?
 6. Should the development core use JavaScript with JSDoc types, TypeScript, or eventually C++/Wasm?
 7. What is the trust model for remote decks, links, embeds, and imported templates?

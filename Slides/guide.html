@@ -295,6 +295,26 @@ inline markup and <code>${…}</code>:</p>
 |:--------|:-------:|------:|
 | Bullet  | `- x`   | left  |
 | Bold    | `**b**` | center|</code></pre>
+<p><strong>Reveal individual cells.</strong> Write the complete table and add
+<code>{cells=hidden}</code> to start with a blank grid. Hidden contents reserve
+their full space, including wrapped lines. Column widths and row heights stay
+fixed as cells appear, and the grid and background fills stay visible.</p>
+<pre><code>[terms] {cells=hidden} | Concept | Meaning |
+|---|---|
+| Feedback | Information about the result of an action |
+...
+!anim terms[1,1] show 0s
+!anim terms[1,2] show 0s
+...
+!anim terms[2,1] show
+...
+!anim terms[2,2] show</code></pre>
+<p>The first click shows both headings instantly. The next two clicks reveal
+the concept and its meaning separately. In <code>label[row,col]</code>, rows
+and columns start at 1. A header counts as row 1, and numbering skips the
+Markdown separator. Use <code>hide</code> to hide a revealed cell.</p>
+<p>To open with the headings visible, use <code>{cells=body-hidden}</code> and
+omit the first pause and its two commands. The default is <code>cells=visible</code>.</p>
 <hr />
 <h2 id="revealing-content-step-by-step">4. Revealing content step by
 step</h2>
@@ -500,7 +520,8 @@ s</strong>.</p>
 <tbody>
 <tr>
 <td style="text-align: left;"><code>hide</code> / <code>show</code></td>
-<td style="text-align: left;">Fade out / fade in</td>
+<td style="text-align: left;">Fade an element out or in. Target
+<code>label[row,col]</code> to fade one table cell’s contents.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>move (x, y)</code></td>

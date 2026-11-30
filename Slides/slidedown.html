@@ -561,6 +561,8 @@ kbd{font-family:var(--mono);font-size:11px;background:var(--panel2);border:1px s
       <tr><td>headerfill / headertext<br>bodyfill / bodytext / stripe</td><td>Header colors, body colors, and fill for even body rows. CSS colors and document-palette names work.</td></tr>
       <tr><td>pad / valign / w / size / font</td><td>Cell padding and vertical alignment; table width and typography. Use explicit px for lengths.</td></tr>
       <tr><td>colwidths=(40%,60%)<br>colalign=(left,right)</td><td>One entry per column. Widths accept percentages, pixels, or auto. Column alignment overrides align, which overrides Markdown alignment.</td></tr>
+      <tr><td>cells=hidden<br>cells=body-hidden</td><td>Start with a blank grid, or show only the header. Each cell reserves space for its full contents. The default is <code>cells=visible</code>.</td></tr>
+      <tr><td>!anim results[2,1] show<br>!anim results[2,1] hide 0.3s</td><td>Fade the contents of one cell in or out. Count rows and columns from 1, including the header. Put <code>...</code> before a reveal to wait for a click.</td></tr>
       <tr><td>!anim results headerfill blue 0.5s<br>!anim results rules rows</td><td>Colors and lengths interpolate; font, align, valign, rules, colwidths, and colalign change instantly with no duration (or 0s).</td></tr>
     </table>
     <p class="sub">Explicit <code>textcolor</code> works on ordinary text as well as shape text. Rectangles retain 6px corners and text boxes 12px; <code>round=0</code> makes square corners. Use <code>!anim target w 400px</code> for width, <code>h</code> for image/video/embed height, and <code>textsize</code> for font size. Chart data/palette and media sources/playback flags remain creation-time properties; unsupported animations produce warnings.</p>
@@ -1281,6 +1283,7 @@ defineProperties("rules","rules",["table"],"discrete","all");
 defineProperties("headerfill headertext bodyfill bodytext stripe","color",["table"],"color","table theme");
 defineProperties("colwidths","widths",["table"],"discrete","auto");
 defineProperties("colalign","aligns",["table"],"discrete","Markdown alignment");
+defineProperties("cells","cells",["table"],null,"visible");
 for(const name of ["color","fill","thick","size"]) PROPERTY_SCHEMA[name].staticKinds=["chart"];
 Object.assign(PROPERTY_SCHEMA.headerfill,{default:"rgba(31,111,107,.13)"});
 Object.assign(PROPERTY_SCHEMA.headertext,{default:"inherit"});
@@ -1296,6 +1299,7 @@ function propertyApplies(spec,item){
 const PROPERTY_ENUMS={
   align:["left","center","right","justify"], valign:["top","middle","bottom"],
   anchor:["center","top-left"], rules:["all","rows","columns","none"],
+  cells:["visible","hidden","body-hidden"],
   boolean:["0","1","on","off","true","false"]
 };
 function propertyValueValid(spec,value,palette){
@@ -1601,7 +1605,7 @@ function parseSlide(body, slideIndex, warnings, vars, lnOff=0, sourceBases=[]){
     }
 
     // --- animation lines ---
-    if((m=line.match(/^!anim\s+(@?[\w-]+)\s+(\w+)\s*(.*)$/i))){
+    if((m=line.match(/^!anim\s+(@?[\w-]+(?:\[[^\]]*\])?)\s+(\w+)\s*(.*)$/i))){
       if(cur().tagOps.length){
         warnings.push(`${where(lnNo)}: put >>> or ... after !tag before animating its new membership`);
         continue;
@@ -1616,6 +1620,10 @@ function parseSlide(body, slideIndex, warnings, vars, lnOff=0, sourceBases=[]){
         }
         cur().anims.push(a);
       }
+      continue;
+    }
+    if(/^!anim\s+@?[\w-]+\s*\[/i.test(line)){
+      warnings.push(`${where(lnNo)}: use !anim table[row,col] show or hide with positive row and column numbers`);
       continue;
     }
     // --- background (optional {dim=..,tint=..} via style prefix) ---
@@ -1806,6 +1814,18 @@ function extractPrefixes(line,namedStyles,warnings,whereStr){
 
 function parseAnim(target, verb, argsRaw, warnings, whereStr, vars){
   const bad=msg=>{warnings.push(`${whereStr}: ${msg}`); return null;};
+  let cell;
+  if(target.includes("[")){
+    const match=/^([\w-]+)\[\s*(\d+)\s*,\s*(\d+)\s*\]$/.exec(target);
+    if(target.startsWith("@")) return bad("a cell selector requires one labeled table");
+    if(!match) return bad("use table[row,col] with positive row and column numbers");
+    const row=Number(match[2]), col=Number(match[3]);
+    if(!Number.isSafeInteger(row)||!Number.isSafeInteger(col)||row<1||col<1)
+      return bad("table cell row and column must be positive integers starting at 1");
+    if(verb!=="show"&&verb!=="hide") return bad("table cell animations support show and hide");
+    target=match[1];
+    cell={row,col};
+  }
   if(verb==="textstyle"){
     const duration=argsRaw.match(/\s+([+-]?(?:\d+(?:\.\d*)?|\.\d+))s\s*$/i);
     if(duration&&Number(duration[1])!==0) return bad("textstyle is discrete; omit the duration or use 0s");
@@ -1846,7 +1866,9 @@ function parseAnim(target, verb, argsRaw, warnings, whereStr, vars){
     return bad(`invalid ${verb} value “${args}” (${spec.type})`);
   if(verb==="textsize"&&!propertyValueValid(PROPERTY_SCHEMA.size,args,vars.__palette)) return bad("textsize needs a non-negative size");
   switch(verb){
-    case "hide": case "show": return args ? bad(`${verb} takes only an optional duration`) : {target,verb,dur};
+    case "hide": case "show":
+      if(args) return bad(`${verb} takes only an optional duration`);
+      return cell ? {target,verb,dur,cell} : {target,verb,dur};
     case "path":{ const p=pairs(args); if(p.length<2) return bad("path needs (ctrlx,ctrly) (destx,desty)");
       return {target,verb,dur,cxp:cvx(p[0][0],vars),cyp:cvy(p[0][1],vars),x:cvx(p[1][0],vars),y:cvy(p[1][1],vars)}; }
     case "enter": case "exit":{
@@ -1938,6 +1960,19 @@ function validateSlideAnimations(slide, warnings, slideIndex){
       for(const item of targets){
         const kind=item.kind, subject=a.target.startsWith("@")
           ? `${kind} in ${describe(a.target)}` : `${kind} “${a.target}”`;
+        if(a.cell){
+          if(kind!=="table"){
+            warnings.push(`${at}: cell selector requires a table, found ${subject}`);
+            a.invalid=true; continue;
+          }
+          const {row,col}=a.cell;
+          const cells=item.head && row===1 ? item.head : item.rows[row-(item.head?2:1)];
+          if(!cells || col>cells.length){
+            warnings.push(`${at}: cell [${row},${col}] does not exist on ${subject}`);
+            a.invalid=true;
+          }
+          continue;
+        }
         const spec=PROPERTY_SCHEMA[a.verb];
         if(spec && a.verb!=="size" && (!propertyApplies(spec,item) || (spec.staticKinds?.includes(kind)) ||
           (a.verb==="thick"&&![...SHAPE_KINDS,"code","table"].includes(kind)) ||
@@ -2165,7 +2200,11 @@ function buildTable(it,flow,absLayer,palette){
     const tr=document.createElement("tr");
     cells.forEach((c,ci)=>{
       const el=document.createElement(tag);
-      el.innerHTML=inlineMd(c,palette);
+      // Only the contents fade. The cell still draws its grid and sizes to the full text.
+      const content=document.createElement("span");
+      content.innerHTML=inlineMd(c,palette);
+      if(d.style.cells==="hidden" || (d.style.cells==="body-hidden" && tag==="td")) content.style.visibility="hidden";
+      el.appendChild(content);
       const al=d.aligns&&d.aligns[ci]; if(al) el.style.textAlign=al;
       tr.appendChild(el);
     });
@@ -2678,6 +2717,17 @@ function makeItemAnim(a, render, warnings, it){
   const el=it.el;
   const EZ=EASINGS[a.ease] || (a.verb==="enter"&&a.effect==="drop" ? EASINGS.bounce : undefined);
   const T=(dur,fn)=>new Tween(dur,fn,EZ);
+  if(a.cell){
+    const content=it.inner.rows[a.cell.row-1].cells[a.cell.col-1].firstElementChild;
+    const from=content.style.visibility==="hidden" ? 0 : 1, to=a.verb==="show" ? 1 : 0;
+    const apply=opacity=>{
+      // Inherit visibility when shown so hiding the whole table still hides its cells.
+      content.style.visibility=opacity<=0 ? "hidden" : "";
+      content.style.opacity=opacity>0 && opacity<1 ? String(opacity) : "";
+    };
+    if(a.dur===0){ apply(to); return null; }
+    return T(a.dur,t=>apply(from+(to-from)*t));
+  }
   if(a.property){
     const spec=PROPERTY_SCHEMA[a.verb], name=a.verb, tgt=it.foBody||it.img||it.inner||el;
     const apply=value=>{
@@ -4751,13 +4801,18 @@ Skipped when advancing &mdash; but reachable from the overview (v) or a thumbnai
 !anim arc point 3 (\${dia.cx - 30}, \${dia.cy + 50})
 ---
 ### Tables
-Markdown pipe tables, with optional alignment markers and reusable styles:
-[tour_table] {w=1000px, headerfill=#1f6f6b, headertext=white, stripe=#e8f1ef, pad=12px, colwidths=(30%,45%,25%)} | Feature | Syntax | Alignment |
+Each click reveals a row of the table.
+[tour_table] {cells=body-hidden, w=1000px, headerfill=#1f6f6b, headertext=white, stripe=#e8f1ef, pad=12px, colwidths=(30%,45%,25%)} | Feature | Syntax | Alignment |
 |:--------|:------:|----------:|
 | Bullets | \`- item\` | left |
 | **Bold** & *italic* | \`**b**\` \`*i*\` | center |
 | Variables | slide \${slide_num} of \${num_slides} | right |
+!foreach row 2 4
 ...
+!foreach col 1 3
+!anim tour_table[\${row},\${col}] show
+!endfor
+!endfor
 !anim tour_table headerfill #4a6fb3 0.5s
 !anim tour_table rules rows
 ---
@@ -4877,7 +4932,8 @@ const INSERTS={
   table: async()=>{ const v=await showDialog("Insert table",[
       {key:"cols",label:"Columns",value:"3"},{key:"rows",label:"Body rows",value:"2"},
       {key:"lbl",label:"Label (optional)",placeholder:"results"},
-      {key:"rules",label:"Interior rules",type:"select",options:[["all","Rows and columns"],["rows","Rows only"],["columns","Columns only"],["none","None"]]},
+      {key:"cells",label:"Initially visible cells",type:"select",value:"visible",options:[["visible","All cells"],["body-hidden","Header only"],["hidden","None (blank grid)"]]},
+      {key:"rules",label:"Interior rules",type:"select",value:"all",options:[["all","Rows and columns"],["rows","Rows only"],["columns","Columns only"],["none","None"]]},
       {key:"headerfill",label:"Header fill",placeholder:"#1f6f6b"},
       {key:"headertext",label:"Header text",placeholder:"white"},
       {key:"pad",label:"Cell padding",placeholder:"12px"},
@@ -4887,7 +4943,7 @@ const INSERTS={
     const row=f=>"| "+Array.from({length:c},f).join(" | ")+" |";
     const lines=[row((_,i)=>"Header "+(i+1)), row(()=>":---"),
                  ...Array.from({length:r},()=>row(()=>"…"))];
-    const style=[v.rules!=="all"?"rules="+v.rules:"",...['headerfill','headertext','pad'].filter(k=>v[k]).map(k=>k+"="+v[k]),v.width?"w="+v.width:""] .filter(Boolean);
+    const style=[v.cells!=="visible"?"cells="+v.cells:"",v.rules!=="all"?"rules="+v.rules:"",...['headerfill','headertext','pad'].filter(k=>v[k]).map(k=>k+"="+v[k]),v.width?"w="+v.width:""].filter(Boolean);
     lines[0]=(v.lbl?`[${v.lbl}] `:"")+(style.length?`{${style.join(", ")}} `:"")+lines[0];
     insertAtCursor(lines.join("\n")); },
   chart: async()=>{ const v=await showDialog("Insert chart",[
@@ -4946,7 +5002,7 @@ const instantTextAnim=verb=>["text","textstyle"].includes(verb);
 async function animDialog(){
   const labels=[...new Set((deck.slides[selected]?.items||[]).filter(i=>i.label).map(i=>i.label))];
   const v=await showDialog("Insert animation",[
-    {key:"target",label:"Target label"+(labels.length?"":" (label an element first — e.g. [pic])"),list:labels,placeholder:labels[0]||"myLabel"},
+    {key:"target",label:"Target (label, @tag, or table[row,col])",list:labels,placeholder:labels[0]||"myLabel"},
     {key:"verb",label:"Effect",type:"select",options:[["move","Move to position"],["path","Move along a curve"],
       ["enter","Entrance effect"],["exit","Exit effect"],["hide","Fade out"],["show","Fade in"],
       ["size","Resize image / video / embed"],["scale","Scale"],["rotate","Rotate"],["color","Change color (legacy)"],["textsize","Change text size"],["textstyle","Change text style"],["text","Replace text"],["point","Move one vertex"],
