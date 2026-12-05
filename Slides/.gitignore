@@ -1,0 +1,4 @@
+node_modules/
+vscode/dist/
+vscode/media/generated/
+vscode/*.vsix
