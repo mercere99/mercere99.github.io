@@ -1,3 +1,4 @@
+!set baseurl https://ofria.com/CSE/CSE431/assets/lectures/lecture01.psl
 % Spring 2027 course introduction. Adapted from the 2024 Week 1 PowerPoint.
 % Images in week-01/ come from that deck. The route diagrams are editable PSL.
 !set bg #F8FCFC
@@ -27,44 +28,50 @@
 !style side {w=346px, size=28px}
 !style caption {w=540px, size=23px, color=muted}
 !style board {fill=#F0F9FC, stroke=rule, thick=2, round=18}
-!style tile {fill=sky, stroke=blue, thick=2, round=12, textcolor=ink, size=46px, align=center, valign=middle}
-!style empty {fill=#FFFFFF, stroke=rule, thick=2, round=12}
+!style tile {fill=sky, stroke=blue, thick=2, round=12, textcolor=ink, size=46px, align=center, valign=middle, z=2}
+!style empty {fill=#FFFFFF, stroke=rule, thick=2, round=12, z=1}
 !style point {fill=#FFFFFF, stroke=blue, thick=3, textcolor=ink, size=23px, align=center, valign=middle, pad=0px, z=4}
 !style dot {fill=#FFFFFF, stroke=blue, thick=3, z=4}
 !style maplabel {size=23px, w=30px, color=ink, align=center, z=5}
 !style path {stroke=#B64F28, thick=6, z=2}
 !style alternate {stroke=#117668, thick=7, z=3}
 
-!bg(week-01/beach.jpg)
-{fill=#F7FFFAF0, thick=0, round=18, z=1} !rect (66,121) (665,466)
-@(112,170) {w=570px, size=28px, color=teal, z=2} **CSE 431 and CSE 830**
-@(103,219) {w=600px, size=72px, color=ink, align=left, z=2} # Algorithm Engineering
-@(112,437) {w=565px, size=32px, color=ink, z=2} **Course introduction**
-@(112,502) {w=570px, size=27px, color=muted, z=2} January 20, 2027
+{dim=0.25, tint=#fff} !bg(week-01/beach.jpg)
+@(350,160) {w=570px, size=28px, color=black, z=2} **CSE 431 and CSE 830**
+@(350,220) {w=600px, size=100px, color=black, align=left, z=2} # Algorithm Engineering
+@(350,450) {w=565px, size=32px, color=black, z=2} **Course introduction**
+@(350,525) {w=570px, size=27px, color=ink, z=2} January 20, 2027
 
 ---
-@(72,53) {$title} ### Today’s class
-@(650,177) {w=560px} ![A laptop, notebook, and mug on a work table](week-01/desk.jpg)
-@(76,184) {w=535px, size=33px} How the course works
+@(72,53) {$title} ### Today
+{dim=0.6, tint=#fff} !bg(week-01/desk.jpg)
+
 ...
-@(76,284) {w=535px, size=33px} What makes an algorithm correct?
+@(80,180) {size=40px} **How the course works**
 ...
-@(76,384) {w=535px, size=33px} How do we compare its cost?
+@(80,280) {size=40px} **What makes an algorithm correct?**
 ...
-@(76,484) {w=535px, size=33px, color=teal} **Lightcycle rally**
+@(80,380) {size=40px} **How do we compare its cost?**
+...
+@(80,480) {size=40px} **Algorithm Examples**
+...
+@(80,580) {size=40px} **Lecture Schedule Overview**
 
 ---
-@(72,53) {$title} ### Class meetings and office hours
+@(70,53) {$title} ### Class meetings and office hours
 {fill=mint, thick=0, round=16} !rect (75,154) (1129,114)
-@(107,177) {$wide, w=1052px, size=39px} **Mondays and Wednesdays, 3:00–4:20 PM**
-@(107,229) {w=1052px, size=28px, color=teal} Olds Hall 111
+@(105,170) {$wide, w=1052px, size=39px} **Mondays and Wednesdays, 3:00–4:20 PM**
+@(105,220) {w=1052px, size=28px, color=teal} Olds Hall 111
 ...
-@(77,315) {$wide} **Charles Ofria and Kevin Liu**
-@(77,368) {$wide, size=29px} Faculty office hours are after class.
+@(105,315) {$wide} **[Charles Ofria](https://ofria.com) and [Kevin Liu](https://engineering.msu.edu/directory/faculty/kjl)**
+@(105,368) {$wide, size=29px} Faculty office hours are after class.
+
 ...
-@(77,464) {$wide} **Seyed Ali Eshtehardian**, teaching assistant
-@(77,517) {$detail, size=29px} TA office hours will be announced.
-@(77,626) {$detail} [Syllabus](../../syllabus.html) for contact information and course policies
+@(105,464) {$wide} **Seyed Ali Eshtehardian**, teaching assistant
+@(105,517) {$detail, size=29px} TA office hours will be announced.
+
+...
+@(105,626) {$detail, size=29px} [Syllabus](../../syllabus.html) for contact information and course policies
 
 ---
 @(72,53) {$title} ### Course tools and Homework 1
@@ -83,17 +90,17 @@
 @(78,132) {$detail} Draft course weights
 {fill=#DFEEF0, thick=0, round=0} !rect (80,191) (1120,34)
 ...
-{fill=#145F8A, thick=0, round=0} !rect (80,191) (392,34)
-@(78,261) {$wide} **{{color=blue|35%}} Homework** across six equally weighted assignments
+{fill=#0165FF, thick=0, round=0} !rect (80,191) (392,34)
+@(78,260) {$wide} **{{color=#0165FF|35% Homework}}** across six equally weighted assignments
 ...
-{fill=#5B4281, thick=0, round=0} !rect (472,191) (672,34)
-@(78,354) {$wide} **{{color=purple|60%}} Quizzes** across six topics
+{fill=#A00000, thick=0, round=0} !rect (472,191) (672,34)
+@(78,340) {$wide} **{{color=#A00000|60% Quizzes}}** across six topics
 ...
-{fill=#17816D, thick=0, round=0} !rect (1144,191) (56,34)
-@(78,447) {$wide} **{{color=teal|5%}} Attendance and participation**
+{fill=green, thick=0, round=0} !rect (1144,191) (56,34)
+@(78,420) {$wide} **{{color=green|5% Attendance and participation}}**
 ...
-@(78,537) {$wide, size=29px} D2L records attendance. You can miss up to three classes and still earn full attendance credit.
-@(78,641) {$detail} [Proposed grade scale](../../syllabus.html#grading)
+@(78,500) {$wide} D2L records attendance. You can miss up to three classes and still earn full attendance credit.
+@(78,641) {$detail} [Grade scale](../../syllabus.html#grading)
 
 ---
 @(72,53) {$title} ### Three chances for each quiz
@@ -109,38 +116,59 @@
 
 ---
 @(72,53) {$title} ### How a quiz score counts
+...
 @(76,158) {$wide} The highest score on each topic determines that quiz grade.
-@(76,244) {$wide} Suppose your three scores are **50%, 75%, and 68%**.
+...
+[example] @(76,244) {$wide} Suppose your three scores are **50%**...
+...
+!anim example text Suppose your three scores are **50%, 90%**...
+...
+!anim example text Suppose your three scores are **50%, 90%, and 70%**.
 ...
 {fill=mint, thick=0, round=14} !rect (75,334) (1128,107)
-@(104,358) {w=1060px, size=32px} **75% is above 50%.** It earns **7.5** of the quiz’s 10 course points.
+@(104,343) {w=1060px, size=32px} **90% is the highest score, so it's the only one used** It earns **9** of the quiz’s 10 course points.
 ...
 {fill=amber, thick=0, round=14} !rect (75,477) (1128,107)
-@(104,501) {w=1060px, size=32px} A best score of **50% or below** earns **zero** for that quiz.
+@(104,501) {w=1060px, size=32px} A quiz score of **50% or below** earns **zero** for that quiz.
 @(76,635) {$detail} [Syllabus quiz policy](../../syllabus.html#quizzes)
 
 ---
 !bg(week-01/algorithm-blueprint.jpg)
-{fill=#F1FAFFF5, thick=0, round=18, z=1} !rect (71,71) (1138,574)
-@(111,103) {$title, w=1051px, z=2} ### What is an algorithm?
-@(113,196) {w=1030px, size=39px, color=ink, z=2} A finite, precise procedure for solving a problem.
+
+{fill=#06345E, thick=5, round=18, z=1} !rect (70,40) (1140,130)
+@(350, 60) {color=white, z=2, size=60} What is an Algorithm?
+
 ...
-@(113,310) {w=1030px, size=33px, color=blue, z=2} **Problem** Find the largest number in a nonempty list.
+{fill=#F1FAFFF5, thick=0, round=18, z=1} !rect (71,200) (1138,390)
+@(113,210) {w=1030px, size=38px, color=ink, z=2} *According to Wikipedia*:
+
 ...
-@(113,432) {w=1010px, size=33px, color=ink, z=2} **Algorithm** Start with the first number. For each remaining number, keep it if it is larger than your current maximum.
+@(150,280) {w=1010px, size=32px, color=ink, z=2} In mathematics and computer science, an algorithm is a finite sequence of well-defined, computer-implementable instructions, typically to solve a class of problems or to perform a computation.  Algorithms are always unambiguous and are used as specifications for performing calculations, data processing, automated reasoning, and other tasks.
+
+
+---
+!bg(week-01/algorithm-blueprint.jpg)
+{fill=#06345E, thick=5, round=18, z=1} !rect (70,40) (1140,130)
+@(350, 60) {color=white, z=2, size=60} What is an Algorithm?
+
+{fill=#F1FAFFF5, thick=0, round=18, z=1} !rect (71,200) (1138,390)
+
+@(113,210) {w=1030px, size=39px, color=ink, z=2} A finite, precise procedure for solving a problem.
 ...
-@(113,563) {w=1030px, size=25px, color=muted, z=2} The same procedure can be implemented in Python or C++.
+@(113,290) {w=1030px, size=33px, color=blue, z=2} **Problem** Find the largest number in a nonempty list.
+...
+@(113,370) {w=1010px, size=33px, color=ink, z=2} **Algorithm** Start with the first number. For each remaining number, keep it if it is larger than your current maximum.
+...
+@(113,500) {w=1030px, size=33px, color=ink, z=2} The procedure doesn't change if implemented in Python or C++.
 
 ---
 !bg(week-01/bookshelves.jpg)
-{fill=#F5FFFAF5, thick=0, round=17, z=1} !rect (70,90) (780,530)
-@(112,123) {$title, w=685px, z=2} ### Sorting a bookshelf
-@(112,218) {w=684px, size=37px, color=ink, z=2} How are these books arranged?
+[box] {fill=#A0A080, thick=5, round=80} !rect (200,-200) (880,200)
+[title] @(310,-115) {size=80, color=black} **Example: Sorting**
 ...
-@(112,341) {w=684px, size=31px, color=teal, z=2} **A sorting key** The photo uses spine color. A program could also sort by title or author.
-...
-@(112,466) {w=677px, size=31px, color=ink, z=2} **An order** For example, alphabetically by title
 
+!anim box move (200,-100) 1s
+!anim title move (310,-15) 1s
 ---
 @(72,53) {$title} ### The sorting problem
 @(77,148) {$wide, size=31px} Rearrange the input so each value is at least as large as the one before it.
@@ -154,15 +182,37 @@
 {$empty} !rect (515,407) (118,99)
 {$empty} !rect (677,407) (118,99)
 {$empty} !rect (839,407) (118,99)
-@(79,577) {$detail, size=29px} Which value goes in the first position?
+[label] @(79,577) {$detail, size=29px} Which value goes in the **first** position?
 ...
 !anim tileOne move (353,407) 0.6s
+>>>
+!anim label text Which value goes in the **second** position?
 ...
 !anim tileTwo move (515,407) 0.6s
+>>>
+!anim label text Which value goes in the **third** position?
 ...
 !anim tileFourA move (677,407) 0.6s
 !anim tileFourB move (839,407) 0.6s
 @(79,630) {$detail, color=teal} **The output keeps both copies of 4.**
+>>>
+!anim label text Sorted!
+---
+### Specifying the Problem
+...
+[input] {size=40} **{{color=blue|Input}}**:
+
+...
+!anim input text **{{color=blue|Input}}**: A sequence of N numbers: $a_1…a_n$
+
+...
+[output] {size=40} **{{color=blue|Output}}**: 
+
+...
+!anim output text **{{color=blue|Output}}**: A permutation (reordering) of the input sequence such that: $$a_1 \le a_2 \le … \le a_n$$ 
+
+...
+@(72, 530) [note] {size=40, w=1200} We seek algorithms that are **{{color=teal,size=48|correct}}** and **{{color=purple|efficient}}**.
 
 ---
 @(72,53) {$title} ### Correctness
