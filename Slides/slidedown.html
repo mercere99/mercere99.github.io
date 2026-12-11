@@ -603,6 +603,7 @@ kbd{font-family:var(--mono);font-size:11px;background:var(--panel2);border:1px s
       <tr><td>!anim @front_end translate (80, 0) 0.5s</td><td>Move every current member by the same relative offset. Tag selections are resolved when the phase begins.</td></tr>
       <tr><td>!anim arrow1 point 2 (0.8, 0.5) 1s</td><td>Move just point 1 or 2 of a line/arrow.</td></tr>
       <tr><td>!anim pic size 0.45 1s</td><td>Animate an image to a new width.</td></tr>
+      <tr><td>!anim box size (360,100) 0.6s</td><td>Resize a rectangle or text box from its top-left corner. Text wraps within the new width at its original font size. The border keeps its thickness.</td></tr>
       <tr><td>!anim pic scale 1.6 0.5s</td><td>Scale any element about its center.</td></tr>
       <tr><td>!anim pic rotate 180 1s</td><td>Rotate an element to an absolute angle (degrees), pivoting on its own center.</td></tr>
       <tr><td>!anim @front_end scale 1.2 0.5s<br>!anim @front_end rotate 15 0.5s</td><td>Transform a tag selection as one temporary unit around its shared center. Tag scale and rotation are relative and may run simultaneously with movement when they select the exact same members.</td></tr>
@@ -1361,7 +1362,9 @@ Object.assign(PROPERTY_SCHEMA.bodytext,{default:"inherit"});
 Object.assign(PROPERTY_SCHEMA.stripe,{default:"rgba(35,40,48,.035)"});
 const enabledFlag=value=>value===true||["1","on","true"].includes(String(value));
 const propertyList=value=>String(value).replace(/^\(|\)$/g,"").split(",").map(v=>v.trim());
-const PROPERTY_LENGTH=new RegExp(`^${NUM_PATTERN}(?:px|em)?$`,"i");
+const LENGTH_PATTERN=`${NUM_PATTERN}(?:px|em)?`;
+const PROPERTY_LENGTH=new RegExp(`^${LENGTH_PATTERN}$`,"i");
+const BOX_SIZE_PAIR=new RegExp(`^\\(\\s*(${LENGTH_PATTERN})\\s*,\\s*(${LENGTH_PATTERN})\\s*\\)$`,"i");
 function propertyApplies(spec,item){
   return spec.kinds==="all" || (spec.kinds==="text" ? TEXT_KINDS.includes(item.kind)||["rect","textbox","circle","ellipse","polygon"].includes(item.kind)||!!item.text : spec.kinds.includes(item.kind));
 }
@@ -1955,8 +1958,21 @@ function parseAnim(target, verb, argsRaw, warnings, whereStr, vars){
     case "point":{ const n=parseInt(args); const p=pairs(args);
       if(!(n>=1)||!p.length) return bad("point needs a point index and (x,y)");
       return {target,verb,dur,n,x:cvx(p[0][0],vars),y:cvy(p[0][1],vars)}; }
-    case "size":{ if(!propertyValueValid(PROPERTY_SCHEMA.w,args,vars.__palette)) return bad("size needs a non-negative width");
-      return {target,verb,dur,size:args,w:styleLen(args,SW,vars)}; }
+    case "size":{
+      if(args.startsWith("(")){
+        const pair=BOX_SIZE_PAIR.exec(args.toLowerCase());
+        if(pair){
+          const width=styleLen(pair[1],SW,vars);
+          const height=styleLen(pair[2],SH,vars);
+          if(Number.isFinite(width) && width>=0 && Number.isFinite(height) && height>=0)
+            return {target,verb,dur,w:width,h:height};
+        }
+        return bad("size (w,h) needs two non-negative lengths, e.g. size (360,100)");
+      }
+      if(!propertyValueValid(PROPERTY_SCHEMA.w,args,vars.__palette))
+        return bad("size needs a non-negative length or a (width,height) pair");
+      return {target,verb,dur,size:args,w:styleLen(args,SW,vars)};
+    }
     case "scale":{ const v=parseFloat(args); if(!STRICT_NUMBER.test(args)||!Number.isFinite(v)) return bad("scale needs a finite factor");
       return {target,verb,dur,f:v}; }
     case "rotate":{
@@ -2055,8 +2071,16 @@ function validateSlideAnimations(slide, warnings, slideIndex){
         if(["colwidths","colalign"].includes(a.verb)&&propertyList(a.value).length!==Math.max(item.head?.length||0,...(item.rows||[]).map(r=>r.length))){
           warnings.push(`${at}: ${a.verb} needs one value per table column`); a.invalid=true; continue;
         }
-        if(a.verb==="size" && !["img","embed","video",...TEXT_KINDS].includes(kind)&&!item.text){
-          warnings.push(`${at}: size animation is not supported for ${subject}`); a.invalid=true;
+        if(a.verb==="size" && a.h!==undefined){
+          if(kind!=="rect" && kind!=="textbox"){
+            warnings.push(`${at}: size (w,h) requires a rectangle or text box, found ${subject}`);
+            a.invalid=true;
+          }
+        }else if(a.verb==="size" && !["img","embed","video",...TEXT_KINDS].includes(kind)&&!item.text){
+          const message=kind==="rect"||kind==="textbox"
+            ? `use size (w,h) to resize ${subject}`
+            : `size animation is not supported for ${subject}`;
+          warnings.push(`${at}: ${message}`); a.invalid=true;
         }else if((["move","path","translate"].includes(a.verb)) && kind==="chart" && !a.target.startsWith("@")){
           warnings.push(`${at}: ${a.verb} animation is not supported for ${subject}`); a.invalid=true;
         }else if(a.verb==="point" && (!item.coords || a.n>item.coords.length)){
@@ -2901,6 +2925,15 @@ function makeItemAnim(a, render, warnings, it){
       return T(a.dur,t=>{ it.coords[i]=[s[0]+(dest.x-s[0])*t, s[1]+(dest.y-s[1])*t]; updateShape(it); });
     }
     case "size":{
+      if(a.h!==undefined){
+        const startWidth=it.w, startHeight=it.h;
+        return T(a.dur,t=>{
+          // A shrinking box can overshoot zero with back or elastic easing.
+          it.w=Math.max(0,(1-t)*startWidth+t*a.w);
+          it.h=Math.max(0,(1-t)*startHeight+t*a.h);
+          updateShape(it);
+        });
+      }
       if(TEXT_KINDS.includes(it.def.kind)||it.foBody) return makeItemAnim({...a,verb:"textsize"},render,warnings,it);
       if(it.embedBox){                   // embedded app: scale box, keep aspect
         const w0=it.embedW, ratio=it.embedH/it.embedW;
@@ -4918,8 +4951,8 @@ Each press of the spacebar reveals the next chunk:
 !anim arr exit slidedown 0.6s
 !anim cap textsize 40px 0.7s
 ---
-### Change existing text styles
-[claim] This is ~~outdated~~ and **important**.
+### Styling and resizing a text box
+[claim] {stroke=teal, thick=3} !textbox (120,240) (300,110) This is ~~outdated~~ and **important**.
 ...
 !anim claim textstyle strike=on, bold=off
 ...
@@ -4927,6 +4960,8 @@ Each press of the spacebar reveals the next chunk:
 ...
 % Reset restores the original inline markup and theme defaults.
 !anim claim textstyle reset
+...
+!anim claim size (540,110) 0.6s
 ---
 ### Named styles and temporary tag groups
 !style process {fill=#0097eb, stroke=#14324a, thick=4, round=20, textcolor=white, size=25}
@@ -5262,7 +5297,8 @@ async function polyDialog(title,cmd,def){
 const ANIM_HINTS={move:"(x, y) — destination", path:"(ctrlx, ctrly) (destx, desty)",
   enter:"fade · slideleft · slideright · slideup · slidedown · grow · drop · spin",
   exit:"fade · slideleft · slideright · slideup · slidedown · shrink · spin",
-  point:"n (x, y) — vertex number, then destination", size:"new width (fraction or px)",
+  point:"n (x, y) — vertex number, then destination",
+  size:"(width, height) for a box, e.g. (360,100), or one length for media width or font size",
   scale:"factor, e.g. 1.5", rotate:"degrees, optionally “around (x, y)”",
   color:"any CSS color", textsize:"e.g. 44px", text:"Replacement Markdown text",
   textstyle:"strike=on, bold=off, italic=on, underline=off (or reset)", hide:"(no arguments)", show:"(no arguments)"};
@@ -5273,7 +5309,7 @@ async function animDialog(){
     {key:"target",label:"Target (label, @tag, or table[row,col])",list:labels,placeholder:labels[0]||"myLabel"},
     {key:"verb",label:"Effect",type:"select",options:[["move","Move to position"],["path","Move along a curve"],
       ["enter","Entrance effect"],["exit","Exit effect"],["hide","Fade out"],["show","Fade in"],
-      ["size","Resize image / video / embed"],["scale","Scale"],["rotate","Rotate"],["color","Change color (legacy)"],["textsize","Change text size"],["textstyle","Change text style"],["text","Replace text"],["point","Move one vertex"],
+      ["size","Change size (box, media, or text)"],["scale","Scale"],["rotate","Rotate"],["color","Change color (legacy)"],["textsize","Change text size"],["textstyle","Change text style"],["text","Replace text"],["point","Move one vertex"],
       ...["fill","stroke","textcolor","opacity","thick","round","w","h","font","align","valign","pad","outer","rules","headerfill","headertext","bodyfill","bodytext","stripe","colwidths","colalign"].map(name=>[name,({fill:"Fill color",stroke:"Stroke / rule color",textcolor:"Text color",opacity:"Opacity",thick:"Stroke / rule width",round:"Corner radius",w:"Width",h:"Height",font:"Font family",align:"Text alignment",valign:"Vertical alignment",pad:"Padding",outer:"Table outer border",rules:"Table interior rules",headerfill:"Header fill",headertext:"Header text color",bodyfill:"Body fill",bodytext:"Body text color",stripe:"Alternating row fill",colwidths:"Column widths",colalign:"Column alignment"})[name]]) ],
      onChange:(el,body)=>{ const args=body.querySelector('[data-key="args"]'); if(args) args.placeholder=ANIM_HINTS[el.value]||PROPERTY_SCHEMA[el.value]?.type||"";
        const duration=body.querySelector('[data-key="dur"]'); if(duration){duration.disabled=instantTextAnim(el.value)||PROPERTY_SCHEMA[el.value]?.animation==="discrete";} }},
