@@ -173,7 +173,7 @@
   };
   // The document stays mounted when Empirical rebuilds the population widgets (including
   // the first Play). Fullscreening a canvas/card instead would exit as soon as it is replaced.
-  let populationFullscreen = false, populationBrowserFullscreen = false;
+  let populationFullscreen = false;
   let populationScroll = [0, 0], populationFrame = null, populationResizeFrame = 0;
   const fitPopulation = () => {
     const frame = document.getElementById('canvas_frame');
@@ -201,6 +201,9 @@
     const label = populationFullscreen ? 'Exit full screen' : 'Enter full screen';
     button.setAttribute('aria-label', label); button.title = label;
     button.setAttribute('aria-pressed', String(populationFullscreen));
+    const icon = button.querySelector('img');
+    const source = `assets/icons/${populationFullscreen ? 'MiniEndFullscreen' : 'MiniFullscreen'}.png`;
+    if (icon && icon.getAttribute('src') !== source) icon.setAttribute('src', source);
   };
   const setPopulationFullscreen = active => {
     if (active === populationFullscreen) return;
@@ -214,48 +217,16 @@
       window.scrollTo(...populationScroll);
     }
   };
-  const exitPopulationFullscreen = () => {
-    setPopulationFullscreen(false);
-    if (populationBrowserFullscreen && document.fullscreenElement === document.documentElement) {
-      document.exitFullscreen().catch(() => {});
-    }
-    populationBrowserFullscreen = false;
-  };
   const mountPopulationFullscreen = () => {
     const frame = document.getElementById('canvas_frame');
     if (frame !== populationFrame) {
       populationSizeObserver.disconnect(); populationFrame = frame;
       if (frame) populationSizeObserver.observe(frame);
     }
-    if (!frame && populationFullscreen) exitPopulationFullscreen();
+    if (!frame && populationFullscreen) window.AvidaInterface?.exitPopulationFullscreen?.();
     updateFullscreenButton();
     if (populationFullscreen) schedulePopulationFit();
   };
-  document.addEventListener('click', event => {
-    if (!event.target.closest?.('#population_fullscreen_button')) return;
-    if (populationFullscreen) { exitPopulationFullscreen(); return; }
-    setPopulationFullscreen(true);
-    const root = document.documentElement;
-    if (document.fullscreenEnabled && root.requestFullscreen) {
-      populationBrowserFullscreen = true;
-      root.requestFullscreen().catch(() => {
-        // Browsers/embeds that block native fullscreen still get a viewport-filling view.
-        populationBrowserFullscreen = false;
-      });
-    }
-  });
-  document.addEventListener('fullscreenchange', () => {
-    if (populationBrowserFullscreen && !document.fullscreenElement) {
-      populationBrowserFullscreen = false;
-      setPopulationFullscreen(false);
-    }
-    schedulePopulationFit();
-  });
-  document.addEventListener('keydown', event => {
-    if (event.key !== 'Escape' || !populationFullscreen) return;
-    event.preventDefault(); exitPopulationFullscreen();
-  });
-  window.addEventListener('resize', schedulePopulationFit);
   let legendHeight = 0, legendWidth = 0, legendKey = '', legendSmallerSince = null;
   let legendUpdate = 0, legendRunning = false;
   const stabilizeLegend = (update = legendUpdate, running = legendRunning) => {
@@ -428,6 +399,8 @@
         previewedConfiguration = null;
       }
     },
+    setPopulationFullscreen,
+    fitPopulation: schedulePopulationFit,
     select: null
   };
   document.addEventListener('change', event => {

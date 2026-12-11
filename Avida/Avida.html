@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" id="avida_document">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -73,10 +73,7 @@
       showStartupError("The optional threaded build needs SharedArrayBuffer and COOP/COEP headers. Run make server-threaded, or remove execution=threaded from the URL to use the ordinary build.");
     } else {
       const script = document.createElement("script");
-      const profiles = {grid: "-grid", "well-mixed": "-well-mixed", hex: "-hex"};
-      const fixed = params.get("build") === "fixed";
-      const profile = fixed ? (Object.hasOwn(profiles, params.get("population")) ? profiles[params.get("population")] : "-grid") : "";
-      script.src = `Avida${profile}${threaded ? "-threaded" : ""}.js`;
+      script.src = `Avida${threaded ? "-threaded" : ""}.js`;
       document.body.appendChild(script);
     }
   </script>

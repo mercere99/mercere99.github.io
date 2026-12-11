@@ -291,7 +291,7 @@ base {
   max_updates = 10000;
   ancestor_filename = "ancestor.org";
 }
-mutations { substitution_prob = 0.0075; }
+mutations { substitution_prob = 0.01; }
 # These match the existing web default rewards. See the logic-9 environment preset
 # for the historical complexity-based reward schedule.
 Reaction ECHO metabolic_mult mult 2 1
