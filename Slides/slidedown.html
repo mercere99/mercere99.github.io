@@ -186,6 +186,9 @@ kbd{font-family:var(--mono);font-size:11px;background:var(--panel2);border:1px s
 .stage-wrap{flex:1;display:flex;flex-direction:column;min-width:0}
 .stage{flex:1;display:flex;align-items:center;justify-content:center;padding:22px;min-height:0}
 .stage-holder{position:relative;box-shadow:0 10px 34px rgba(0,0,0,.5);border-radius:4px;overflow:hidden}
+.stage:focus-visible{outline:2px solid var(--amber);outline-offset:-3px}
+.presenter-pointer{position:absolute;z-index:2;pointer-events:none;transform:translate(-50%,-50%);width:clamp(14px,1.4vw,26px);aspect-ratio:1;
+                  border-radius:50%;background:#e92332;border:2px solid white;box-shadow:0 0 0 1px #202020,0 1px 5px #0009}
 .stage-note{padding:6px 14px 12px;color:var(--chrome-dim);font-size:12px;text-align:center}
 
 /* ---------- the slide itself (1280 x 720 logical) ---------- */
@@ -433,7 +436,7 @@ kbd{font-family:var(--mono);font-size:11px;background:var(--panel2);border:1px s
 
   <div class="spacer"></div>
   <span class="kbd-hint"><kbd>space</kbd> advance · <kbd>n</kbd>/<kbd>p</kbd> slide · <kbd>v</kbd> overview · <kbd>b</kbd> black · <kbd>esc</kbd> exit</span>
-  <button class="btn icon" id="btnPresenterQ" title="Presenter view — slides in a separate window, notes here">⧉</button>
+  <button class="btn icon" id="btnPresenterQ" title="Presenter View — edit and point from this window">⧉</button>
   <button class="btn icon primary" id="btnPresentQ" title="Present from current slide (fullscreen)">▶</button>
   <input type="file" id="fileIn" accept=".psl,.sd,.txt,.md,.slides" style="display:none">
   <input type="file" id="pptxIn" accept=".pptx" style="display:none">
@@ -455,7 +458,7 @@ kbd{font-family:var(--mono);font-size:11px;background:var(--panel2);border:1px s
     <div class="thumb-rail" id="thumbRail"></div>
     <button class="rail-toggle" id="railToggle" title="Hide thumbnails">‹</button>
     <div class="stage-wrap">
-      <div class="stage"><div class="stage-holder" id="stageHolder"></div></div>
+      <div class="stage" role="region" aria-label="Slide preview"><div class="stage-holder" id="stageHolder"></div></div>
       <div class="stage-note">Preview advances through the cursor's current section. Click a thumbnail for the full slide; double-click to present from it.</div>
     </div>
   </div>
@@ -517,6 +520,7 @@ kbd{font-family:var(--mono);font-size:11px;background:var(--panel2);border:1px s
       <tr><td>first line{{br}}second line</td><td>Force a line break without starting a new text item or bullet. Other safe inline controls: <code>{{wbr}}</code>, <code>{{nbsp}}</code>, and <code>{{sub|text}}</code>, <code>{{sup|text}}</code>, <code>{{mark|text}}</code>, <code>{{u|text}}</code>, <code>{{s|text}}</code>, <code>{{small|text}}</code>, <code>{{nobr|text}}</code>.</td></tr>
       <tr><td>{{color=#d33|red text}}<br>{{color=warning|named color}}</td><td>Color part of a line with any CSS color or a document-palette name. Use <b>Insert ▸ Text Color…</b> to apply a color to highlighted editor text.</td></tr>
       <tr><td>Normal {{size=44px|large}} normal</td><td>Change font size within a line. Units may be <code>px</code>, <code>pt</code>, <code>em</code>, <code>rem</code>, or <code>%</code>; a number without a unit means pixels. Other inline markup works inside the resized text.</td></tr>
+      <tr><td>{{color=teal,size=48|mytext}}</td><td>Separate traits with commas before the <code>|</code> to apply them to the same text. For example, <code>{{u, size=48, color=teal|mytext}}</code> also underlines it.</td></tr>
       <tr><td>!foreach i 1 6 [step] … !endfor</td><td>Repeat the body once per value (inclusive; step may be fractional or negative; nestable). <code>\${i}</code> works everywhere in the body — labels, coordinates, durations — so one loop can build and animate a whole family of elements. Use <code>\${…}</code> for computed bounds.</td></tr>
       <tr><td># Title / ## Subtitle</td><td>Big centered title and subtitle (title slides).</td></tr>
       <tr><td>### Slide title</td><td>Heading at the top of a regular slide.</td></tr>
@@ -627,7 +631,7 @@ kbd{font-family:var(--mono);font-size:11px;background:var(--panel2);border:1px s
       <tr><td>Backspace</td><td>Back one whole slide.</td></tr>
       <tr><td>n / p</td><td>Next / previous slide (skipping remaining steps).</td></tr>
       <tr><td>v</td><td>Slide overview sidebar; click a slide to jump — including pocket (<code>!---</code>) slides, shown dashed.</td></tr>
-      <tr><td>⧉ Presenter view</td><td>Opens the slides in a separate window — drag it to the projector and press <code>F</code> (or click once) there for fullscreen. This window becomes your console: the script is your notes, auto-scrolled to the current slide, with thumbnails as a click-to-jump overview. Both windows' keyboards drive the show.</td></tr>
+      <tr><td>⧉ Presenter view</td><td>Drag the audience window to the projector and press <code>F</code> there for fullscreen. On your laptop, click the script to edit the projected slide live. Click the preview to use the slideshow keys again. Hover over the preview to point on the projector, or click a thumbnail to jump to a slide.</td></tr>
       <tr><td>b · f / ⛶ · home / end · esc</td><td>Blackout · fullscreen · first/last slide · exit. The play button and <b>Present ▸ Present</b> start at the current editor slide; use <b>Present from Beginning</b> to start over. Present commands enter fullscreen automatically. "▶ 2nd screen" (shown when an extended display is detected, Chromium browsers) presents fullscreen on your other monitor.</td></tr>
     </table>
     <h3>Printing &amp; handouts</h3>
@@ -744,12 +748,93 @@ function resolvePaletteColor(value,palette){
   return mapped||v;
 }
 
+const INLINE_BREAKS={br:"<br>",wbr:"<wbr>",nbsp:"&nbsp;"};
+const INLINE_TEXT_TAGS=["sub","sup","mark","u","s","small"];
+const INLINE_TEXT_SIZE=/^(?:\d+(?:\.\d*)?|\.\d+)(?:px|pt|em|rem|%)?$/i;
+
+// Split the header at top-level commas. CSS color functions can contain
+// nested calls and commas of their own. Offsets point at editable values.
+function parseInlineTraits(header,allowPartial=false){
+  if(header.includes("\u0000")) return null;  // protected Markdown belongs in the content
+  const traits=[];
+  let start=0, depth=0, quote="";
+  for(let i=0;i<=header.length;i++){
+    if(i<header.length){
+      const ch=header[i];
+      if(ch==="\\"){ if(++i===header.length) return null; continue; }
+      if(quote){ if(ch===quote) quote=""; continue; }
+      if(ch==='"'||ch==="'"){ quote=ch; continue; }
+      if(header.startsWith("/*",i)){
+        const close=header.indexOf("*/",i+2); if(close<0) return null;
+        i=close+1; continue;
+      }
+      if(ch==="(") depth++;
+      else if(ch===")"){ if(depth===0) return null; depth--; }
+      if(ch!==","||depth) continue;
+    }
+    if(depth||quote) return null;
+    const field=header.slice(start,i).trimEnd();
+    // Completion also needs the empty name or value at the cursor.
+    const pattern=allowPartial&&i===header.length
+      ? /^\s*([a-z]*)\s*(?:=\s*(.*))?$/i
+      : /^\s*([a-z]+)\s*(?:=\s*(.+))?$/i;
+    const match=pattern.exec(field);
+    if(!match) return null;
+    const value=match[2];
+    traits.push({name:match[1].toLowerCase(),value,valueStart:start+field.length-(value?.length||0)});
+    start=i+1;
+  }
+  return traits;
+}
+
+function inlineColorRanges(line){
+  const colors=[];
+  for(const header of line.matchAll(/\{\{((?:\$\{[^{}|\n]*\}|[^{}|\n])*)\|/g)){
+    for(const trait of parseInlineTraits(header[1])||[]){
+      if(trait.name==="color"&&trait.value)
+        colors.push({value:trait.value,start:header.index+2+trait.valueStart});
+    }
+  }
+  return colors;
+}
+
+function formatInlineTraits(header,content,palette){
+  const traits=parseInlineTraits(header);
+  if(!traits) return null;
+  const classes=new Set(), styles=new Map(), tags=new Set();
+  for(const {name,value} of traits){
+    if(name==="color"&&value){
+      const color=resolvePaletteColor(value,palette);
+      if(!isCssColor(color)) return null;
+      classes.add("inline-color"); styles.set("color",color);
+    }else if(name==="size"&&value&&INLINE_TEXT_SIZE.test(value)){
+      classes.add("inline-size"); styles.set("font-size",/[a-z%]$/i.test(value)?value.toLowerCase():value+"px");
+    }else if(value===undefined&&name==="nobr"){
+      classes.add("inline-nobr");
+    }else if(value===undefined&&INLINE_TEXT_TAGS.includes(name)){
+      tags.add(name);
+    }else return null;
+  }
+  for(const tag of [...tags].reverse()){
+    // Keep decorations in the span's color and size. Override a tag's browser
+    // default only when this same list explicitly supplies that property.
+    const inherit=tag==="mark"&&styles.has("color")?' style="color:inherit"'
+      : ["small","sub","sup"].includes(tag)&&styles.has("font-size")?' style="font-size:inherit"':"";
+    content="<"+tag+inherit+">"+content+"</"+tag+">";
+  }
+  if(classes.size){
+    const css=Array.from(styles,([key,value])=>key+":"+value).join(";");
+    const style=css?' style="'+escapeAttr(css)+'"':"";
+    content='<span class="'+[...classes].join(" ")+'"'+style+'>'+content+"</span>";
+  }
+  return content;
+}
+
 /* Render a small, explicit allowlist of inline controls. The scanner skips
    generated HTML tags, so control-like text inside a link URL cannot alter an
    attribute. Paired controls may contain links, emphasis, or other controls. */
 function renderInlineControls(h,palette,depthLimit=0){
   if(depthLimit>32) return h;
-  const tags={sub:"sub",sup:"sup",mark:"mark",u:"u",s:"s",small:"small"};
   let out="";
   for(let i=0;i<h.length;){
     if(h[i]==="<"){
@@ -767,8 +852,7 @@ function renderInlineControls(h,palette,depthLimit=0){
 
     if(sep<0 || shortEnd<sep){
       const name=h.slice(i+2,shortEnd).trim().toLowerCase();
-      const simple=Object.hasOwn({br:1,wbr:1,nbsp:1},name)?({br:"<br>",wbr:"<wbr>",nbsp:"&nbsp;"})[name]:null;
-      out+=(typeof simple==="string"?simple:null)||h.slice(i,shortEnd+2);
+      out+=Object.hasOwn(INLINE_BREAKS,name)?INLINE_BREAKS[name]:h.slice(i,shortEnd+2);
       i=shortEnd+2;
       continue;
     }
@@ -788,23 +872,8 @@ function renderInlineControls(h,palette,depthLimit=0){
     }
     if(close<0){ out+=h.slice(i); break; }
 
-    const name=h.slice(i+2,sep).trim().toLowerCase();
     const content=renderInlineControls(h.slice(sep+1,close),palette,depthLimit+1);
-    const size=/^size\s*=\s*((?:\d+(?:\.\d*)?|\.\d+)(?:px|pt|em|rem|%)?)$/i.exec(name);
-    const color=/^color\s*=\s*(.+)$/i.exec(name);
-    if(size){
-      const value=/[a-z%]$/i.test(size[1])?size[1]:size[1]+"px";
-      out+='<span class="inline-size" style="font-size:'+value+'">'+content+"</span>";
-    }else if(color){
-      const value=resolvePaletteColor(color[1],palette);
-      out+=isCssColor(value)?'<span class="inline-color" style="color:'+escapeAttr(value)+'">'+content+"</span>":h.slice(i,close+2);
-    }else if(Object.hasOwn(tags,name)){
-      out+="<"+tags[name]+">"+content+"</"+tags[name]+">";
-    }else if(name==="nobr"){
-      out+='<span class="inline-nobr">'+content+"</span>";
-    }else{
-      out+=h.slice(i,close+2);
-    }
+    out+=formatInlineTraits(h.slice(i+2,sep),content,palette)??h.slice(i,close+2);
     i=close+2;
   }
   return out;
@@ -2681,11 +2750,12 @@ function itemTextElement(it){
   const root=it.inner||it.el;
   return it.def.kind==="li" ? root.querySelector(".tx") : root;
 }
-function replaceItemText(it,text,render){
+function setItemMarkup(it,html){
   const target=itemTextElement(it); if(!target) return false;
-  target.innerHTML=inlineMd(text,render.palette); it.currentText=text;
+  target.innerHTML=html;
   applyItemTextStyle(it,target); return true;
 }
+function replaceItemText(it,text,render){ return setItemMarkup(it,inlineMd(text,render.palette)); }
 // Overrides belong to the rendered item, so replay starts from the source and
 // later text replacements keep the styles selected in earlier phases.
 function applyItemTextStyle(it,target){
@@ -2926,6 +2996,7 @@ function makeItemAnim(a, render, warnings, it){
     }
     case "text":{
       const tgt=itemTextElement(it); if(!tgt) return null;
+      it.animatedText=a.text;
       replaceItemText(it,a.text,render); return null;
     }
     case "textstyle":{
@@ -2934,7 +3005,7 @@ function makeItemAnim(a, render, warnings, it){
         if(value==="reset") delete it.textStyles[name];
         else it.textStyles[name]=value;
       }
-      replaceItemText(it,it.currentText??it.def.text,render); return null;
+      replaceItemText(it,it.animatedText??it.def.text,render); return null;
     }
     case "textsize":{
       const tgt=it.foBody||it.inner||el;
@@ -3038,39 +3109,104 @@ function liftOutOfFlow(it,render){
 }
 
 /* ============================================================
-   PLAYER — owns one rendered slide and walks its steps.
+   PLAYER — walks a slide's steps on one clock, including its presenter preview.
    ============================================================ */
 class Player{
   constructor(slideDef, holder, opts){
     this.def=slideDef;
     this.render=renderSlide(slideDef, opts);
-    if(holder.querySelectorAll)                      // detached media can keep playing in some browsers
-      holder.querySelectorAll("video,audio").forEach(m=>{ try{ m.pause(); }catch(_){} });
-    holder.innerHTML=""; holder.appendChild(this.render.root);
+    this.renders=[this.render];
+    if(opts?.previewHolder) this.renders.push(renderSlide(slideDef,{...opts,live:false}));
+    this.renders.forEach((render,index)=>{
+      const target=index===0 ? holder : opts.previewHolder;
+      if(opts?.keepPrevious) target.appendChild(render.root);
+      else{
+        target.querySelectorAll("video,audio").forEach(m=>m.pause());
+        target.replaceChildren(render.root);
+      }
+    });
     this.step=-1;           // no step applied yet
     this.busy=false; this.ff=false; this.live=[]; this.disposed=false;
+    if(opts?.previewHolder) this.followProjectedMedia(this.renders[1]);
+  }
+  followProjectedMedia(preview){
+    // A muted preview follows the actual video/audio controls in the audience window.
+    this.mediaEvents=new AbortController();
+    const options={signal:this.mediaEvents.signal};
+    for(const [id,item] of preview.items){
+      const mirror=item.media;
+      if(!mirror) continue;
+      const source=this.render.items.get(id).media;
+      mirror.muted=true;
+      const sync=()=>{
+        if(!mirror.readyState) return;
+        if(Math.abs(source.currentTime-mirror.currentTime)>0.15) mirror.currentTime=source.currentTime;
+        mirror.playbackRate=source.playbackRate;
+        if(source.paused||source.ended) mirror.pause();
+        else if(mirror.paused) mirror.play().catch(()=>{});
+      };
+      for(const name of ["play","pause","seeked","ratechange","timeupdate"])
+        source.addEventListener(name,sync,options);
+      mirror.addEventListener("loadedmetadata",sync,options);
+    }
   }
   dispose(){
     this.disposed=true; this.busy=false;
-    for(const it of this.render.items.values())it.allowAutoplay=false;
+    this.mediaEvents?.abort();
     for(const t of this.live) t.cancel(); this.live=[];
-    this.render.root.getAnimations?.({subtree:true}).forEach(a=>a.cancel());
-    this.render.root.querySelectorAll("video,audio").forEach(m=>m.pause());
-    this.render.root.querySelectorAll("iframe").forEach(f=>f.remove());
+    for(const render of this.renders){
+      for(const it of render.items.values()) it.allowAutoplay=false;
+      render.root.getAnimations?.({subtree:true}).forEach(a=>a.cancel());
+      render.root.querySelectorAll("video,audio").forEach(m=>m.pause());
+      render.root.querySelectorAll("iframe").forEach(f=>f.remove());
+    }
   }
   get stepCount(){ return this.def.steps.length; }
 
-  applyTagOps(ph){
-    for(const op of ph.tagOps||[]) for(const id of op.targetIds||[]){
-      const it=this.render.items.get(id); if(!it) continue;
-      for(const tag of op.tags){ if(op.action==="add") it.tags.add(tag); else it.tags.delete(tag); }
+  // Only source text on existing items can be patched without replay. Animation
+  // instructions (including their replacement text) are part of the structure.
+  updateSourceText(slide){
+    const structure=def=>{
+      const items=def.items.map(item=>typeof item.text==="string"?{...item,text:""}:item);
+      // Diagnostic locations can move independently of what's displayed.
+      return JSON.stringify({...def,items},(key,value)=>key==="where"?undefined:value);
+    };
+    this.textStructure??=structure(this.def);
+    if(structure(slide)!==this.textStructure) return false;
+    const edits=[];
+    for(const [i,item] of slide.items.entries()){
+      if(item.text!==this.def.items[i].text) edits.push({item,html:inlineMd(item.text,this.render.palette)});
     }
+    for(const render of this.renders){
+      for(const {item,html} of edits){
+        const it=render.items.get(item.id);
+        if(it.animatedText===undefined) setItemMarkup(it,html);
+        it.def={...it.def,text:item.text};
+      }
+      render.def=slide;
+    }
+    this.def=slide;
+    return true;
   }
 
+  beginPhase(ph,animate){
+    const tweens=[];
+    for(const render of this.renders){
+      for(const op of ph.tagOps||[]) for(const id of op.targetIds||[]){
+        const it=render.items.get(id); if(!it) continue;
+        for(const tag of op.tags){ if(op.action==="add") it.tags.add(tag); else it.tags.delete(tag); }
+      }
+      for(const id of ph.reveals){
+        const it=render.items.get(id); if(!it) continue;
+        setVisible(it,true);
+        if(animate&&!it.shape) it.el.animate([{opacity:0},{opacity:1}],{duration:220});
+      }
+      for(const tw of makePhaseAnimList(ph,render)) tweens.push(tw);
+    }
+    return tweens;
+  }
   applyPhaseInstant(ph){
-    this.applyTagOps(ph);
-    for(const id of ph.reveals){ const it=this.render.items.get(id); it&&setVisible(it,true); }
-    for(const tw of makePhaseAnimList(ph,this.render)) tw.finish();
+    for(const tw of this.beginPhase(ph,false)) tw.finish();
   }
   jumpToStep(target){                      // instant, deterministic
     for(let s=this.step+1; s<=target && s<this.stepCount; s++)
@@ -3089,12 +3225,7 @@ class Player{
         if(this.disposed) return;
         if(this.ff){ this.applyPhaseInstant(ph); continue; }
       }
-      this.applyTagOps(ph);
-      for(const id of ph.reveals){
-        const it=this.render.items.get(id);
-        if(it){ setVisible(it,true); if(!it.shape){ it.el.animate([{opacity:0},{opacity:1}],{duration:220}); } }
-      }
-      const tws=makePhaseAnimList(ph,this.render);
+      const tws=this.beginPhase(ph,true);
       this.live=tws;
       await Promise.all(tws.map(t=>t.start()));
       this.live=[];
@@ -3121,16 +3252,17 @@ let deck={slides:[],warnings:[]};
 let selected=0;
 
 /* ---------- fitting a slide into a holder ---------- */
-function fitInto(holder, maxW, maxH){
+function fitInto(holder, maxW, maxH, slide=holder.querySelector(".slide")){
   const s=Math.min(maxW/SW, maxH/SH);
   holder.style.width=(SW*s)+"px"; holder.style.height=(SH*s)+"px";
-  const slide=holder.querySelector(".slide");
   if(slide) slide.style.transform=`scale(${s})`;
   return s;
 }
 
 /* ---------- editor preview ---------- */
 const srcEl=$("#src"), thumbRail=$("#thumbRail"), stageHolder=$("#stageHolder"), warnbar=$("#warnbar");
+const previewStage=stageHolder.parentElement, stageNote=$(".stage-note");
+const editorStageNote=stageNote.textContent;
 const EDITOR_WRAP_KEY="slidedown.editor.wrap";
 function setEditorWrap(wrap,persist=true){
   srcEl.classList.toggle("wrap-text",wrap);
@@ -3195,11 +3327,9 @@ function collectDocumentColors(text,palette){
     if(inFence){ if(trimmed.startsWith("```")) inFence=false; offset+=rawLine.length+1; continue; }
     if(FENCE_OPEN.test(trimmed)){ inFence=true; offset+=rawLine.length+1; continue; }
     if(!trimmed.startsWith("%")){
-      const patterns=[
-        {source:"inline",re:new RegExp(String.raw`\{\{color\s*=\s*(${COLOR_VALUE_SOURCE})\s*\|`,"gi")},
-        {source:"style",re:new RegExp(String.raw`\b(?:color|fill|textcolor|color2|stroke|border|tint)\s*=\s*(${COLOR_VALUE_SOURCE})`,"gi")},
-      ];
-      for(const {source,re} of patterns){ let m; while((m=re.exec(rawLine))){ const rel=m.index+m[0].indexOf(m[1]); add(m[1],offset+rel,source); } }
+      for(const color of inlineColorRanges(rawLine)) add(color.value,offset+color.start,"inline");
+      const styleColors=new RegExp(String.raw`\b(?:color|fill|textcolor|color2|stroke|border|tint)\s*=\s*(${COLOR_VALUE_SOURCE})`,"gi");
+      for(const m of rawLine.matchAll(styleColors)) add(m[1],offset+m.index+m[0].length-m[1].length,"style");
       let m;
       const many=/\bcolors\s*=\s*\(([^)]*)\)/gi;
       while((m=many.exec(rawLine))){
@@ -3294,11 +3424,12 @@ srcEl.addEventListener("keydown",e=>{
 });
 
 let slideRanges=[];   // [startOffset, endOffset] in the editor text, per slide
+let parsedSlabs=[];
 
-function computeSlideRanges(text){
+function slideRangesFor(slabs){
   // Same fence-aware logic as the parser (splitSlides), so the caret->slide
   // mapping can never disagree with how slides are actually split.
-  return splitSlides(text).map(sl=>[sl.start, sl.end]);
+  return slabs.map(sl=>[sl.start, sl.end]);
 }
 function slideIndexAt(pos){
   for(let i=0;i<slideRanges.length;i++){ if(pos>=slideRanges[i][0] && pos<=slideRanges[i][1]) return i; }
@@ -3307,12 +3438,15 @@ function slideIndexAt(pos){
 }
 
 function refresh(){
+  clearTimeout(parseTimer); parseTimer=null;
   setDocumentBase(currentDoc,srcEl.value);
   try{ deck=parseScript(srcEl.value); }catch(e){
+    if(presenterMode&&player){ presenterRevisionHeld=true; updateHud(); }
     warnbar.className="warnbar on"; warnbar.textContent="⚠ Could not render: "+e.message; return;
   }
   previewStepCache=null;  // imports and resolved control flow may change step numbering without changing source
-  slideRanges=computeSlideRanges(srcEl.value);
+  parsedSlabs=splitSlides(srcEl.value);
+  slideRanges=slideRangesFor(parsedSlabs);
   refreshEditorColorTools();
   selected=clamp(selected,0,deck.slides.length-1);
   warnbar.className="warnbar"+(deck.warnings.length?" on":"");
@@ -3328,8 +3462,14 @@ function refresh(){
     }; }
     warnbar.append(node,document.createElement("br"));
   });
-  rebuildEditorThumbs();
-  showPreview();          // rebuilds when the selected slide model or caret section changed
+  try{
+    if(presenterMode&&player) refreshPresentedSlide();
+    rebuildEditorThumbs();
+    showPreview();
+  }catch(e){
+    warnbar.className="warnbar on";
+    warnbar.append(document.createTextNode("⚠ Could not render: "+e.message));
+  }
 }
 
 /* ============================================================
@@ -3710,30 +3850,35 @@ function previewStepAtCaret(i){
   previewStepCache={source:srcEl.value,index:i,end:sectionEnd,step};
   return Math.min(step,finalStep);
 }
-function previewKey(i,step){
-  // Key the resolved slide, not merely its local source slab: !all, imports,
-  // earlier variables, and deck render settings can all change its output.
+function deckRenderSettings(){
   const renderSettings={};
   for(const k of ["font","headfont","size","size1","size2","size3","headsize","headsize1","headsize2","headsize3","accent","linkcolor","visitedlinkcolor","color","bg","dim","tint","__palette"])
     if(deck.settings&&deck.settings[k]!=null) renderSettings[k]=deck.settings[k];
-  return JSON.stringify([documentBaseUrl,i,step,renderSettings,deck.slides[i]]);
+  return renderSettings;
+}
+function previewKey(i,step){
+  // !all, imports, earlier variables and deck settings can change the resolved slide.
+  return JSON.stringify([documentBaseUrl,i,step,deckRenderSettings(),deck.slides[i]]);
 }
 function showPreview(){
   if(!deck.slides.length){ stageHolder.innerHTML=""; lastPreviewKey=null; return; }
-  const step=previewStepAtCaret(selected), key=previewKey(selected,step);
-  if(key!==lastPreviewKey){
-    const sd=deck.slides[selected];
-    const p=new Player(sd,stageHolder,{settings:deck.settings,index:selected,total:deck.slides.length}); p.jumpToStep(step);
-    lastPreviewKey=key;
+  if(!presenterMode){
+    const step=previewStepAtCaret(selected), key=previewKey(selected,step);
+    if(key!==lastPreviewKey){
+      const sd=deck.slides[selected];
+      const p=new Player(sd,stageHolder,{settings:deck.settings,index:selected,total:deck.slides.length}); p.jumpToStep(step);
+      lastPreviewKey=key;
+    }
   }
-  const stage=stageHolder.parentElement, r=stage.getBoundingClientRect();
-  if(r.width>60 && r.height>60) fitInto(stageHolder, r.width-44, r.height-44);   // skip when the preview pane is collapsed
+  const r=previewStage.getBoundingClientRect();
+  if(r.width>60 && r.height>60) fitInto(stageHolder,r.width-44,r.height-44,presenterMode?player?.renders[1]?.root:undefined);
   markSelectedThumb();
 }
 /* highlight the selected thumbnail and keep it visible in the rail */
 function markSelectedThumb(behavior){
-  [...thumbRail.children].forEach((el,i)=>el.classList.toggle("sel",i===selected));
-  const el=thumbRail.children[selected];
+  const index=presenterGap===null ? selected : -1;
+  [...thumbRail.children].forEach((el,i)=>el.classList.toggle("sel",i===index));
+  const el=thumbRail.children[index];
   if(el) el.scrollIntoView({block:"nearest",behavior:behavior||"smooth"});
 }
 window.addEventListener("resize",()=>{ if(presentOn) layoutPresent(); else showPreview(); });
@@ -3770,7 +3915,7 @@ function syncFromCaret(){
   if(document.activeElement!==srcEl || presentOn || presenterMode) return;
   // The text can be newer than the last (debounced) parse; stale ranges made
   // the preview jump to the wrong slide while typing. Recompute — it's cheap.
-  slideRanges=computeSlideRanges(srcEl.value);
+  slideRanges=slideRangesFor(splitSlides(srcEl.value));
   const i=Math.min(slideIndexAt(srcEl.selectionStart), deck.slides.length-1);
   if(i>=0){ selected=i; showPreview(); }
 }
@@ -3784,6 +3929,8 @@ const presentEl=$("#present"), pholder=$("#pholder"), pnavBack=$("#pnavBack"), p
       blackout=$("#blackout");
 let presentOn=false, curSlide=0, player=null;
 let presenterMode=false, presenterWin=null, presenterHolder=null, presenterBlack=null;
+let presenterPointer=null, presenterSlabs=null, presenterContext=null, presenterGap=null;
+let presenterRevisionHeld=false;
 
 function activeHolder(){ return presenterMode ? presenterHolder : pholder; }
 /* Hidden "pocket" slides are skipped when ADVANCING but remain reachable by
@@ -3807,12 +3954,12 @@ function phonePresentationLayout(){
 function layoutPresent(){
   if(presenterMode){
     if(!presenterWin||presenterWin.closed) return;
-    fitInto(presenterHolder, presenterWin.innerWidth-8, presenterWin.innerHeight-8);
+    fitInto(presenterHolder,presenterWin.innerWidth-8,presenterWin.innerHeight-8,player?.render.root);
   }else{
     const mobile=phonePresentationLayout();
-    if(mobile.phone&&mobile.landscape) fitInto(pholder, Math.max(1,innerWidth-144), innerHeight);
-    else if(mobile.phone) fitInto(pholder, innerWidth, Math.max(1,innerHeight-96));
-    else fitInto(pholder, window.innerWidth-24, window.innerHeight-24);
+    if(mobile.phone&&mobile.landscape) fitInto(pholder,Math.max(1,innerWidth-144),innerHeight,player?.render.root);
+    else if(mobile.phone) fitInto(pholder,innerWidth,Math.max(1,innerHeight-96),player?.render.root);
+    else fitInto(pholder,innerWidth-24,innerHeight-24,player?.render.root);
   }
 }
 
@@ -3843,6 +3990,7 @@ function startPresent(fromIndex, o={}){
 }
 function exitPresent(){
   player?.dispose();
+  player=null;
   pholder.replaceChildren();
   presentOn=false; presentEl.classList.remove("on");
   presentEl.classList.remove("phone-ui","phone-landscape","phone-portrait");
@@ -3851,8 +3999,8 @@ function exitPresent(){
   if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
 }
 /* ---------- slide-to-slide transitions ----------
-   Only the live presentation path (audience view, incl. the presenter-mode
-   audience window) — editor preview, thumbnails, and print always cut.
+   The projector and its presenter preview transition together. The normal
+   editor preview, thumbnails, and print always cut.
    The incoming slide's transition applies; `slide` picks direction from
    travel, slideleft/slideright force one. Interruptible: a new transition
    (or rapid advance) cancels and cleans up the previous one instantly. */
@@ -3860,59 +4008,142 @@ let liveTransition=null;
 function killLiveTransition(){
   if(!liveTransition) return;
   for(const an of liveTransition.anims){ try{ an.cancel(); }catch(_){} }
-  if(liveTransition.oldRoot&&liveTransition.oldRoot.parentNode) liveTransition.oldRoot.remove();
-  const nr=liveTransition.newRoot;
-  if(nr){ nr.style.opacity=""; const s=nr.style.transform.match(/scale\([\d.]+\)/); if(s) nr.style.transform=s[0]; }
+  for(const root of liveTransition.outgoing) root.remove();
   liveTransition=null;
 }
-function runSlideTransition(holder, oldRoot, newRoot, from, to){
+function runSlideTransition(previous,next,from,to){
   killLiveTransition();
-  if(!oldRoot || from===to || oldRoot===newRoot) return;
+  if(!previous || from===to) return;
   const spec=String(deck.slides[to].transition||"none").split(/\s+/);
   let type=spec[0], dur=clamp(parseFloat(spec[1])||0.4,0.05,2)*1000;
   if(type==="none"||!["fade","slide","slideleft","slideright"].includes(type)) return;
   if(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  if(!oldRoot.animate) return;                       // very old browsers: just cut
-  const sM=(newRoot.style.transform||"").match(/scale\(([\d.]+)\)/);
-  const s=sM?parseFloat(sM[1]):1, D=SW*s, scale=sM?` scale(${s})`:"";
-  oldRoot.style.pointerEvents="none";
-  holder.appendChild(oldRoot);                       // over the new slide
-  const anims=[], EASE={duration:dur, easing:"cubic-bezier(.4,0,.2,1)", fill:"forwards"};
-  if(type==="fade"){
-    anims.push(oldRoot.animate([{opacity:1},{opacity:0}],EASE));
-  }else{
-    const fwd = type==="slideleft" ? true : type==="slideright" ? false : to>=from;
-    const dir = fwd?1:-1;
-    holder.insertBefore(oldRoot,newRoot);            // side-by-side: incoming on top isn't needed
-    anims.push(oldRoot.animate([{transform:`translateX(0)${scale}`},{transform:`translateX(${-dir*D}px)${scale}`}],EASE));
-    anims.push(newRoot.animate([{transform:`translateX(${dir*D}px)${scale}`},{transform:`translateX(0)${scale}`}],EASE));
+  const anims=[], outgoing=[], timing={duration:dur, easing:"cubic-bezier(.4,0,.2,1)", fill:"forwards"};
+  for(let i=0;i<next.renders.length;i++){
+    const oldRoot=previous.renders[i]?.root, newRoot=next.renders[i].root;
+    if(!oldRoot?.animate) continue;
+    const holder=newRoot.parentElement;
+    oldRoot.style.pointerEvents="none"; outgoing.push(oldRoot);
+    if(type==="fade"){
+      holder.appendChild(oldRoot);
+      anims.push(oldRoot.animate([{opacity:1},{opacity:0}],timing));
+    }else{
+      const forward=type==="slideleft"||(type==="slide"&&to>=from);
+      const distance=(forward?1:-1)*holder.getBoundingClientRect().width;
+      const scale=newRoot.style.transform;
+      holder.insertBefore(oldRoot,newRoot);
+      anims.push(oldRoot.animate([{transform:scale},{transform:`translateX(${-distance}px) ${scale}`}],timing));
+      anims.push(newRoot.animate([{transform:`translateX(${distance}px) ${scale}`},{transform:scale}],timing));
+    }
   }
-  liveTransition={oldRoot,newRoot,anims};
+  const transition=liveTransition={outgoing,anims};
   Promise.all(anims.map(a=>a.finished)).then(()=>{
-    if(liveTransition&&liveTransition.oldRoot===oldRoot) killLiveTransition();
+    if(liveTransition===transition) killLiveTransition();
   }).catch(()=>{});
 }
-function gotoSlide(i,{animate=false,lastStep=false}={}){
-  const from=curSlide, oldRoot=player&&player.render&&player.render.root;
-  player?.dispose();
-  curSlide=clamp(i,0,deck.slides.length-1);
+// Follow an existing slide when separators are inserted, removed or moved.
+// A one-for-one replacement inside unchanged neighbors is an edit to that slide.
+function locatePresentedSlide(before,after,index){
+  let first=0, oldEnd=before.length, newEnd=after.length;
+  while(first<oldEnd&&first<newEnd&&before[first].body===after[first].body) first++;
+  if(index<first) return {index};
+  while(oldEnd>first&&newEnd>first&&before[oldEnd-1].body===after[newEnd-1].body){ oldEnd--; newEnd--; }
+  if(index>=oldEnd) return {index:newEnd+index-oldEnd};
+  if(oldEnd-first===1&&newEnd-first===1) return {index:first};
+  const matches=[];
+  for(let i=first;i<newEnd;i++) if(after[i].body===before[index].body) matches.push(i);
+  if(matches.length===1) return {index:matches[0]};
+  // A paste or undo can edit several slides at once. Keep the same slot if
+  // their counts agree and a different existing slide has not moved into it.
+  if(newEnd===oldEnd&&!matches.length&&!before.slice(first,oldEnd).some(s=>s.body===after[index].body)) return {index};
+  return {gap:first};
+}
+function presenterRenderContext(){
+  return JSON.stringify([documentBaseUrl,documentImportScope,deckRenderSettings()]);
+}
+function warningsOnSlide(index){
+  const n=index+1;
+  const location=new RegExp("^(?:slide "+n+"(?:, line \\d+)?|!all block \\(on slide "+n+"\\)|line \\d+):\\s*");
+  return deck.warnings.filter(w=>location.test(w)).map(w=>w.replace(location,""));
+}
+function refreshPresentedSlide(){
+  const location=locatePresentedSlide(presenterSlabs,parsedSlabs,curSlide);
+  presenterGap=location.gap??null;
+  if(presenterGap!==null){
+    updateHud();  // retain the projected slide until a navigation command or undo
+    return;
+  }
+  const index=location.index;
+  curSlide=selected=index;
+  presenterSlabs=parsedSlabs;
+  const warnings=warningsOnSlide(index);
+  // Editing can temporarily produce a partial but parseable slide. Keep the
+  // working version until a new diagnostic on the projected content clears.
+  presenterRevisionHeld=warnings.some(w=>!presenterContext.warnings.has(w));
+  if(!presenterRevisionHeld){
+    try{
+      if(presenterContext.key===presenterRenderContext()&&player.updateSourceText(deck.slides[index])){
+        presenterContext.warnings=new Set(warnings);
+      }else{
+        gotoSlide(index,{step:player.step,liveEdit:true});
+      }
+    }catch(error){
+      presenterRevisionHeld=true;
+      updateHud();
+      throw error;
+    }
+  }
+  updateHud();
+}
+function gotoSlide(i,{animate=false,lastStep=false,step=0,liveEdit=false}={}){
+  const from=curSlide, previous=player;
+  const index=clamp(i,0,deck.slides.length-1);
   const holder=activeHolder();
-  player=new Player(deck.slides[curSlide],holder,{live:true,settings:deck.settings,index:curSlide,total:deck.slides.length});
+  const replayHeld=presenterMode&&presenterRevisionHeld&&presenterGap===null&&index===curSlide;
+  const definition=replayHeld?previous.def:deck.slides[index];
+  const settings=replayHeld?presenterContext.settings:deck.settings;
+  const next=new Player(definition,holder,{live:true,settings,index,total:deck.slides.length,
+    previewHolder:presenterMode?stageHolder:null,keepPrevious:liveEdit});
+  if(liveEdit){
+    // Replay in the fitted holders before detaching the working slide. An
+    // error measuring or applying a changed animation must leave it playable.
+    try{
+      next.renders.forEach((render,i)=>{ render.root.style.transform=previous.renders[i].root.style.transform; });
+      next.jumpToStep(step);
+    }catch(error){
+      next.dispose();
+      for(const render of next.renders) render.root.remove();
+      throw error;
+    }
+    for(const render of previous.renders) render.root.remove();
+  }
+  previous?.dispose();
+  player=next; curSlide=index;
+  if(presenterMode){
+    presenterGap=null; presenterSlabs=parsedSlabs;
+    if(!replayHeld){
+      presenterRevisionHeld=false;
+      presenterContext={key:presenterRenderContext(),settings:deckRenderSettings(),warnings:new Set(warningsOnSlide(index))};
+    }
+    hidePresenterPointer();
+    revealSlideInEditor(index);   // fit both surfaces before a step measures slide geometry
+  }
   layoutPresent();
-  const last=player.stepCount-1;
-  if(lastStep) player.jumpToStep(last);
-  else if(animate) player.runStep(0,updateHud);
-  else player.jumpToStep(0);
-  runSlideTransition(holder, oldRoot, player.render.root, from, curSlide);
+  if(liveEdit) killLiveTransition();
+  else{
+    if(animate&&!lastStep) player.runStep(0,updateHud);
+    else player.jumpToStep(lastStep?player.stepCount-1:step);
+    runSlideTransition(previous,player,from,curSlide);
+  }
   updateHud();
 }
 function updateHud(){
   if(presenterMode){
-    $("#pconsole").innerHTML=
-      `<b>Presenting</b> · slide ${curSlide+1} / ${deck.slides.length}${deck.slides[curSlide].hidden?" (hidden)":""}`
-      +(player.stepCount>1?` · step ${player.step+1}/${player.stepCount}`:"")
-      +` &nbsp;—&nbsp; space next · ←/Backspace back · click a thumbnail to jump · Esc ends`;
-    revealSlideInEditor(curSlide);
+    $("#pconsole").textContent=presenterGap!==null
+      ? "Holding the previous slide · use the arrows or choose a thumbnail to continue"
+      : `Presenting · slide ${curSlide+1} / ${deck.slides.length}${deck.slides[curSlide].hidden?" (hidden)":""}`
+        +(player.stepCount>1?` · step ${player.step+1}/${player.stepCount}`:"")
+        +(presenterRevisionHeld?" · showing the last working revision":"");
     return;
   }
   hudCount.textContent=`${curSlide+1} / ${deck.slides.length}`+(deck.slides[curSlide].hidden?" · hidden":"");
@@ -3934,20 +4165,23 @@ function updateHud(){
 /* Scroll the script (the presenter's notes) to a slide WITHOUT stealing focus. */
 function revealSlideInEditor(i){
   selected=i; showPreview();
-  const r=slideRanges[i]; if(r) scrollCaretIntoView(r[0]);
+  const r=slideRanges[i];
+  if(r&&(!presenterMode||document.activeElement!==srcEl)) scrollCaretIntoView(r[0]);
+}
+function jumpVisibleSlide(forward,options){
+  const i=forward ? nextVisible(presenterGap===null?curSlide:presenterGap-1) : prevVisible(presenterGap??curSlide);
+  if(i>=0) gotoSlide(i,options);
 }
 function advance(){
   if(!player) return;
-  if(player.advance()){ updateHud(); return; }
-  const nx=nextVisible(curSlide);
-  if(nx>=0) gotoSlide(nx,{animate:true});
+  if(presenterGap===null&&player.advance()){ updateHud(); return; }
+  jumpVisibleSlide(true,{animate:true});
 }
 function backStep(){
   if(!player) return;
-  if(player.busy){ player.fastForward(); updateHud(); return; }
-  if(player.step>0){ const target=player.step-1; gotoSlide(curSlide); player.jumpToStep(target); }
-  else{ const pv=prevVisible(curSlide); if(pv>=0) gotoSlide(pv,{lastStep:true}); }
-  updateHud();
+  if(presenterGap===null&&player.busy){ player.fastForward(); updateHud(); return; }
+  if(presenterGap===null&&player.step>0) gotoSlide(curSlide,{step:player.step-1});
+  else jumpVisibleSlide(false,{lastStep:true});
 }
 function toggleOverview(){
   const on=!overviewEl.classList.contains("on");
@@ -3997,19 +4231,22 @@ presentEl.addEventListener("touchcancel",()=>{ phoneSwipe=null; },{passive:true}
 
 /* ---------- keyboard (shared by the main window and the presenter popup) ---------- */
 function handleShowKey(e){
+  if(e.defaultPrevented||e.isComposing||e.metaKey||e.ctrlKey||e.altKey||
+     e.target.isContentEditable||e.target.closest?.("textarea,input,select")) return;
+  if(presenterMode&&parseTimer!==null) refresh();
   switch(e.key){
     case " ": case "ArrowRight": case "PageDown": e.preventDefault(); advance(); break;
     case "ArrowLeft": case "PageUp": e.preventDefault(); backStep(); break;
-    case "Backspace": e.preventDefault(); { const pv=prevVisible(curSlide); if(pv>=0) gotoSlide(pv); } break;
-    case "n": case "N": { const nx=nextVisible(curSlide); if(nx>=0) gotoSlide(nx,{animate:true}); } break;
-    case "p": case "P": { const pv=prevVisible(curSlide); if(pv>=0) gotoSlide(pv); } break;
+    case "Backspace": e.preventDefault(); jumpVisibleSlide(false); break;
+    case "n": case "N": jumpVisibleSlide(true,{animate:true}); break;
+    case "p": case "P": jumpVisibleSlide(false); break;
     case "v": case "V": if(!presenterMode) toggleOverview(); break;   // presenter: thumbnails are the overview
     case "b": case "B":
-      if(presenterMode){ if(presenterBlack) presenterBlack.style.display=presenterBlack.style.display==="none"?"block":"none"; }
+      if(presenterMode){ presenterBlack.hidden=!presenterBlack.hidden; hidePresenterPointer(); }
       else blackout.classList.toggle("on");
       break;
     case "f": case "F":
-      if(presenterMode){ try{ presenterWin.document.documentElement.requestFullscreen().catch(()=>{});}catch(_){} }
+      if(presenterMode){ e.preventDefault(); try{ presenterWin.document.documentElement.requestFullscreen().catch(()=>{});}catch(_){} }
       else toggleFullscreen();
       break;
     case "Home": gotoSlide(firstVisible()); break;
@@ -4027,9 +4264,6 @@ document.addEventListener("keydown",e=>{
     if(e.key==="F5"){ e.preventDefault(); startPresent(0,{fs:true}); }
     return;
   }
-  // In normal present mode ignore keys aimed at the (hidden) editor; in
-  // presenter mode the textarea is read-only notes, so keys drive the show.
-  if(presentOn && e.target===srcEl) return;
   handleShowKey(e);
 });
 presentEl.addEventListener("click",e=>{
@@ -4083,6 +4317,7 @@ async function switchDocument(id){
   if(currentDoc?.id===id) return true;
   if(currentDoc) await persistCurrentDocument();
   const doc=await dbGet("docs",id); if(!doc) return false;
+  if(presenterMode) exitPresenter();
   currentDoc=doc; setDocumentBase(doc); currentDoc.lastOpenedAt=Date.now(); autosaveDisabled=false;
   srcEl.value=currentDoc.text||""; selected=clamp(currentDoc.selected||0,0,Infinity); refresh();
   await saveLocalSnapshot(currentDoc); await setCurrentDocumentId(currentDoc.id);
@@ -4096,6 +4331,7 @@ async function deleteVersionsForDoc(docId){
   for(const v of versions) await dbDelete("versions",v.id);
 }
 async function showStarterPresentation(){
+  if(presenterMode) exitPresenter();
   currentDoc=starterDocument(); documentBaseUrl=null; autosaveDisabled=false;
   srcEl.value=currentDoc.text; selected=0; refresh();
   lastAutoSnapshotText=null; lastAutoSnapshotTime=0;
@@ -4173,9 +4409,7 @@ hudDots.addEventListener("click",e=>{
   if(!dot||!player) return;
   const step=Number(dot.dataset.step), focused=document.activeElement===dot;
   // Rebuild to undo later reveals and cancel any in-flight animation or delay.
-  gotoSlide(curSlide);
-  player.jumpToStep(step);
-  updateHud();
+  gotoSlide(curSlide,{step});
   if(focused) hudDots.children[step]?.focus({preventScroll:true});
 });
 pnavBack.addEventListener("click",backStep);
@@ -4376,13 +4610,34 @@ document.querySelectorAll(".msubmenu").forEach(submenu=>{
   submenu.addEventListener("mouseleave",()=>{ if(!submenu.classList.contains("open")) trigger.setAttribute("aria-expanded","false"); });
 });
 
-/* ---------- presenter view: slides in a popup, notes (the script) here ----------
+/* ---------- presenter view: slides in a popup, editable script and pointing here ----------
    The popup is scripted directly by this window (no channels needed), so it
    also works from file://. Drag it to the projector; press F or click inside
    it once to go fullscreen there. */
+function hidePresenterPointer(){
+  if(presenterPointer) presenterPointer.hidden=true;
+}
+previewStage.addEventListener("pointermove",e=>{
+  if(!presenterMode||!presenterBlack.hidden||e.pointerType==="touch") return;
+  const bounds=stageHolder.getBoundingClientRect();
+  const x=(e.clientX-bounds.left)/bounds.width, y=(e.clientY-bounds.top)/bounds.height;
+  if(!(x>=0&&x<=1&&y>=0&&y<=1)){ hidePresenterPointer(); return; }
+  presenterPointer.style.left=(x*100)+"%";
+  presenterPointer.style.top=(y*100)+"%";
+  presenterPointer.hidden=false;
+});
+previewStage.addEventListener("pointerleave",hidePresenterPointer);
+previewStage.addEventListener("pointercancel",hidePresenterPointer);
+window.addEventListener("blur",hidePresenterPointer);
+previewStage.addEventListener("click",()=>{
+  if(!presenterMode) return;
+  previewStage.focus({preventScroll:true});
+  if(parseTimer!==null) refresh();
+});
 function openPresenterView(){
-  refresh(); if(!deck.slides.length) return;
   if(presenterMode){ exitPresenter(); return; }
+  if(presentOn) exitPresent();
+  refresh(); if(!deck.slides.length) return;
   const w=window.open("","SlideDownDisplay","width=1100,height=650");
   if(!w){
     warnbar.className="warnbar on";
@@ -4398,9 +4653,13 @@ function openPresenterView(){
   stage.style.cssText="position:fixed;inset:0;display:flex;align-items:center;justify-content:center";
   presenterHolder=d.createElement("div");
   presenterHolder.style.cssText="position:relative;overflow:hidden";
-  stage.appendChild(presenterHolder); d.body.appendChild(stage);
+  const frame=d.createElement("div"); frame.style.cssText="position:relative;overflow:hidden";
+  presenterPointer=d.createElement("div"); presenterPointer.className="presenter-pointer";
+  presenterPointer.hidden=true; presenterPointer.setAttribute("aria-hidden","true");
+  frame.append(presenterHolder,presenterPointer); stage.appendChild(frame); d.body.appendChild(stage);
   presenterBlack=d.createElement("div");
-  presenterBlack.style.cssText="position:fixed;inset:0;background:#000;display:none;z-index:8";
+  presenterBlack.style.cssText="position:fixed;inset:0;background:#000;z-index:8";
+  presenterBlack.hidden=true;
   d.body.appendChild(presenterBlack);
   const hint=d.createElement("div");
   hint.textContent="Drag this window to the projector · press F or click once for fullscreen";
@@ -4410,28 +4669,37 @@ function openPresenterView(){
   const dismiss=()=>{ if(!hintDone){ hintDone=true; hint.style.opacity="0"; setTimeout(()=>hint.remove(),450);} };
   const fsPopup=()=>{ d.documentElement.requestFullscreen&&d.documentElement.requestFullscreen().catch(()=>{}); dismiss(); };
   d.addEventListener("keydown",e=>{
-    if(e.key==="f"||e.key==="F"){ e.preventDefault(); fsPopup(); return; }
+    if(e.key.toLowerCase()==="f"&&!e.ctrlKey&&!e.metaKey&&!e.altKey) dismiss();
     handleShowKey(e);                       // same bindings as the main window
   });
   d.addEventListener("click",e=>{ if(e.target.closest("a,button,input,textarea,select,.s-embed,.s-media")) return; if(!hintDone){ fsPopup(); } else advance(); });
   w.addEventListener("resize",layoutPresent);
-  w.addEventListener("pagehide",()=>{ if(presenterMode) exitPresenter(false); });
+  w.addEventListener("pagehide",()=>{ if(presenterMode&&presenterWin===w) exitPresenter(false); });
 
   presenterMode=true;
-  srcEl.readOnly=true;                      // the script is notes now
+  // The preview is a pointing surface, including over sandboxed frames and links.
+  stageHolder.inert=true;
+  previewStage.tabIndex=0;
+  stageNote.textContent="Click the script to edit. Click the preview for slideshow keys. Hover over the slide to point.";
   $("#pconsole").classList.add("on");
   $("#btnPresenterQ").title="End presenter view"; $("#btnPresenterQ").style.color="var(--amber)";
   gotoSlide(selected,{animate:true});
+  previewStage.focus({preventScroll:true});
 }
 function exitPresenter(closeWin=true){
   player?.dispose(); killLiveTransition();
-  presenterMode=false;
-  srcEl.readOnly=false;
+  player=null; presenterMode=false; presenterGap=null; presenterSlabs=null; presenterContext=null; presenterRevisionHeld=false;
+  stageHolder.inert=false;
+  previewStage.removeAttribute("tabindex");
+  stageNote.textContent=editorStageNote;
   $("#pconsole").classList.remove("on");
-  $("#btnPresenterQ").title="Presenter view — slides in a separate window, notes here"; $("#btnPresenterQ").style.color="";
+  $("#btnPresenterQ").title="Presenter View — edit and point from this window"; $("#btnPresenterQ").style.color="";
   if(closeWin && presenterWin && !presenterWin.closed) presenterWin.close();
-  presenterWin=null; presenterHolder=null; presenterBlack=null;
+  presenterWin=null; presenterHolder=null; presenterBlack=null; presenterPointer=null;
+  lastPreviewKey=null;
+  if(document.activeElement===srcEl) syncFromCaret(); else showPreview();
 }
+window.addEventListener("pagehide",()=>{ if(presenterWin&&!presenterWin.closed) presenterWin.close(); });
 
 /* Present fullscreen on a second display (Window Management API — Chromium).
    Falls back to plain fullscreen anywhere else. */
@@ -4586,7 +4854,7 @@ Plain lines become paragraphs. Inline **bold**, *italic*, and \`code\` all work.
 So does LaTeX math: inline $e^{i\\pi} + 1 = 0$, or display style — $$\\frac{dN}{dt} = rN\\left(1 - \\frac{N}{K}\\right)$$
 Here is a simple list:
 - Bullet one
-- Bullet two
+- One phrase can be {{color=teal,size=48|large and teal}}.
   - An indented sub-bullet (2 spaces)
 - Bullet three showing **bold** and *italic* text
 ---
@@ -5057,9 +5325,7 @@ $("#imageFileIn").onchange=async e=>{
 /* ---------- !import fetcher: parse asks, we fetch, then re-parse ---------- */
 PSL_IMPORTS.onUpdate=()=>{
   refresh();
-  if((presentOn||presenterMode)&&player){
-    const step=player.step; gotoSlide(curSlide); player.jumpToStep(step); updateHud();
-  }
+  if(presentOn&&player) gotoSlide(curSlide,{step:player.step});
 };
 PSL_IMPORTS.fetcher=(url,cacheKey=url)=>{
   const read=url.startsWith("dropbox:")?readDropboxResource(url,false).then(r=>r.text):

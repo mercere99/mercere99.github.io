@@ -520,6 +520,7 @@ kbd{font-family:var(--mono);font-size:11px;background:var(--panel2);border:1px s
       <tr><td>first line{{br}}second line</td><td>Force a line break without starting a new text item or bullet. Other safe inline controls: <code>{{wbr}}</code>, <code>{{nbsp}}</code>, and <code>{{sub|text}}</code>, <code>{{sup|text}}</code>, <code>{{mark|text}}</code>, <code>{{u|text}}</code>, <code>{{s|text}}</code>, <code>{{small|text}}</code>, <code>{{nobr|text}}</code>.</td></tr>
       <tr><td>{{color=#d33|red text}}<br>{{color=warning|named color}}</td><td>Color part of a line with any CSS color or a document-palette name. Use <b>Insert ▸ Text Color…</b> to apply a color to highlighted editor text.</td></tr>
       <tr><td>Normal {{size=44px|large}} normal</td><td>Change font size within a line. Units may be <code>px</code>, <code>pt</code>, <code>em</code>, <code>rem</code>, or <code>%</code>; a number without a unit means pixels. Other inline markup works inside the resized text.</td></tr>
+      <tr><td>{{color=teal,size=48|mytext}}</td><td>Separate traits with commas before the <code>|</code> to apply them to the same text. For example, <code>{{u, size=48, color=teal|mytext}}</code> also underlines it.</td></tr>
       <tr><td>!foreach i 1 6 [step] … !endfor</td><td>Repeat the body once per value (inclusive; step may be fractional or negative; nestable). <code>\${i}</code> works everywhere in the body — labels, coordinates, durations — so one loop can build and animate a whole family of elements. Use <code>\${…}</code> for computed bounds.</td></tr>
       <tr><td># Title / ## Subtitle</td><td>Big centered title and subtitle (title slides).</td></tr>
       <tr><td>### Slide title</td><td>Heading at the top of a regular slide.</td></tr>
@@ -747,12 +748,93 @@ function resolvePaletteColor(value,palette){
   return mapped||v;
 }
 
+const INLINE_BREAKS={br:"<br>",wbr:"<wbr>",nbsp:"&nbsp;"};
+const INLINE_TEXT_TAGS=["sub","sup","mark","u","s","small"];
+const INLINE_TEXT_SIZE=/^(?:\d+(?:\.\d*)?|\.\d+)(?:px|pt|em|rem|%)?$/i;
+
+// Split the header at top-level commas. CSS color functions can contain
+// nested calls and commas of their own. Offsets point at editable values.
+function parseInlineTraits(header,allowPartial=false){
+  if(header.includes("\u0000")) return null;  // protected Markdown belongs in the content
+  const traits=[];
+  let start=0, depth=0, quote="";
+  for(let i=0;i<=header.length;i++){
+    if(i<header.length){
+      const ch=header[i];
+      if(ch==="\\"){ if(++i===header.length) return null; continue; }
+      if(quote){ if(ch===quote) quote=""; continue; }
+      if(ch==='"'||ch==="'"){ quote=ch; continue; }
+      if(header.startsWith("/*",i)){
+        const close=header.indexOf("*/",i+2); if(close<0) return null;
+        i=close+1; continue;
+      }
+      if(ch==="(") depth++;
+      else if(ch===")"){ if(depth===0) return null; depth--; }
+      if(ch!==","||depth) continue;
+    }
+    if(depth||quote) return null;
+    const field=header.slice(start,i).trimEnd();
+    // Completion also needs the empty name or value at the cursor.
+    const pattern=allowPartial&&i===header.length
+      ? /^\s*([a-z]*)\s*(?:=\s*(.*))?$/i
+      : /^\s*([a-z]+)\s*(?:=\s*(.+))?$/i;
+    const match=pattern.exec(field);
+    if(!match) return null;
+    const value=match[2];
+    traits.push({name:match[1].toLowerCase(),value,valueStart:start+field.length-(value?.length||0)});
+    start=i+1;
+  }
+  return traits;
+}
+
+function inlineColorRanges(line){
+  const colors=[];
+  for(const header of line.matchAll(/\{\{((?:\$\{[^{}|\n]*\}|[^{}|\n])*)\|/g)){
+    for(const trait of parseInlineTraits(header[1])||[]){
+      if(trait.name==="color"&&trait.value)
+        colors.push({value:trait.value,start:header.index+2+trait.valueStart});
+    }
+  }
+  return colors;
+}
+
+function formatInlineTraits(header,content,palette){
+  const traits=parseInlineTraits(header);
+  if(!traits) return null;
+  const classes=new Set(), styles=new Map(), tags=new Set();
+  for(const {name,value} of traits){
+    if(name==="color"&&value){
+      const color=resolvePaletteColor(value,palette);
+      if(!isCssColor(color)) return null;
+      classes.add("inline-color"); styles.set("color",color);
+    }else if(name==="size"&&value&&INLINE_TEXT_SIZE.test(value)){
+      classes.add("inline-size"); styles.set("font-size",/[a-z%]$/i.test(value)?value.toLowerCase():value+"px");
+    }else if(value===undefined&&name==="nobr"){
+      classes.add("inline-nobr");
+    }else if(value===undefined&&INLINE_TEXT_TAGS.includes(name)){
+      tags.add(name);
+    }else return null;
+  }
+  for(const tag of [...tags].reverse()){
+    // Keep decorations in the span's color and size. Override a tag's browser
+    // default only when this same list explicitly supplies that property.
+    const inherit=tag==="mark"&&styles.has("color")?' style="color:inherit"'
+      : ["small","sub","sup"].includes(tag)&&styles.has("font-size")?' style="font-size:inherit"':"";
+    content="<"+tag+inherit+">"+content+"</"+tag+">";
+  }
+  if(classes.size){
+    const css=Array.from(styles,([key,value])=>key+":"+value).join(";");
+    const style=css?' style="'+escapeAttr(css)+'"':"";
+    content='<span class="'+[...classes].join(" ")+'"'+style+'>'+content+"</span>";
+  }
+  return content;
+}
+
 /* Render a small, explicit allowlist of inline controls. The scanner skips
    generated HTML tags, so control-like text inside a link URL cannot alter an
    attribute. Paired controls may contain links, emphasis, or other controls. */
 function renderInlineControls(h,palette,depthLimit=0){
   if(depthLimit>32) return h;
-  const tags={sub:"sub",sup:"sup",mark:"mark",u:"u",s:"s",small:"small"};
   let out="";
   for(let i=0;i<h.length;){
     if(h[i]==="<"){
@@ -770,8 +852,7 @@ function renderInlineControls(h,palette,depthLimit=0){
 
     if(sep<0 || shortEnd<sep){
       const name=h.slice(i+2,shortEnd).trim().toLowerCase();
-      const simple=Object.hasOwn({br:1,wbr:1,nbsp:1},name)?({br:"<br>",wbr:"<wbr>",nbsp:"&nbsp;"})[name]:null;
-      out+=(typeof simple==="string"?simple:null)||h.slice(i,shortEnd+2);
+      out+=Object.hasOwn(INLINE_BREAKS,name)?INLINE_BREAKS[name]:h.slice(i,shortEnd+2);
       i=shortEnd+2;
       continue;
     }
@@ -791,23 +872,8 @@ function renderInlineControls(h,palette,depthLimit=0){
     }
     if(close<0){ out+=h.slice(i); break; }
 
-    const name=h.slice(i+2,sep).trim().toLowerCase();
     const content=renderInlineControls(h.slice(sep+1,close),palette,depthLimit+1);
-    const size=/^size\s*=\s*((?:\d+(?:\.\d*)?|\.\d+)(?:px|pt|em|rem|%)?)$/i.exec(name);
-    const color=/^color\s*=\s*(.+)$/i.exec(name);
-    if(size){
-      const value=/[a-z%]$/i.test(size[1])?size[1]:size[1]+"px";
-      out+='<span class="inline-size" style="font-size:'+value+'">'+content+"</span>";
-    }else if(color){
-      const value=resolvePaletteColor(color[1],palette);
-      out+=isCssColor(value)?'<span class="inline-color" style="color:'+escapeAttr(value)+'">'+content+"</span>":h.slice(i,close+2);
-    }else if(Object.hasOwn(tags,name)){
-      out+="<"+tags[name]+">"+content+"</"+tags[name]+">";
-    }else if(name==="nobr"){
-      out+='<span class="inline-nobr">'+content+"</span>";
-    }else{
-      out+=h.slice(i,close+2);
-    }
+    out+=formatInlineTraits(h.slice(i+2,sep),content,palette)??h.slice(i,close+2);
     i=close+2;
   }
   return out;
@@ -3261,11 +3327,9 @@ function collectDocumentColors(text,palette){
     if(inFence){ if(trimmed.startsWith("```")) inFence=false; offset+=rawLine.length+1; continue; }
     if(FENCE_OPEN.test(trimmed)){ inFence=true; offset+=rawLine.length+1; continue; }
     if(!trimmed.startsWith("%")){
-      const patterns=[
-        {source:"inline",re:new RegExp(String.raw`\{\{color\s*=\s*(${COLOR_VALUE_SOURCE})\s*\|`,"gi")},
-        {source:"style",re:new RegExp(String.raw`\b(?:color|fill|textcolor|color2|stroke|border|tint)\s*=\s*(${COLOR_VALUE_SOURCE})`,"gi")},
-      ];
-      for(const {source,re} of patterns){ let m; while((m=re.exec(rawLine))){ const rel=m.index+m[0].indexOf(m[1]); add(m[1],offset+rel,source); } }
+      for(const color of inlineColorRanges(rawLine)) add(color.value,offset+color.start,"inline");
+      const styleColors=new RegExp(String.raw`\b(?:color|fill|textcolor|color2|stroke|border|tint)\s*=\s*(${COLOR_VALUE_SOURCE})`,"gi");
+      for(const m of rawLine.matchAll(styleColors)) add(m[1],offset+m.index+m[0].length-m[1].length,"style");
       let m;
       const many=/\bcolors\s*=\s*\(([^)]*)\)/gi;
       while((m=many.exec(rawLine))){
@@ -4790,7 +4854,7 @@ Plain lines become paragraphs. Inline **bold**, *italic*, and \`code\` all work.
 So does LaTeX math: inline $e^{i\\pi} + 1 = 0$, or display style — $$\\frac{dN}{dt} = rN\\left(1 - \\frac{N}{K}\\right)$$
 Here is a simple list:
 - Bullet one
-- Bullet two
+- One phrase can be {{color=teal,size=48|large and teal}}.
   - An indented sub-bullet (2 spaces)
 - Bullet three showing **bold** and *italic* text
 ---
