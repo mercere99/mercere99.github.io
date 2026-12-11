@@ -550,7 +550,7 @@ kbd{font-family:var(--mono);font-size:11px;background:var(--panel2);border:1px s
 
     <h3>Placement, labels, styling (prefixes, any order, before content)</h3>
     <table>
-      <tr><td>@(0.55, 0.1) text or element</td><td>Absolute position: top-left anchor at 55% across, 10% down. Add <code>{anchor=center}</code> to center on the point.</td></tr>
+      <tr><td>{x=0.55, y=0.1} Caption<br>@(0.55, 0.1) Caption</td><td>Place a caption 55% across and 10% down. Add <code>anchor=center</code> to place its center there. Either coordinate can override the corresponding value in <code>@()</code>. A new caption with just one coordinate uses zero for the other axis.</td></tr>
       <tr><td>[mylabel] element<br>[lex:phase,front_end] element</td><td>Name an element so animations and expressions can target it; add reusable tags after a colon. Use <code>[:tag1,tag2]</code> when no unique label is needed.</td></tr>
       <tr><td>!style block {fill=#09e, round=20}<br>{$block, size=48} element</td><td>Define and reuse a named style. Named styles and explicit properties compose left to right, so later entries override earlier ones. Declarations may span multiple lines.</td></tr>
       <tr><td>{size=44px, color=crimson} text</td><td>Style overrides. Keys: <code>size</code> <code>color</code> <code>font</code> <code>fill</code> <code>stroke</code> <code>w</code> <code>h</code> <code>thick</code> <code>align</code> <code>valign</code> <code>anchor</code> <code>opacity</code> <code>rotate</code> <code>z</code> · shapes/boxes also: <code>textcolor</code> <code>pad</code> <code>round</code> <code>tint</code> <code>dim</code>.</td></tr>
@@ -567,9 +567,9 @@ kbd{font-family:var(--mono);font-size:11px;background:var(--panel2);border:1px s
       <tr><td>colwidths=(40%,60%)<br>colalign=(left,right)</td><td>One entry per column. Widths accept percentages, pixels, or auto. Column alignment overrides align, which overrides Markdown alignment.</td></tr>
       <tr><td>cells=hidden<br>cells=body-hidden</td><td>Start with a blank grid, or show only the header. Each cell reserves space for its full contents. The default is <code>cells=visible</code>.</td></tr>
       <tr><td>!anim results[2,1] show<br>!anim results[2,1] hide 0.3s</td><td>Fade the contents of one cell in or out. Count rows and columns from 1, including the header. Put <code>...</code> before a reveal to wait for a click.</td></tr>
-      <tr><td>!anim results headerfill blue 0.5s<br>!anim results rules rows</td><td>Colors and lengths interpolate; font, align, valign, rules, colwidths, and colalign change instantly with no duration (or 0s).</td></tr>
+      <tr><td>!anim results {headerfill=blue, rules=rows} 0.5s</td><td>The table switches to row rules at the start while the header changes color over half a second.</td></tr>
     </table>
-    <p class="sub">Explicit <code>textcolor</code> works on ordinary text as well as shape text. Rectangles retain 6px corners and text boxes 12px; <code>round=0</code> makes square corners. Use <code>!anim target w 400px</code> for width, <code>h</code> for image/video/embed height, and <code>textsize</code> for font size. Chart data/palette and media sources/playback flags remain creation-time properties; unsupported animations produce warnings.</p>
+    <p class="sub">Explicit <code>textcolor</code> works on ordinary text and shape text. Rectangles default to 6px corners and text boxes to 12px. Set <code>round=0</code> for square corners. Use <code>!anim target {w=400px}</code> for width and <code>!anim target {size=32px}</code> for font size. Chart data and palettes, media sources, and playback flags are set at creation.</p>
     <h3>Images, backgrounds &amp; embeds</h3>
     <table>
       <tr><td>![caption](url)</td><td>Image. Size with <code>{w=0.3}</code> (fraction of slide width) or pixels.</td></tr>
@@ -588,6 +588,7 @@ kbd{font-family:var(--mono);font-size:11px;background:var(--panel2);border:1px s
       <tr><td>!circle (cx,cy) r</td><td>Circle; r is a fraction of slide height or pixels.</td></tr>
       <tr><td>!ellipse (cx,cy) (rx,ry)</td><td>Ellipse.</td></tr>
       <tr><td>!rect (x,y) (w,h)</td><td>Rectangle, top-left at (x,y).</td></tr>
+      <tr><td>[note] {x=120, y=80, w=240, h=90} !textbox Read this first</td><td>Place and size a box with properties. You can also put its dimensions in the directive, as in <code>{x=120, y=80} !textbox (240,90) Read this first</code>.</td></tr>
       <tr><td>!textbox (x,y) (w,h) Your text</td><td>A rectangle with wrapped text inside. Style: <code>fill</code>, <code>textcolor</code>, <code>size</code>, <code>align</code>, <code>valign</code>, <code>pad</code>, <code>round</code>, <code>thick</code> (border).</td></tr>
       <tr><td>!rect (x,y) (w,h) Some text</td><td>Any closed shape (rect, circle, ellipse, polygon, diamond, star) can carry inner text — just type it after the geometry.</td></tr>
       <tr><td>!polygon (x,y) (x,y) (x,y) …</td><td>Closed polygon, any number of vertices. <code>!triangle</code> = 3-point shorthand; <code>!polyline</code> is the open version.</td></tr>
@@ -596,26 +597,27 @@ kbd{font-family:var(--mono);font-size:11px;background:var(--panel2);border:1px s
       <tr><td>!anim poly point 4 (x,y) 1s</td><td><code>point</code> now animates <b>any</b> vertex of any multi-point shape. Members: polygons expose <code>x y w h cx cy n</code> plus per-vertex <code>x1 y1 x2 y2 …</code>.</td></tr>
     </table>
 
-    <h3>Animations (target a label or @tag; duration optional, default 0.7s)</h3>
+    <h3>Animations</h3>
+    <p class="sub">Use <code>!anim target {property=value, ...}</code> to change one or more properties on a label or every current member of an <code>@tag</code>. They share the duration (default 0.7s) and easing. A property such as <code>align</code>, <code>rules</code>, or <code>z</code> switches at the start. Each target must support every property in the list.</p>
     <table>
+      <tr><td>!anim box {x=420, y=240, w=360, h=160} 0.6s<br>!anim box {x=100}</td><td>Move and resize on one clock. A single coordinate changes just that axis. On a tag, <code>{x=100}</code> aligns each member’s anchor at x=100. Use the <code>move</code> action to move a tag as a group.</td></tr>
+      <tr><td>!anim box resize (360,100) 0.6s</td><td>Shorthand for <code>{w=360, h=100}</code>. Rectangles and text boxes resize from their top-left corner. Text reflows at its current font size and the border keeps its thickness. Images, videos, and embeds also support both dimensions.</td></tr>
+      <tr><td>!anim pic {w=0.45} 1s<br>!anim word {size=54px, textcolor=teal} 0.7s</td><td>Set an image’s width, or change font size and text color.</td></tr>
+      <tr><td>!anim @nodes {fill=white, stroke=black} 0.5s</td><td>Change the fill and border of every tagged shape together.</td></tr>
       <tr><td>!anim pic hide 0.5s   ·   !anim pic show</td><td>Fade out / fade in.</td></tr>
       <tr><td>!anim pic move (0.6, 0.2) 1s</td><td>Move to a new position. Shapes move by their first-listed point; a tag selection moves its bounding-box top-left to the destination.</td></tr>
       <tr><td>!anim @front_end translate (80, 0) 0.5s</td><td>Move every current member by the same relative offset. Tag selections are resolved when the phase begins.</td></tr>
       <tr><td>!anim arrow1 point 2 (0.8, 0.5) 1s</td><td>Move just point 1 or 2 of a line/arrow.</td></tr>
-      <tr><td>!anim pic size 0.45 1s</td><td>Animate an image to a new width.</td></tr>
-      <tr><td>!anim box size (360,100) 0.6s</td><td>Resize a rectangle or text box from its top-left corner. Text wraps within the new width at its original font size. The border keeps its thickness.</td></tr>
       <tr><td>!anim pic scale 1.6 0.5s</td><td>Scale any element about its center.</td></tr>
       <tr><td>!anim pic rotate 180 1s</td><td>Rotate an element to an absolute angle (degrees), pivoting on its own center.</td></tr>
       <tr><td>!anim @front_end scale 1.2 0.5s<br>!anim @front_end rotate 15 0.5s</td><td>Transform a tag selection as one temporary unit around its shared center. Tag scale and rotation are relative and may run simultaneously with movement when they select the exact same members.</td></tr>
       <tr><td>!anim hand rotate 90 around (0.5, 0.5) 1s</td><td>Rotate around any point in the slide, not just the element's own center — e.g. a clock hand around the clock face, or one shape orbiting another.</td></tr>
-      <tr><td>!anim word color #cc2244 0.5s</td><td>Animate text color / shape stroke.</td></tr>
-      <tr><td>!anim @nodes fill white 0.5s<br>!anim @nodes stroke black 0.5s</td><td>Animate <code>fill</code>, <code>stroke</code>, <code>textcolor</code>, <code>opacity</code>, <code>thick</code>, or <code>round</code> across a selection.</td></tr>
-      <tr><td>!anim word textsize 54px 0.7s</td><td>Animate font size.</td></tr>
       <tr><td>!anim box text **New label**<br>!anim timer text Remaining: 0.5s</td><td>Instantly replace an element's Markdown text. Everything after <code>text</code> is content, including duration-like text. Works on headings, paragraphs, bullets, and shapes that already contain text.</td></tr>
       <tr><td>!anim word textstyle strike=on, bold=off<br>!anim @words textstyle italic=on, underline=off<br>!anim word textstyle reset</td><td>Instantly change the whole item's text style. <code>bold</code>, <code>italic</code>, <code>strike</code>, and <code>underline</code> accept <code>on</code>, <code>off</code>, or <code>reset</code>. Off removes existing markup or heading defaults; reset restores the current text's markup and theme defaults. Unspecified styles persist, including through text replacement. Same targets as <code>text</code>; omit duration or use <code>0s</code>. Use text replacement with inline markup to style only part of an item.</td></tr>
       <tr><td>!tag parser remove front_end<br>!tag optimizer add front_end</td><td>Change later tag membership. Put <code>&gt;&gt;&gt;</code> or <code>...</code> between membership changes and dependent animations.</td></tr>
-      <tr><td>!anim @nodes front<br>!anim node z 20</td><td>Discrete layering: <code>z</code>, <code>front</code>, <code>back</code>, <code>forward</code>, and <code>backward</code>. Tag selections move as a layer block and retain internal source order.</td></tr>
+      <tr><td>!anim @nodes front<br>!anim node {z=20}</td><td>Bring a selection forward as a block, or set an absolute layer.</td></tr>
     </table>
+    <p class="sub">Existing decks can still use single-property verbs, <code>size (w,h)</code> for box dimensions, and <code>size value</code> for media width or font size.</p>
     <table style="margin-top:6px">
       <tr><td>{ease=bounce} !anim pic move …</td><td>Easing on any animation: <code>linear easein easeout back bounce elastic</code> (default is ease in-out).</td></tr>
       <tr><td>!anim pic path (cx,cy) (x,y) 1s</td><td>Move along a quadratic Bézier from the current position via a control point.</td></tr>
@@ -755,7 +757,7 @@ const INLINE_TEXT_SIZE=/^(?:\d+(?:\.\d*)?|\.\d+)(?:px|pt|em|rem|%)?$/i;
 
 // Split the header at top-level commas. CSS color functions can contain
 // nested calls and commas of their own. Offsets point at editable values.
-function parseInlineTraits(header,allowPartial=false){
+function parseTraitList(header,allowPartial=false){
   if(header.includes("\u0000")) return null;  // protected Markdown belongs in the content
   const traits=[];
   let start=0, depth=0, quote="";
@@ -775,6 +777,12 @@ function parseInlineTraits(header,allowPartial=false){
     }
     if(depth||quote) return null;
     const field=header.slice(start,i).trimEnd();
+    // A font family stack can include comma-separated names (font=Georgia, serif).
+    const previous=traits.at(-1);
+    if(previous?.name==="font" && previous.value && field.trim() && !field.includes("=") && !(allowPartial&&i===header.length)){
+      previous.value=header.slice(previous.valueStart,i).trimEnd();
+      start=i+1; continue;
+    }
     // Completion also needs the empty name or value at the cursor.
     const pattern=allowPartial&&i===header.length
       ? /^\s*([a-z]*)\s*(?:=\s*(.*))?$/i
@@ -791,7 +799,7 @@ function parseInlineTraits(header,allowPartial=false){
 function inlineColorRanges(line){
   const colors=[];
   for(const header of line.matchAll(/\{\{((?:\$\{[^{}|\n]*\}|[^{}|\n])*)\|/g)){
-    for(const trait of parseInlineTraits(header[1])||[]){
+    for(const trait of parseTraitList(header[1])||[]){
       if(trait.name==="color"&&trait.value)
         colors.push({value:trait.value,start:header.index+2+trait.valueStart});
     }
@@ -800,7 +808,7 @@ function inlineColorRanges(line){
 }
 
 function formatInlineTraits(header,content,palette){
-  const traits=parseInlineTraits(header);
+  const traits=parseTraitList(header);
   if(!traits) return null;
   const classes=new Set(), styles=new Map(), tags=new Set();
   for(const {name,value} of traits){
@@ -1271,6 +1279,10 @@ function memberOf(def, m, vars){
       return pick({x,y,cx:x,cy:y,rx:def.rx,ry:def.ry,w:2*def.rx,h:2*def.ry}); }
     case "rect": case "textbox": { const [[x,y]]=c;
       return pick({x,y,w:def.w,h:def.h,cx:x+def.w/2,cy:y+def.h/2}); }
+    case "chart": {
+      if(def.ctype==="pie") return pick({x:def.cx,y:def.cy,cx:def.cx,cy:def.cy,r:def.r,w:2*def.r,h:2*def.r});
+      const {x,y,w,h}=def; return pick({x,y,w,h,cx:x+w/2,cy:y+h/2});
+    }
     case "polygon": case "polyline": case "curve": {
       const vm=m.match(/^([xy])(\d+)$/);                 // x3 / y3 -> vertex 3
       if(vm){ const p=c[+vm[2]-1]; return p ? (vm[1]==="x"?p[0]:p[1]) : undefined; }
@@ -1314,6 +1326,7 @@ const RE_POS   = new RegExp(`^@\\(\\s*(${NUM_PATTERN})\\s*,\\s*(${NUM_PATTERN})\
 const RE_LABEL = /^\[((?:[A-Za-z_][\w-]*)?)(?::([A-Za-z_][\w-]*(?:\s*,\s*[A-Za-z_][\w-]*)*))?\](?!\()\s*/;
 const RE_STYLE = /^\{(?!\{)([^}]*)\}\s*/;
 const RE_PAIR  = new RegExp(`\\(\\s*(${NUM_PATTERN})\\s*,\\s*(${NUM_PATTERN})\\s*\\)`,"g");
+const SINGLE_LEADING_PAIR=new RegExp(`^\\s*${RE_PAIR.source}(?!\\s*,?\\s*\\()`);
 const RE_DUR   = /(?:^|\s)(\S+)\s*s\s*$/i;
 
 /* Shared style vocabulary: creation validation and animation dispatch use this registry.
@@ -1339,8 +1352,9 @@ defineProperties("font","string","text","discrete","inherited");
 defineProperties("align","align","text","discrete","left / center shape text / Markdown column alignment");
 defineProperties("valign","valign",[...SHAPE_KINDS,"table"],"discrete","middle shape text / top table");
 defineProperties("pad","length",[...SHAPE_KINDS,"code","table"],"number","16px shape text / code 18px 22px / table 10px 15px");
-defineProperties("w","length",[...TEXT_KINDS,...MEDIA_KINDS],"number","auto / media default width");
-defineProperties("h","length",["img","embed","video"],"number","auto / media default height");
+defineProperties("x y","coordinate","all","position","normal flow or declared geometry");
+defineProperties("w","length",[...TEXT_KINDS,...MEDIA_KINDS,"rect","textbox"],"number","auto / declared box width / media default width");
+defineProperties("h","length",["img","embed","video","rect","textbox"],"number","auto / declared box height / media default height");
 defineProperties("anchor","anchor",[...TEXT_KINDS,...MEDIA_KINDS],null,"top-left");
 defineProperties("border","paint",SHAPE_KINDS,null,"legacy stroke alias");
 defineProperties("color2","color",SHAPE_KINDS,null,"legacy textcolor alias");
@@ -1365,6 +1379,9 @@ const propertyList=value=>String(value).replace(/^\(|\)$/g,"").split(",").map(v=
 const LENGTH_PATTERN=`${NUM_PATTERN}(?:px|em)?`;
 const PROPERTY_LENGTH=new RegExp(`^${LENGTH_PATTERN}$`,"i");
 const BOX_SIZE_PAIR=new RegExp(`^\\(\\s*(${LENGTH_PATTERN})\\s*,\\s*(${LENGTH_PATTERN})\\s*\\)$`,"i");
+function axisLength(value,axis,vars){
+  return styleLen(String(value).trim().toLowerCase(),axis==="x"||axis==="w"?SW:SH,vars);
+}
 function propertyApplies(spec,item){
   return spec.kinds==="all" || (spec.kinds==="text" ? TEXT_KINDS.includes(item.kind)||["rect","textbox","circle","ellipse","polygon"].includes(item.kind)||!!item.text : spec.kinds.includes(item.kind));
 }
@@ -1381,6 +1398,7 @@ function propertyValueValid(spec,value,palette){
     case "opacity": return v!==""&&Number.isFinite(n)&&n>=0&&n<=1;
     case "number": return v!==""&&Number.isFinite(n);
     case "integer": return v!==""&&Number.isInteger(n);
+    case "coordinate": return PROPERTY_LENGTH.test(v)&&Number.isFinite(axisLength(v,"x"));
     case "length": return PROPERTY_LENGTH.test(v)&&Number.isFinite(parseFloat(v))&&parseFloat(v)>=0;
     case "color": case "paint": return (spec.type==="paint"&&v==="none")||isCssColor(resolvePaletteColor(v,palette));
     case "widths": return propertyList(v).every(x=>/^(?:auto|(?:\d+(?:\.\d+)?|\.\d+)(?:px|%)?)$/.test(x)&& (x==="auto"||Number.isFinite(parseFloat(x))&&parseFloat(x)>0));
@@ -1448,6 +1466,13 @@ function pairs(s){
 function leadingNumber(s){
   return new RegExp(`^\\s*(${NUM_PATTERN})(?=\\s|$)`).exec(s);
 }
+// Center/radius and origin/size constructors can omit the origin when a
+// placement prefix supplies it. Keep the full geometry syntax intact.
+function withOptionalOrigin(args,pairedSize,pos,style){
+  if(!pos && style.x==null && style.y==null) return args;
+  const startsWithSize=pairedSize?SINGLE_LEADING_PAIR.test(args):leadingNumber(args);
+  return startsWithSize?`(${pos?.x??0},${pos?.y??0}) ${args}`:args;
+}
 
 function splitTableRow(t){
   const cells=[]; let cell="", depth=0, code=false;
@@ -1466,6 +1491,26 @@ function backgroundDef(value,palette){
   return isCssColor(resolvePaletteColor(value,palette))?{color:value}:{image:value};
 }
 
+function translatePoints(coords,dx,dy){
+  for(const point of coords){ point[0]+=dx; point[1]+=dy; }
+}
+function positionItemDefinition(item,vars){
+  if(item.pos) item.pos={x:cvx(item.pos.x,vars),y:cvy(item.pos.y,vars)};
+  if(item.style.x==null && item.style.y==null) return;
+  const x=item.style.x==null?undefined:axisLength(item.style.x,"x",vars);
+  const y=item.style.y==null?undefined:axisLength(item.style.y,"y",vars);
+  if(item.coords){
+    const [oldX,oldY]=item.coords[0], dx=(x??oldX)-oldX, dy=(y??oldY)-oldY;
+    translatePoints(item.coords,dx,dy);
+    if(item.ccx!==undefined){ item.ccx+=dx; item.ccy+=dy; }  // generated diamond/star center
+  }else if(item.kind==="chart"){
+    const pie=item.ctype==="pie";
+    if(x!==undefined) item[pie?"cx":"x"]=x;
+    if(y!==undefined) item[pie?"cy":"y"]=y;
+  }else{
+    item.pos={x:x??item.pos?.x??0,y:y??item.pos?.y??0};
+  }
+}
 function parseSlide(body, slideIndex, warnings, vars, lnOff=0, sourceBases=[]){
   const slide={items:[], steps:[[newPhase()]], bg:null, hasH1:false, hasH3:false};
   let step=0, phase=0, nextId=0;
@@ -1480,14 +1525,12 @@ function parseSlide(body, slideIndex, warnings, vars, lnOff=0, sourceBases=[]){
   const where=l=>{ const n=l-lnOff;
     return n>=1 ? `slide ${slideIndex+1}, line ${n}` : `!all block (on slide ${slideIndex+1})`; };
   const truthy=v=> typeof v==="number" ? (v!==0 && !Number.isNaN(v)) : String(v).length>0;
-  // Finalize an item: bake @() position to px (honoring the coords mode at
-  // THIS point in the script), stamp the mode, register its label for
-  // ${label.member} access, and reveal it in the current step/phase.
+  // Resolve placement in this line's coordinate mode before exposing label members.
   function addItem(item){
     if(item.src && item.kind!=="embed") item.src=resourceAtSource(item.src);
     if(item.style.poster) item.style={...item.style,poster:resourceAtSource(item.style.poster)};
     validateItemProperties(item,warnings,itemWhere,vars.__palette);
-    if(item.pos) item.pos={x:cvx(item.pos.x,vars), y:cvy(item.pos.y,vars)};
+    positionItemDefinition(item,vars);
     item.abs=isAbs(vars);
     if(item.label) vars.__labels[item.label]=item;
     slide.items.push(item); cur().reveals.push(item.id);
@@ -1677,7 +1720,7 @@ function parseSlide(body, slideIndex, warnings, vars, lnOff=0, sourceBases=[]){
     }
 
     // --- animation lines ---
-    if((m=line.match(/^!anim\s+(@?[\w-]+(?:\[[^\]]*\])?)\s+(\w+)\s*(.*)$/i))){
+    if((m=line.match(/^!anim\s+(@?[\w-]+(?:\[[^\]]*\])?)\s+(\w+|\{)\s*(.*)$/i))){
       if(cur().tagOps.length){
         warnings.push(`${where(lnNo)}: put >>> or ... after !tag before animating its new membership`);
         continue;
@@ -1731,7 +1774,7 @@ function parseSlide(body, slideIndex, warnings, vars, lnOff=0, sourceBases=[]){
     }
     // --- charts: !chart bar|line (x,y) (w,h) A:1, B:2   ·   !chart pie (cx,cy) r A:1, B:2 ---
     if((m=line.match(/^!chart\s+(bar|line|pie)\b(.*)$/i))){
-      const ctype=m[1].toLowerCase(), rest2=m[2];
+      const ctype=m[1].toLowerCase(), rest2=withOptionalOrigin(m[2],ctype!=="pie",pos,style);
       RE_PAIR.lastIndex=0;
       const pm=[...rest2.matchAll(RE_PAIR)];
       const endOf2=mm=>mm.index+mm[0].length;
@@ -1779,7 +1822,7 @@ function parseSlide(body, slideIndex, warnings, vars, lnOff=0, sourceBases=[]){
     // --- shapes ---
     if((m=line.match(/^!(line|arrow|circle|ellipse|rect|textbox|box|polygon|polyline|triangle|diamond|star|curve)\b(.*)$/i))){
       let kind=m[1].toLowerCase(); if(kind==="box") kind="textbox";
-      const rest2=m[2];
+      const rest2=kind==="circle"||kind==="ellipse"?withOptionalOrigin(m[2],kind==="ellipse",pos,style):m[2];
       const item={id:nextId++, kind, label, tags, style, pos:null};
       let ok=true, geomEnd=0;
       RE_PAIR.lastIndex=0;                     // matchAll clones the regex WITH its lastIndex
@@ -1796,7 +1839,28 @@ function parseSlide(body, slideIndex, warnings, vars, lnOff=0, sourceBases=[]){
       }else if(kind==="ellipse"){
         if(pm.length<2){ok=false;} else { item.coords=[P(0)]; item.rx=cvx(+pm[1][1],vars); item.ry=cvy(+pm[1][2],vars); geomEnd=endOf(pm[1]); }
       }else if(kind==="rect"||kind==="textbox"){
-        if(pm.length<2){ok=false;} else { item.coords=[P(0)]; item.w=cvx(+pm[1][1],vars); item.h=cvy(+pm[1][2],vars); geomEnd=endOf(pm[1]); }
+        // With a property position, a single leading pair can supply the dimensions.
+        // Only leading pairs belong to the geometry; box text may contain coordinates.
+        const legacyPair=pm.length>=2 && ["x","y","w","h"].every(key=>style[key]==null);
+        const first=pm[0] && (legacyPair || !rest2.slice(0,pm[0].index).trim());
+        const second=first && pm[1] && (legacyPair || /^[\s,]*$/.test(rest2.slice(endOf(pm[0]),pm[1].index)));
+        const styledSize=style.w!=null && style.h!=null;
+        const placed=pos || style.x!=null || style.y!=null;
+        const completeBox=styledSize && (pos || (style.x!=null && style.y!=null));
+        let origin=[cvx(pos?.x??0,vars),cvy(pos?.y??0,vars)], dimensions=[];
+        if(second){
+          origin=P(0); dimensions=P(1); geomEnd=endOf(pm[1]);
+        }else if(first && !completeBox){
+          if(placed && !styledSize) dimensions=P(0);
+          else origin=P(0);
+          geomEnd=endOf(pm[0]);
+        }
+        item.coords=[origin];
+        for(const [i,axis] of ["w","h"].entries()){
+          const fromStyle=propertyValueValid(PROPERTY_SCHEMA[axis],style[axis])?axisLength(style[axis],axis,vars):undefined;
+          item[axis]=fromStyle??dimensions[i];
+        }
+        if(!Number.isFinite(item.w) || !Number.isFinite(item.h)) ok=false;
       }else if(kind==="polygon"||kind==="polyline"||kind==="triangle"){
         const need = kind==="polyline" ? 2 : 3;
         if(pm.length<need){ok=false;} else {
@@ -1884,6 +1948,52 @@ function extractPrefixes(line,namedStyles,warnings,whereStr){
   return {pos,label,tags,style,rest:line};
 }
 
+// Compile a validated style value to the same operation used by the player.
+function propertyOperation(name,value,palette){
+  switch(name){
+    case "size": case "textsize": return {verb:"textsize",size:value};
+    case "thick": case "round": return {verb:name,size:value};
+    case "fill": case "stroke": case "textcolor": case "color":
+      return {verb:name,color:resolvePaletteColor(value,palette)};
+    case "opacity": case "z": return {verb:name,value:Number(value)};
+    case "rotate": return {verb:name,deg:Number(value),hasOrigin:false};
+    default: return {verb:name,property:true,value};
+  }
+}
+function propertyUpdateOrder(change){
+  // Apply discrete layout first. More specific colors override color and
+  // rotation uses the center of the newly sized box on each frame.
+  if(change.verb==="z" || PROPERTY_SCHEMA[change.verb]?.animation==="discrete") return 0;
+  if(change.verb==="color") return 1;
+  return change.verb==="rotate"?3:2;
+}
+function parsePropertyAnimation(target,traits,dur,vars,bad){
+  if(!traits?.length) return bad("!anim needs a comma-separated list such as {w=360, fill=teal}");
+  const changes=[], seen=new Set(), position={verb:"position"};
+  for(const {name,value} of traits){
+    if(value===undefined) return bad(`animation property “${name}” needs a value`);
+    const spec=Object.hasOwn(PROPERTY_SCHEMA,name) && PROPERTY_SCHEMA[name];
+    if(!spec?.animation) return bad(`“${name}” is not an animatable property`);
+    if(seen.has(name)) return bad(`duplicate animation property “${name}”`);
+    seen.add(name);
+    if(!propertyValueValid(spec,value,vars.__palette)) return bad(`invalid ${name} value “${value}” (${spec.type})`);
+    if(spec.type==="coordinate"){
+      position[name]=axisLength(value,name,vars);
+      continue;
+    }
+    const change=propertyOperation(name,spec.type==="length"?value.toLowerCase():value,vars.__palette);
+    if(name==="w"||name==="h"){
+      change.pixels=axisLength(value,name,vars);
+      if(!Number.isFinite(change.pixels)) return bad(`${name} needs a finite dimension`);
+    }
+    // The creation trait color means stroke on shapes, including ones carrying text.
+    if(name==="color") change.shapeStroke=true;
+    changes.push(change);
+  }
+  if(position.x!==undefined || position.y!==undefined) changes.push(position);
+  changes.sort((a,b)=>propertyUpdateOrder(a)-propertyUpdateOrder(b));
+  return {target,verb:"properties",changes,dur};
+}
 function parseAnim(target, verb, argsRaw, warnings, whereStr, vars){
   const bad=msg=>{warnings.push(`${whereStr}: ${msg}`); return null;};
   let cell;
@@ -1897,6 +2007,13 @@ function parseAnim(target, verb, argsRaw, warnings, whereStr, vars){
     if(verb!=="show"&&verb!=="hide") return bad("table cell animations support show and hide");
     target=match[1];
     cell={row,col};
+  }
+  if(verb==="{"){
+    const list=/^([^{}]*)\}(.*)$/.exec(argsRaw);
+    if(!list) return bad("!anim property lists need a closing }");
+    const [extra,dur,error]=takeDur(list[2]);
+    if(error||extra) return bad(error||"only an optional duration may follow an !anim property list");
+    return parsePropertyAnimation(target,parseTraitList(list[1]),dur,vars,bad);
   }
   if(verb==="textstyle"){
     const duration=argsRaw.match(/\s+([+-]?(?:\d+(?:\.\d*)?|\.\d+))s\s*$/i);
@@ -1929,14 +2046,13 @@ function parseAnim(target, verb, argsRaw, warnings, whereStr, vars){
   let [args,dur,durError]=bareColor?[argsRaw.trim(),DEFAULT_DUR,null]:takeDur(argsRaw);
   if(durError) return bad(durError);
   const spec=PROPERTY_SCHEMA[verb];
-  if(spec && ["w","h","font","align","valign","pad","outer","rules","headerfill","headertext","bodyfill","bodytext","stripe","colwidths","colalign"].includes(verb)){
-    if(!propertyValueValid(spec,args,vars.__palette)) return bad(`invalid ${verb} value “${args}” (${spec.type})`);
-    if(spec.animation==="discrete" && hadDuration && dur!==0) return bad(`${verb} is discrete; omit the duration or use 0s`);
-    return {target,verb,property:true,value:args,dur:spec.animation==="discrete"?0:dur};
+  if(spec?.type==="coordinate") return parsePropertyAnimation(target,[{name:verb,value:args}],dur,vars,bad);
+  if(verb==="textsize" || (spec?.animation && !["size","rotate","z","opacity"].includes(verb))){
+    const valueSpec=verb==="textsize"?PROPERTY_SCHEMA.size:spec;
+    if(!propertyValueValid(valueSpec,args,vars.__palette))
+      return bad(verb==="textsize"?"textsize needs a non-negative size":`invalid ${verb} value “${args}” (${valueSpec.type})`);
+    return {target,dur,...propertyOperation(verb,args,vars.__palette)};
   }
-  if(spec && ["color","fill","stroke","textcolor","thick","round"].includes(verb) && !propertyValueValid(spec,args,vars.__palette))
-    return bad(`invalid ${verb} value “${args}” (${spec.type})`);
-  if(verb==="textsize"&&!propertyValueValid(PROPERTY_SCHEMA.size,args,vars.__palette)) return bad("textsize needs a non-negative size");
   switch(verb){
     case "hide": case "show":
       if(args) return bad(`${verb} takes only an optional duration`);
@@ -1958,6 +2074,11 @@ function parseAnim(target, verb, argsRaw, warnings, whereStr, vars){
     case "point":{ const n=parseInt(args); const p=pairs(args);
       if(!(n>=1)||!p.length) return bad("point needs a point index and (x,y)");
       return {target,verb,dur,n,x:cvx(p[0][0],vars),y:cvy(p[0][1],vars)}; }
+    case "resize":{
+      const pair=BOX_SIZE_PAIR.exec(args);
+      if(!pair) return bad("resize needs two non-negative lengths, e.g. resize (360,100)");
+      return parsePropertyAnimation(target,[{name:"w",value:pair[1]},{name:"h",value:pair[2]}],dur,vars,bad);
+    }
     case "size":{
       if(args.startsWith("(")){
         const pair=BOX_SIZE_PAIR.exec(args.toLowerCase());
@@ -1982,16 +2103,12 @@ function parseAnim(target, verb, argsRaw, warnings, whereStr, vars){
       return rm[2]!=null
         ? {target,verb,dur,deg,hasOrigin:true,x:cvx(parseFloat(rm[2]),vars),y:cvy(parseFloat(rm[3]),vars)}
         : {target,verb,dur,deg,hasOrigin:false}; }
-    case "color": case "fill": case "stroke": case "textcolor":
-      return args ? {target,verb,dur,color:resolvePaletteColor(args,vars.__palette)} : bad(`${verb} needs a color value`);
     case "opacity":{ const v=Number(args); return args&&Number.isFinite(v)&&v>=0&&v<=1
       ? {target,verb,dur,value:v} : bad("opacity needs a number from 0 to 1"); }
-    case "thick": case "round": return args ? {target,verb,dur,size:args} : bad(`${verb} needs a size`);
     case "z":{ const v=Number(args); return args&&!hadDuration&&Number.isInteger(v)
       ? {target,verb,dur:0,value:v} : bad("z needs an integer layer"); }
     case "front": case "back": case "forward": case "backward":
       return args||hadDuration ? bad(`${verb} does not take a value or duration`) : {target,verb,dur:0};
-    case "textsize": return args ? {target,verb,dur,size:args} : bad("textsize needs a size");
     default: return bad(`unknown animation “${verb}”`);
   }
 }
@@ -2016,8 +2133,18 @@ function validateSlideAnimations(slide, warnings, slideIndex){
     const item=labels.get(target); return item?[item]:[];
   };
   const describe=target=>target.startsWith("@")?`tag “${target.slice(1)}”`:`label “${target}”`;
-  const geometric=new Set(["move","path","translate","scale","rotate"]);
-  const channel=verb=>["move","path","translate"].includes(verb)?"position":verb;
+  function geometricChannels(anim){
+    const channels=new Map();
+    for(const op of anim.changes||[anim]){
+      if(op.verb==="position"){
+        if(op.x!==undefined) channels.set("x","x");
+        if(op.y!==undefined) channels.set("y","y");
+      }else if(["move","path","translate"].includes(op.verb)){
+        channels.set("x",op.verb); channels.set("y",op.verb);
+      }else if(op.verb==="scale" || op.verb==="rotate") channels.set(op.verb,op.verb);
+    }
+    return channels;
+  }
 
   for(const steps of slide.steps) for(const phase of steps){
     for(const op of phase.tagOps||[]){
@@ -2029,32 +2156,32 @@ function validateSlideAnimations(slide, warnings, slideIndex){
       }
     }
 
-    for(const a of phase.anims){
-      const targets=resolve(a.target), at=a.where||`slide ${slideIndex+1}`;
-      a.targetIds=targets.map(item=>item.id);
+    for(const anim of phase.anims){
+      const targets=resolve(anim.target), at=anim.where||`slide ${slideIndex+1}`;
+      anim.targetIds=targets.map(item=>item.id);
       if(!targets.length){
-        warnings.push(a.target.startsWith("@")
-          ? `${at}: animation targets empty ${describe(a.target)}`
-          : `${at}: animation targets unknown ${describe(a.target)}`);
-        a.invalid=true; continue;
+        warnings.push(anim.target.startsWith("@")
+          ? `${at}: animation targets empty ${describe(anim.target)}`
+          : `${at}: animation targets unknown ${describe(anim.target)}`);
+        anim.invalid=true; continue;
       }
-      if(a.target.startsWith("@") && a.verb==="point"){
-        warnings.push(`${at}: point animation requires one labeled element, not ${describe(a.target)}`);
-        a.invalid=true; continue;
+      if(anim.target.startsWith("@") && anim.verb==="point"){
+        warnings.push(`${at}: point animation requires one labeled element, not ${describe(anim.target)}`);
+        anim.invalid=true; continue;
       }
-      for(const item of targets){
-        const kind=item.kind, subject=a.target.startsWith("@")
-          ? `${kind} in ${describe(a.target)}` : `${kind} “${a.target}”`;
+      for(const item of targets) for(const a of anim.changes||[anim]){
+        const kind=item.kind, subject=anim.target.startsWith("@")
+          ? `${kind} in ${describe(anim.target)}` : `${kind} “${anim.target}”`;
         if(a.cell){
           if(kind!=="table"){
             warnings.push(`${at}: cell selector requires a table, found ${subject}`);
-            a.invalid=true; continue;
+            anim.invalid=true; continue;
           }
           const {row,col}=a.cell;
           const cells=item.head && row===1 ? item.head : item.rows[row-(item.head?2:1)];
           if(!cells || col>cells.length){
             warnings.push(`${at}: cell [${row},${col}] does not exist on ${subject}`);
-            a.invalid=true;
+            anim.invalid=true;
           }
           continue;
         }
@@ -2063,47 +2190,47 @@ function validateSlideAnimations(slide, warnings, slideIndex){
           (a.verb==="thick"&&![...SHAPE_KINDS,"code","table"].includes(kind)) ||
           (["fill","stroke"].includes(a.verb)&&["line","arrow"].includes(kind)&&a.verb==="fill") ||
           (["textcolor","font","align","valign","pad"].includes(a.verb)&&SHAPE_KINDS.includes(kind)&&!item.text))){
-          warnings.push(`${at}: ${a.verb} animation is not supported for ${subject}`); a.invalid=true; continue;
+          warnings.push(`${at}: ${a.verb} animation is not supported for ${subject}`); anim.invalid=true; continue;
         }
         if(kind==="table"&&((a.verb.startsWith("header")&&!item.head)||(a.verb.startsWith("body")&&!item.rows.length)||(a.verb==="stripe"&&item.rows.length<2))){
-          warnings.push(`${at}: ${a.verb} needs the corresponding table rows`); a.invalid=true; continue;
+          warnings.push(`${at}: ${a.verb} needs the corresponding table rows`); anim.invalid=true; continue;
         }
         if(["colwidths","colalign"].includes(a.verb)&&propertyList(a.value).length!==Math.max(item.head?.length||0,...(item.rows||[]).map(r=>r.length))){
-          warnings.push(`${at}: ${a.verb} needs one value per table column`); a.invalid=true; continue;
+          warnings.push(`${at}: ${a.verb} needs one value per table column`); anim.invalid=true; continue;
         }
         if(a.verb==="size" && a.h!==undefined){
           if(kind!=="rect" && kind!=="textbox"){
             warnings.push(`${at}: size (w,h) requires a rectangle or text box, found ${subject}`);
-            a.invalid=true;
+            anim.invalid=true;
           }
         }else if(a.verb==="size" && !["img","embed","video",...TEXT_KINDS].includes(kind)&&!item.text){
           const message=kind==="rect"||kind==="textbox"
-            ? `use size (w,h) to resize ${subject}`
+            ? `use resize (w,h) to resize ${subject}`
             : `size animation is not supported for ${subject}`;
-          warnings.push(`${at}: ${message}`); a.invalid=true;
-        }else if((["move","path","translate"].includes(a.verb)) && kind==="chart" && !a.target.startsWith("@")){
-          warnings.push(`${at}: ${a.verb} animation is not supported for ${subject}`); a.invalid=true;
+          warnings.push(`${at}: ${message}`); anim.invalid=true;
+        }else if((["move","path","translate"].includes(a.verb)) && kind==="chart" && !anim.target.startsWith("@")){
+          warnings.push(`${at}: ${a.verb} animation is not supported for ${subject}`); anim.invalid=true;
         }else if(a.verb==="point" && (!item.coords || a.n>item.coords.length)){
-          warnings.push(`${at}: point ${a.n} does not exist on ${subject}`); a.invalid=true;
+          warnings.push(`${at}: point ${a.n} does not exist on ${subject}`); anim.invalid=true;
         }else if(a.verb==="textsize" && !TEXT_KINDS.includes(kind) && !item.text){
-          warnings.push(`${at}: textsize animation needs every element in ${describe(a.target)} to contain text`); a.invalid=true;
+          warnings.push(`${at}: ${anim.changes?"size property":"textsize animation"} needs every element in ${describe(anim.target)} to contain text`); anim.invalid=true;
         }else if(["color","fill","stroke","textcolor","thick","round"].includes(a.verb) && ["img","embed","video","audio"].includes(kind)){
-          warnings.push(`${at}: color animation is not supported for ${kind} in ${describe(a.target)}`); a.invalid=true;
+          warnings.push(`${at}: color animation is not supported for ${kind} in ${describe(anim.target)}`); anim.invalid=true;
         }else if(a.verb==="fill" && ["line","arrow"].includes(kind)){
-          warnings.push(`${at}: fill animation is not supported for ${subject}`); a.invalid=true;
+          warnings.push(`${at}: fill animation is not supported for ${subject}`); anim.invalid=true;
         }else if(a.verb==="textcolor" && !item.text && ["line","arrow","polyline","curve","chart"].includes(kind)){
-          warnings.push(`${at}: textcolor animation needs every element in ${describe(a.target)} to contain text`); a.invalid=true;
+          warnings.push(`${at}: textcolor animation needs every element in ${describe(anim.target)} to contain text`); anim.invalid=true;
         }else if(["text","textstyle"].includes(a.verb) && !["h1","h2","h3","p","li"].includes(kind) && !item.text){
-          warnings.push(`${at}: ${a.verb} animation needs every element in ${describe(a.target)} to contain editable text`); a.invalid=true;
+          warnings.push(`${at}: ${a.verb} animation needs every element in ${describe(anim.target)} to contain editable text`); anim.invalid=true;
         }else if(a.verb==="round" && !["rect","textbox","code"].includes(kind)){
-          warnings.push(`${at}: round animation is not supported for ${subject}`); a.invalid=true;
+          warnings.push(`${at}: round animation is not supported for ${subject}`); anim.invalid=true;
         }
       }
     }
 
-    const gs=phase.anims.filter(a=>!a.invalid&&geometric.has(a.verb));
+    const gs=phase.anims.filter(a=>!a.invalid).map(anim=>({anim,channels:geometricChannels(anim)})).filter(g=>g.channels.size);
     for(let i=0;i<gs.length;i++) for(let j=i+1;j<gs.length;j++){
-      const a=gs[i], b=gs[j], as=new Set(a.targetIds), bs=new Set(b.targetIds);
+      const {anim:a,channels:ac}=gs[i], {anim:b,channels:bc}=gs[j], as=new Set(a.targetIds), bs=new Set(b.targetIds);
       if(a.invalid||b.invalid) continue;
       const overlap=a.targetIds.some(id=>bs.has(id)); if(!overlap) continue;
       const same=as.size===bs.size&&a.targetIds.every(id=>bs.has(id));
@@ -2117,9 +2244,11 @@ function validateSlideAnimations(slide, warnings, slideIndex){
         warnings.push(`${at}: simultaneous geometric animations cannot mix a label target with a tag selection; separate them with >>>`);
         b.invalid=true; continue;
       }
-      if(channel(a.verb)===channel(b.verb)){
+      const shared=[...ac.keys()].filter(axis=>bc.has(axis));
+      if(shared.length){
         const at=b.where||`slide ${slideIndex+1}`;
-        warnings.push(`${at}: simultaneous “${a.verb}” and “${b.verb}” animations both control ${channel(a.verb)}; separate them with >>>`);
+        const axis=shared[0], name=shared.includes("x")&&shared.includes("y")?"position":axis;
+        warnings.push(`${at}: simultaneous “${ac.get(axis)}” and “${bc.get(axis)}” animations both control ${name}; separate them with >>>`);
         b.invalid=true;
       }
     }
@@ -2331,7 +2460,7 @@ function applyTableStyle(tb,style,palette,def){
   for(const row of tb.rows) for(let i=0;i<row.cells.length;i++) row.cells[i].style.textAlign=(style.colalign?aligns[i]:style.align||aligns[i])||"left";
 }
 function setPositionedWidth(it,width){
-  if(!it.el.classList.contains("abs-item")) return;
+  if(!it.lifted && !it.el.classList.contains("abs-item")) return;
   // An explicit width owns the wrapper too; the default text cap must not
   // constrain tables, code, or images through their max-width:100% rules.
   it.el.style.maxWidth="none";
@@ -2570,8 +2699,12 @@ function buildChart(it,svg,documentPalette){
       });
     }
   }
-  if(st.opacity) g.setAttribute("opacity",st.opacity);
-  svg.appendChild(g); it.el=g; it.shape=true; it.stroke=ink;
+  // The chart artwork uses its declared coordinates. An inner translation moves
+  // all marks and labels together, independently of the element's rotation/scale.
+  const outer=document.createElementNS(SVGNS,"g"); outer.appendChild(g);
+  if(st.opacity) outer.setAttribute("opacity",st.opacity);
+  svg.appendChild(outer); it.el=outer; it.shape=true; it.stroke=ink;
+  it.chartContent=g; it.x=d.x??d.cx; it.y=d.y??d.cy;
 }
 function updateShape(it){
   const d=it.def;
@@ -2824,6 +2957,13 @@ function makeItemAnim(a, render, warnings, it){
   }
   if(a.property){
     const spec=PROPERTY_SCHEMA[a.verb], name=a.verb, tgt=it.foBody||it.img||it.inner||el;
+    if(it.shape && (name==="w"||name==="h")){
+      const start=it[name], end=a.pixels??propertyLength(a.value,name,it.def.abs);
+      return T(a.dur,t=>{
+        it[name]=Math.max(0,(1-t)*start+t*end);
+        updateShape(it);
+      });
+    }
     const apply=value=>{
       it.propertyStyle[name]=value;
       if(it.def.kind==="table") applyTableStyle(tgt,it.propertyStyle,render.palette,it.def);
@@ -2841,7 +2981,12 @@ function makeItemAnim(a, render, warnings, it){
     }
     const css={w:"width",h:"height",pad:"paddingTop",outer:"borderTopWidth"}[name];
     const target=name==="pad"&&it.def.kind==="table"?tgt.querySelector("th,td")||tgt:tgt;
-    const v0=parseFloat(getComputedStyle(target)[css])||0, v1=propertyLength(a.value,name,it.def.abs);
+    const v0=parseFloat(getComputedStyle(target)[css])||0;
+    if(a.pixels!==undefined){
+      if(it.embedW>0) it.embedRatio=it.embedH/it.embedW;
+      return T(a.dur,t=>apply(Math.max(0,(1-t)*v0+t*a.pixels)+"px"));
+    }
+    const v1=propertyLength(a.value,name,it.def.abs);
     return T(a.dur,t=>apply((v0+(v1-v0)*t)+"px"));
   }
   switch(a.verb){
@@ -2893,31 +3038,29 @@ function makeItemAnim(a, render, warnings, it){
     }
     case "hide": return T(a.dur,t=>{ el.style.opacity=String(1-t); if(t>=1){setVisible(it,false); el.style.opacity="";} });
     case "show": return T(a.dur,t=>{ if(!it.visible) setVisible(it,true); el.style.opacity=String(t); if(t>=1) el.style.opacity=""; });
-    case "move":{
-      const inv=matInverse(it.collectiveMatrix||MAT_ID());
-      if(it.shape){
-        if(!it.coords) return null;              // charts have no vertex list
-        const start=it.coords.map(c=>c.slice()), dest=matPoint(inv,a.x,a.y);
-        const dx=dest.x-start[0][0], dy=dest.y-start[0][1];
-        return T(a.dur,t=>{ it.coords=start.map(c=>[c[0]+dx*t,c[1]+dy*t]); updateShape(it); });
-      }
-      liftOutOfFlow(it,render);
-      const x0=it.x,y0=it.y,dest=matPoint(inv,a.x,a.y);
-      return T(a.dur,t=>{ it.x=x0+(dest.x-x0)*t; it.y=y0+(dest.y-y0)*t;
-        el.style.left=it.x+"px"; el.style.top=it.y+"px"; });
-    }
-    case "translate":{
-      const M=it.collectiveMatrix||MAT_ID(),inv=matInverse(M);
-      if(it.shape){
-        if(!it.coords) return null;
-        const start=it.coords.map(c=>c.slice()), p0=matPoint(M,start[0][0],start[0][1]);
-        const dest=matPoint(inv,p0.x+a.x,p0.y+a.y),dx=dest.x-start[0][0],dy=dest.y-start[0][1];
-        return T(a.dur,t=>{ it.coords=start.map(c=>[c[0]+dx*t,c[1]+dy*t]); updateShape(it); });
-      }
-      liftOutOfFlow(it,render);
-      const x0=it.x,y0=it.y,p0=matPoint(M,x0,y0),dest=matPoint(inv,p0.x+a.x,p0.y+a.y);
-      return T(a.dur,t=>{ it.x=x0+(dest.x-x0)*t; it.y=y0+(dest.y-y0)*t;
-        el.style.left=it.x+"px"; el.style.top=it.y+"px"; });
+    case "position": case "move": case "translate":{
+      if(!it.shape) liftOutOfFlow(it,render);
+      const anchor=()=>it.coords?it.coords[0]:[it.x,it.y];
+      const start=matPoint(it.collectiveMatrix,...anchor());
+      const toX=a.verb==="translate"?start.x+a.x:a.x, toY=a.verb==="translate"?start.y+a.y:a.y;
+      return T(a.dur,t=>{
+        const [x,y]=anchor(), matrix=it.collectiveMatrix, current=matPoint(matrix,x,y);
+        // Read an omitted axis in slide space on each frame so independent
+        // x/y animations compose even after a tag rotation or scale.
+        const next=matPoint(matInverse(matrix),
+          toX===undefined?current.x:(1-t)*start.x+t*toX,
+          toY===undefined?current.y:(1-t)*start.y+t*toY);
+        if(it.coords){
+          translatePoints(it.coords,next.x-x,next.y-y); updateShape(it);
+        }else{
+          it.x=next.x; it.y=next.y;
+          if(it.chartContent){
+            const d=it.def;
+            it.chartContent.setAttribute("transform",`translate(${it.x-(d.x??d.cx)} ${it.y-(d.y??d.cy)})`);
+          }else{ el.style.left=it.x+"px"; el.style.top=it.y+"px"; }
+        }
+        if(it.rot || it.scale!==1) applyTransform(it);
+      });
     }
     case "point":{
       if(!it.coords||a.n>it.coords.length) return null;
@@ -2936,7 +3079,9 @@ function makeItemAnim(a, render, warnings, it){
       }
       if(TEXT_KINDS.includes(it.def.kind)||it.foBody) return makeItemAnim({...a,verb:"textsize"},render,warnings,it);
       if(it.embedBox){                   // embedded app: scale box, keep aspect
-        const w0=it.embedW, ratio=it.embedH/it.embedW;
+        const w0=it.embedW;
+        if(w0>0) it.embedRatio=it.embedH/w0;
+        const ratio=it.embedRatio??(it.def.kind==="video"?9/16:Math.round(SH*0.62)/Math.round(SW*0.6));
         return T(a.dur,t=>{ const w=w0+(a.w-w0)*t;
           it.embedW=w; it.embedH=w*ratio;
           it.embedBox.style.width=w+"px"; it.embedBox.style.height=(w*ratio)+"px"; setPositionedWidth(it,w+"px"); });
@@ -2959,7 +3104,7 @@ function makeItemAnim(a, render, warnings, it){
     }
     case "color":{
       const B=resolveColor(a.color);
-      if(it.foBody){                     // shape carrying text -> animate the text color
+      if(it.foBody&&!a.shapeStroke){     // the original color verb changes shape text
         const A=resolveColor(getComputedStyle(it.foBody).color);
         return T(a.dur,t=>{ it.foBody.style.color=mixColor(A,B,t); });
       }
@@ -3095,6 +3240,16 @@ function makeAnimList(a,render,warnings){
     ? a.targetIds.map(id=>render.items.get(id)).filter(Boolean)
     : [render.labels.get(a.target)].filter(Boolean);
   if(!targets.length){ warnings&&warnings.push(`animation targets unavailable selection “${a.target}”`); return []; }
+  if(a.changes){
+    const tweens=a.changes.flatMap(change=>makeTargetAnims({...change,dur:a.dur},targets,render,warnings));
+    if(!tweens.length) return [];
+    if(a.dur===0){ for(const tween of tweens) tween.finish(); return []; }
+    // Drive all interpolated properties and tag members with one clock and easing.
+    return [new Tween(a.dur,t=>{ for(const tween of tweens) tween.onUpdate(t); },EASINGS[a.ease])];
+  }
+  return makeTargetAnims(a,targets,render,warnings);
+}
+function makeTargetAnims(a,targets,render,warnings){
   if(["z","front","back","forward","backward"].includes(a.verb)){
     const chosen=new Set(targets), others=[...render.items.values()].filter(it=>!chosen.has(it));
     if(a.verb==="z") targets.forEach(it=>{it.layer=a.value; applyItemLayer(it);});
@@ -3132,12 +3287,17 @@ function currentScale(render){ const r=render.root.getBoundingClientRect(); retu
 function liftOutOfFlow(it,render){
   if(it.def.pos || it.lifted) return;
   const s=currentScale(render);
+  const transform=it.el.style.transform;
+  if(transform) it.el.style.transform="none";
   const r=it.el.getBoundingClientRect(), sr=render.root.getBoundingClientRect();
+  if(transform) it.el.style.transform=transform;
   const x=(r.left-sr.left)/s, y=(r.top-sr.top)/s, w=r.width/s;
   const ph=document.createElement("div"); ph.style.height=(r.height/s)+"px"; ph.style.width=w+"px"; ph.style.visibility="hidden";
+  ph.style.margin=getComputedStyle(it.el).margin;
   it.el.parentNode.insertBefore(ph,it.el);
+  // The flow container covers the slide. Absolute positioning in place keeps
+  // embedded documents and media mounted while their old slot stays reserved.
   it.el.style.position="absolute"; it.el.style.left=x+"px"; it.el.style.top=y+"px"; it.el.style.width=w+"px"; it.el.style.margin="0";
-  render.absLayer.appendChild(it.el);
   it.x=x; it.y=y; it.lifted=true;
 }
 
@@ -3361,7 +3521,7 @@ function collectDocumentColors(text,palette){
     if(FENCE_OPEN.test(trimmed)){ inFence=true; offset+=rawLine.length+1; continue; }
     if(!trimmed.startsWith("%")){
       for(const color of inlineColorRanges(rawLine)) add(color.value,offset+color.start,"inline");
-      const styleColors=new RegExp(String.raw`\b(?:color|fill|textcolor|color2|stroke|border|tint)\s*=\s*(${COLOR_VALUE_SOURCE})`,"gi");
+      const styleColors=new RegExp(String.raw`\b(?:color|fill|textcolor|color2|stroke|border|tint|headerfill|headertext|bodyfill|bodytext|stripe)\s*=\s*(${COLOR_VALUE_SOURCE})`,"gi");
       for(const m of rawLine.matchAll(styleColors)) add(m[1],offset+m.index+m[0].length-m[1].length,"style");
       let m;
       const many=/\bcolors\s*=\s*\(([^)]*)\)/gi;
@@ -4939,20 +5099,20 @@ Each press of the spacebar reveals the next chunk:
 !anim arr point 2 (0.80, 0.55) 1.2s
 ...
 % A >>> chain: each part starts when the previous one finishes.
-!anim dot color #c23b22 0.5s
+!anim dot {stroke=#c23b22} 0.5s
 >>>
 {ease=bounce} !anim dot scale 3 0.6s
 >>>
 {ease=elastic} !anim dot scale 1 0.5s
-!anim cap color #c23b22 0.4s
+!anim cap {textcolor=#c23b22} 0.4s
 ...
 % path = move along a curve; enter/exit add effects (see Insert > Animation):
 !anim dot path (0.45, 0.95) (0.15, 0.55) 1.2s
 !anim arr exit slidedown 0.6s
-!anim cap textsize 40px 0.7s
+!anim cap {size=40px} 0.7s
 ---
 ### Styling and resizing a text box
-[claim] {stroke=teal, thick=3} !textbox (120,240) (300,110) This is ~~outdated~~ and **important**.
+[claim] {x=120, y=240, w=300, h=110, stroke=teal, thick=3} !textbox This is ~~outdated~~ and **important**.
 ...
 !anim claim textstyle strike=on, bold=off
 ...
@@ -4961,7 +5121,9 @@ Each press of the spacebar reveals the next chunk:
 % Reset restores the original inline markup and theme defaults.
 !anim claim textstyle reset
 ...
-!anim claim size (540,110) 0.6s
+!anim claim {x=360, y=200, w=460, fill=lightblue} 0.6s
+...
+!anim claim resize (540,160) 0.6s
 ---
 ### Named styles and temporary tag groups
 !style process {fill=#0097eb, stroke=#14324a, thick=4, round=20, textcolor=white, size=25}
@@ -4982,11 +5144,11 @@ Each press of the spacebar reveals the next chunk:
 ### Image animations
 [pic] @(0.36, 0.22) {w=0.28} ![specimen](${DEMO_IMG})
 ...
-!anim pic size 0.45 1s
+!anim pic {w=0.45} 1s
 >>>
 !anim pic move (0.60, 0.35) 0.8s
 >>>
-!anim pic size 0.18 0.8s
+!anim pic {w=0.18} 0.8s
 ...
 !anim pic hide
 @(0.30, 0.45) {size=44px, color=#1f6f6b} *…and it's gone.*
@@ -5006,7 +5168,7 @@ Each press of the spacebar reveals the next chunk:
 ...
 !anim card move (0.08, 0.10) 0.8s
 >>>
-!anim card color #c23b22 0.6s
+!anim card {textcolor=#c23b22} 0.6s
 ---
 % Embed any web app you've built by URL. Position and size like an image.
 ### Embedded web apps
@@ -5116,8 +5278,7 @@ Each click reveals a row of the table.
 !anim tour_table[\${row},\${col}] show
 !endfor
 !endfor
-!anim tour_table headerfill #4a6fb3 0.5s
-!anim tour_table rules rows
+!anim tour_table {headerfill=#4a6fb3, rules=rows} 0.5s
 ---
 ### Deck-wide styling with !set
 - \`!set bg\` / \`!set color\` / \`!set accent\` — default background & colors
@@ -5294,7 +5455,9 @@ async function polyDialog(title,cmd,def){
   const pts=v.pts.trim().split(/\s+/).map(p=>`(${p})`).join(" ");
   insertAtCursor(stylePrefix(v)+cmd+" "+pts);
 }
-const ANIM_HINTS={move:"(x, y) — destination", path:"(ctrlx, ctrly) (destx, desty)",
+const ANIM_HINTS={properties:"x=420, y=240, w=360", resize:"(width, height), e.g. (360,100)",
+  x:"Horizontal slide coordinate, e.g. 420px or 0.5", y:"Vertical slide coordinate, e.g. 240px or 0.5",
+  move:"(x, y) — destination", path:"(ctrlx, ctrly) (destx, desty)",
   enter:"fade · slideleft · slideright · slideup · slidedown · grow · drop · spin",
   exit:"fade · slideleft · slideright · slideup · slidedown · shrink · spin",
   point:"n (x, y) — vertex number, then destination",
@@ -5307,13 +5470,16 @@ async function animDialog(){
   const labels=[...new Set((deck.slides[selected]?.items||[]).filter(i=>i.label).map(i=>i.label))];
   const v=await showDialog("Insert animation",[
     {key:"target",label:"Target (label, @tag, or table[row,col])",list:labels,placeholder:labels[0]||"myLabel"},
-    {key:"verb",label:"Effect",type:"select",options:[["move","Move to position"],["path","Move along a curve"],
+    {key:"verb",label:"Effect",type:"select",value:"properties",options:[["properties","Change properties together"],["resize","Resize width and height"],
+      ["move","Move to position"],["path","Move along a curve"],
       ["enter","Entrance effect"],["exit","Exit effect"],["hide","Fade out"],["show","Fade in"],
-      ["size","Change size (box, media, or text)"],["scale","Scale"],["rotate","Rotate"],["color","Change color (legacy)"],["textsize","Change text size"],["textstyle","Change text style"],["text","Replace text"],["point","Move one vertex"],
+      ["scale","Scale"],["rotate","Rotate"],["textsize","Change font size"],["textstyle","Change text style"],["text","Replace text"],["point","Move one vertex"],
+      ["size","Size (legacy)"],["color","Color (legacy)"],
+      ["x","Horizontal position"],["y","Vertical position"],
       ...["fill","stroke","textcolor","opacity","thick","round","w","h","font","align","valign","pad","outer","rules","headerfill","headertext","bodyfill","bodytext","stripe","colwidths","colalign"].map(name=>[name,({fill:"Fill color",stroke:"Stroke / rule color",textcolor:"Text color",opacity:"Opacity",thick:"Stroke / rule width",round:"Corner radius",w:"Width",h:"Height",font:"Font family",align:"Text alignment",valign:"Vertical alignment",pad:"Padding",outer:"Table outer border",rules:"Table interior rules",headerfill:"Header fill",headertext:"Header text color",bodyfill:"Body fill",bodytext:"Body text color",stripe:"Alternating row fill",colwidths:"Column widths",colalign:"Column alignment"})[name]]) ],
      onChange:(el,body)=>{ const args=body.querySelector('[data-key="args"]'); if(args) args.placeholder=ANIM_HINTS[el.value]||PROPERTY_SCHEMA[el.value]?.type||"";
        const duration=body.querySelector('[data-key="dur"]'); if(duration){duration.disabled=instantTextAnim(el.value)||PROPERTY_SCHEMA[el.value]?.animation==="discrete";} }},
-    {key:"args",label:"Arguments",placeholder:ANIM_HINTS.move},
+    {key:"args",label:"Arguments",placeholder:ANIM_HINTS.properties},
     {key:"dur",label:"Duration (seconds)",value:"0.7"},
     {key:"ease",label:"Easing",type:"select",options:[["","default (ease in-out)"],["linear","linear"],["easein","ease in"],["easeout","ease out"],["back","back (overshoot)"],["bounce","bounce"],["elastic","elastic"]]},
     {key:"when",label:"Starts",type:"select",options:[["now","Immediately (with previous)"],["after","After previous animation (>>>)"],["click","On click / spacebar (…)"]]}]);
@@ -5322,7 +5488,11 @@ async function animDialog(){
   if(v.when==="after") lines.push(">>>");
   if(v.when==="click") lines.push("...");
   const dur=instantTextAnim(v.verb)||PROPERTY_SCHEMA[v.verb]?.animation==="discrete"?"":(v.verb==="hide"||v.verb==="show")&&!v.args ? (v.dur&&v.dur!=="0.7"?` ${v.dur}s`:"") : ` ${v.dur||"0.7"}s`;
-  lines.push((v.ease?`{ease=${v.ease}} `:"")+`!anim ${v.target} ${v.verb}${v.args?" "+v.args:""}${dur}`);
+  let operation=v.verb+(v.args?" "+v.args:"");
+  if(v.verb==="properties") operation=v.args.startsWith("{")?v.args:`{${v.args}}`;
+  else if(v.verb==="textsize") operation=`{size=${v.args}}`;
+  else if(PROPERTY_SCHEMA[v.verb]&&!["size","color","rotate"].includes(v.verb)) operation=`{${v.verb}=${v.args}}`;
+  lines.push((v.ease?`{ease=${v.ease}} `:"")+`!anim ${v.target} ${operation}${dur}`);
   insertAtCursor(lines.join("\n"));
 }
 document.querySelectorAll("[data-ins]").forEach(b=>b.addEventListener("click",()=>INSERTS[b.dataset.ins]()));
