@@ -195,9 +195,8 @@ and your script together, then open
 slideshow (see §13).</li>
 </ul>
 <p>Press <code>?</code> in the app at any time for the built-in syntax
-reference. The logical slide is <strong>1280 × 720</strong>; any
-coordinate <strong>≤ 1 is a fraction</strong> of the slide, anything
-<strong>&gt; 1 is pixels</strong>.</p>
+reference. The logical slide is <strong>1280 × 720</strong>. Bare coordinates from
+<strong>−1 to 1</strong> are slide fractions. Larger magnitudes are pixels.</p>
 <p>A minimal deck:</p>
 <pre><code># My Talk
 ## An optional subtitle
@@ -270,6 +269,15 @@ cells, shape labels):</p>
 <ul>
 <li><code>**bold**</code>, <code>*italic*</code>,
 <code>~~strikethrough~~</code>, <code>`code`</code></li>
+<li><code>{{color=teal,size=48|mytext}}</code> sets “mytext” in teal at a font size of 48 pixels.
+List traits in any order before the <code>|</code>. Spaces around commas are optional.
+A color can be a palette name or a CSS color such as <code>rgb(0, 128, 128)</code>.
+A size can use <code>px</code>, <code>pt</code>, <code>em</code>, <code>rem</code>, or <code>%</code>.
+A number without a unit means pixels.</li>
+<li>You can include <code>sub</code>, <code>sup</code>, <code>mark</code>, <code>u</code>,
+<code>s</code>, <code>small</code>, and <code>nobr</code> in the list and use Markdown
+inside the text. For example, <code>{{u, color=teal, size=48|**important**}}</code>
+is underlined and bold. If you repeat a color or size, the last value wins.</li>
 <li>HTML entities such as <code>&amp;mdash;</code>,
 <code>&amp;rarr;</code>, <code>&amp;nbsp;</code>,
 <code>&amp;#x1F600;</code> render as characters. Raw tags do
@@ -295,7 +303,27 @@ inline markup and <code>${…}</code>:</p>
 |:--------|:-------:|------:|
 | Bullet  | `- x`   | left  |
 | Bold    | `**b**` | center|</code></pre>
-<p><strong>Reveal individual cells.</strong> Write the complete table and add
+<p><strong>Reveal a table on click.</strong> Put <code>{anim=byrow}</code>
+before the first row. The headings appear with the grid, and each click reveals
+a body row.</p>
+<pre><code>{anim=byrow} | Concept | Meaning |
+|---|---|
+| Feedback | Information about the result of an action |
+| Adaptation | A change in response to that feedback |</code></pre>
+<p>Here the first click shows <em>Feedback</em> and its meaning together.
+The second shows <em>Adaptation</em> and its meaning. Choose <code>bycol</code>
+to reveal one body column per click, from left to right, or <code>bycell</code>
+for one body cell per click, across each row before starting the next. Use
+<code>anim=all</code> to show the header at first and reveal the entire body on
+one click. On a headerless table, all rows take part. Empty cells consume no clicks, so a header-only table adds none.
+Each preset reserves the full table layout from the start. The default,
+<code>anim=none</code>, adds no steps. You can also choose a preset under
+<strong>Insert → Table… → Reveal on click</strong>.</p>
+<p>The preset sets the initial cell visibility. Omit <code>anim</code> or use
+<code>anim=none</code> to control it with <code>cells</code>. Content immediately
+after the table appears with the last reveal. Add <code>...</code> after the
+table to give that content its own click.</p>
+<p><strong>Reveal cells in a custom order.</strong> Write the complete table and add
 <code>{cells=hidden}</code> to start with a blank grid. Hidden contents reserve
 their full space, including wrapped lines. Column widths and row heights stay
 fixed as cells appear, and the grid and background fills stay visible.</p>
@@ -340,10 +368,10 @@ automatically.</li>
 (wait for input), <code>&gt;&gt;&gt;</code> (auto-sequence), or
 <code>&gt;&gt;&gt; 1.5s</code> (delayed auto-sequence) to stage them.</p>
 <hr />
-<h2 id="placement-labels-styling-the-three-prefixes">5. Placement,
-labels &amp; styling (the three prefixes)</h2>
-<p>Any line can start with up to three prefixes, in <strong>any
-order</strong>, before its content:</p>
+<h2 id="placement-labels-styling-the-three-prefixes">5. Placement, labels, tags &amp;
+styling</h2>
+<p>Placement, label, and style prefixes can appear in <strong>any order</strong>
+before an element.</p>
 <table>
 <colgroup>
 <col style="width: 50%" />
@@ -357,14 +385,21 @@ order</strong>, before its content:</p>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><code>@(x, y)</code></td>
-<td style="text-align: left;">Absolute position. Top-left anchor at that
-point; add <code>{anchor=center}</code> to center on it.</td>
+<td style="text-align: left;"><code>{x=120, y=80}</code> or
+<code>@(120,80)</code></td>
+<td style="text-align: left;">Place text or media at slide coordinates.
+The default anchor is the top-left corner. Add
+<code>anchor=center</code> to position the center.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>[label]</code></td>
-<td style="text-align: left;">Name the element so animations and
-<code>${label.member}</code> can target it.</td>
+<td style="text-align: left;">Give the element a unique name so
+animations and <code>${label.member}</code> can target it.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>[label:tag1,tag2]</code></td>
+<td style="text-align: left;">Give the element a label plus reusable
+tags. Use <code>[:tag1,tag2]</code> when no unique label is needed.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>{key=val, …}</code></td>
@@ -372,34 +407,49 @@ point; add <code>{anchor=center}</code> to center on it.</td>
 </tr>
 </tbody>
 </table>
-<pre><code>[pic] @(0.55, 0.18) {w=0.34} ![caption](image.png)</code></pre>
-<p><strong>Style keys</strong> (all elements): <code>size</code>,
-<code>color</code>, <code>font</code>, <code>fill</code>,
-<code>w</code>, <code>h</code>, <code>thick</code>, <code>align</code>,
-<code>valign</code>, <code>anchor</code>, <code>opacity</code>.
-<strong>Shapes and boxes</strong> additionally take:
-<code>textcolor</code>, <code>pad</code>, <code>round</code>,
-<code>tint</code>, <code>dim</code>.</p>
-<p>Without <code>@()</code>, text and bullets <strong>flow</strong> down
-the left of the slide as usual; positioned elements are lifted out of
-that flow.</p>
+<pre><code>[pic] {x=0.55, y=0.18, w=0.34} ![caption](image.png)</code></pre>
+<p><strong>Style keys</strong> include <code>x</code>, <code>y</code>,
+<code>size</code>, <code>color</code>, <code>font</code>,
+<code>fill</code>, <code>stroke</code>, <code>w</code>, <code>h</code>,
+<code>thick</code>, <code>align</code>, <code>valign</code>,
+<code>anchor</code>, <code>opacity</code>, <code>rotate</code>,
+and <code>z</code>. Shapes with text accept <code>textcolor</code> and
+<code>pad</code>. Rectangles and text boxes also accept <code>round</code>.</p>
+<p>Define a named style once and include it with <code>$name</code>.
+Entries compose from left to right, so later named styles and explicit
+properties override earlier values:</p>
+<pre><code>!style block {
+  thick=1, fill=#0097eb, round=20,
+  textcolor=black, size=30
+}
+
+[lex:phase,front_end] {$block} !rect (470,120) (340,55) **Lexical Analyzer**
+[parser:phase,front_end] {$block, size=48} !rect (470,210) (340,55) **Parser**</code></pre>
+<p>Named styles must be declared before use. Declarations may occupy one
+line or several lines.</p>
+<p>Text and media participate in normal slide layout until you give them
+a position. In a declaration, either <code>x</code> or <code>y</code>
+selects absolute placement. An omitted axis uses the value from
+<code>@()</code> or the shape’s geometry, or zero if neither supplies
+it. A property takes precedence for its own axis in either prefix order.
+For example, <code>@(100,80) {x=240}</code> places a caption at
+<code>(240,80)</code>.</p>
 <hr />
 <h2 id="the-coordinate-system">6. The coordinate system</h2>
-<p>Values <strong>≤ 1</strong> are fractions; values <strong>&gt;
-1</strong> are pixels in the 1280 × 720 space. Two modes control how
-fractions map:</p>
+<p>A bare coordinate with magnitude at most 1 is a slide fraction.
+Larger magnitudes are pixels in the 1280 × 720 space. The <code>x</code>
+and <code>y</code> properties also accept explicit units such as
+<code>1px</code> or <code>-20px</code>. The coordinate mode determines which
+slide dimension a fraction uses.</p>
 <ul>
-<li><strong><code>!set coords fraction</code></strong> (default):
-<code>x</code> scales to slide width, <code>y</code> to slide height.
-Convenient for layout, but <code>(0.3, 0.3)</code> is a
-<em>rectangle</em>, not a square, because the axes have different
-spans.</li>
-<li><strong><code>!set coords absolute</code></strong>: fractions on
-<strong>both</strong> axes map to the slide <strong>height</strong> (one
-unit = 720 px), so <code>!rect (…)(0.3,0.3)</code> is a <strong>true
-square</strong>. The slide is <code>aspect</code> (≈ 1.778) units wide.
-Pixels (&gt; 1) are always undistorted. Built-ins: <code>slide_w</code>,
-<code>slide_h</code>, <code>aspect</code>.</li>
+<li>With <strong><code>!set coords fraction</code></strong> (the default),
+<code>x</code> uses slide width and <code>y</code> uses slide height.
+A box with <code>w=0.3, h=0.3</code> covers 30% of each slide dimension.</li>
+<li>With <strong><code>!set coords absolute</code></strong>, fractions on both
+axes use the slide height (720 px). A box with <code>w=0.3, h=0.3</code> is a
+216 px square. The slide is <code>aspect</code> (about 1.778) units wide.
+Expressions can use the built-in values <code>slide_w</code>, <code>slide_h</code>,
+and <code>aspect</code> in either mode.</li>
 </ul>
 <p>Switch modes mid-deck as needed and switch back with
 <code>!set coords fraction</code>.</p>
@@ -411,11 +461,14 @@ embeds</h2>
 {dim=0.55, tint=#0a1a2a} !bg(url)       scrim a busy background so text stays readable
 !dim 0.4                                dim on its own line (0–1)
 !embed(https://your.app)                embed a live web app as an iframe</code></pre>
-<p><code>!embed</code> is positioned with <code>@()</code> and sized
-with <code>{w=, h=}</code> just like an image, and can be animated
-(<code>move</code>, <code>scale</code>, <code>size</code>,
-<code>hide</code>/<code>show</code>). Thumbnails show a lightweight
-placeholder; the live iframe appears in present mode.</p>
+<p><code>!embed</code> accepts <code>{x=, y=, w=, h=}</code> or an
+<code>@()</code> position just like an image. Animate its position and
+size together with <code>!anim app {x=160, y=120, w=600, h=340}</code>.
+Thumbnails show a lightweight placeholder; the live iframe appears in
+present mode. Embedded pages run in a browser sandbox with scripts,
+forms, pop-ups, presentations, downloads, fullscreen, and autoplay
+available; powerful device permissions such as camera, microphone, and
+clipboard access are not granted by SlideDown.</p>
 <hr />
 <h2 id="shapes-text-boxes">8. Shapes &amp; text boxes</h2>
 <p>All shapes take a <code>{…}</code> style prefix (<code>color</code> =
@@ -495,6 +548,16 @@ quadratic Bézier; middle pair is the control point</td>
 </tr>
 </tbody>
 </table>
+<p>For a rectangle or text box, you can put the whole layout in its
+property list, as in
+<code>[note] {x=120, y=80, w=240, h=90} !textbox Read this first</code>.
+With <code>x</code> and <code>y</code> in the list,
+<code>!textbox (240,90) Read this first</code> supplies the size.
+Circles, ellipses, and charts can also take their position from
+properties and keep their radius or size in the directive. On a line,
+arrow, or other shape defined by vertices, setting <code>x</code> or
+<code>y</code> moves its first vertex and shifts the remaining vertices
+by the same distance.</p>
 <p><strong>Any closed shape</strong> (rect, circle, ellipse, polygon,
 diamond, star) can carry inner text — just type it after the geometry,
 e.g. <code>!circle (0.74,0.52) 0.2 centered label</code>. Text boxes
@@ -503,9 +566,30 @@ support <code>fill</code>, <code>textcolor</code>, <code>size</code>,
 <code>round</code>, and <code>thick</code> (border).</p>
 <hr />
 <h2 id="animations">9. Animations</h2>
-<p>Target a <code>[label]</code>; the duration suffix
-(<code>1.2s</code>) is optional and defaults to <strong>0.7
-s</strong>.</p>
+<p>To change an element’s properties, write
+<code>!anim target {property=value, ...}</code>. Target a label or the
+current members of an <code>@tag</code>. All the listed properties share
+one duration and easing. The default duration is <strong>0.7 s</strong>.
+Use <code>0s</code> for an immediate change.</p>
+<p>In the browser, <strong>Insert → Animation</strong> opens with <strong>Change Properties</strong> selected.
+Enter a target and comma-separated assignments such as <code>x=80, y=50, w=1120, h=400, round=18</code>.
+Expand <strong>Available properties</strong> beside the field for examples.</p>
+<pre class="psl"><code>[note] {x=200, y=160, w=240, h=100, stroke=teal, thick=3, size=24px} !textbox Read this first
+...
+!anim note {x=420, y=240, w=360, fill=lightblue} 0.6s
+...
+!anim note {h=160}
+...
+!anim note resize (420,180) 0.6s
+...
+!anim note {size=32px}</code></pre>
+<p>The first click moves the box to <code>(420,240)</code> while
+widening it and changing its fill. The second changes only its height.
+<code>resize (420,180)</code> is shorthand for
+<code>{w=420, h=180}</code>. A rectangle or text box resizes from its
+top-left corner, with text reflowing at its current font size and the
+border keeping its thickness. The final click explicitly changes the
+font size.</p>
 <table>
 <colgroup>
 <col style="width: 50%" />
@@ -513,7 +597,82 @@ s</strong>.</p>
 </colgroup>
 <thead>
 <tr>
-<th style="text-align: left;">Verb</th>
+<th style="text-align: left;">Property or shorthand</th>
+<th style="text-align: left;">Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>{x=420, y=240}</code>,
+<code>{x=420}</code>, <code>{y=240}</code></td>
+<td style="text-align: left;">Move an element’s anchor to slide
+coordinates. An omitted axis keeps its current position. A flowing item
+starts from its visible position. On a tag, <code>{x=420}</code> aligns
+each member’s anchor on the same vertical line. Use
+<code>move (x,y)</code> on a tag to move the group with its spacing
+intact.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>{w=360}</code>,
+<code>{h=160}</code>, <code>resize (360,160)</code></td>
+<td style="text-align: left;">Set either dimension or both on
+rectangles, text boxes, images, videos, and embeds. Ordinary text, code,
+tables, and audio also support width. Dimensions accept PSL lengths,
+including pixels and slide fractions.</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><code>{size=32px, textcolor=teal}</code></td>
+<td style="text-align: left;">Set the font size and text color of a
+text-bearing element.</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><code>{fill=white, stroke=teal, thick=3, round=12px}</code></td>
+<td style="text-align: left;">Set fill, stroke, border thickness, and
+corner radius on a box.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>{opacity=0.5, rotate=15}</code></td>
+<td style="text-align: left;">Set opacity and the element’s own rotation
+in degrees. On a tag, each member turns about its own center.</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><code>{font=Georgia, align=left, valign=top, pad=8px}</code></td>
+<td style="text-align: left;">Change the layout of text in a box. Font
+and alignment switch at the start of the phase while padding
+interpolates.</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><code>{headerfill=teal, outer=3px, rules=rows}</code></td>
+<td style="text-align: left;">Animate table colors and border width.
+Table rules, <code>colwidths</code>, and <code>colalign</code> switch at
+the start. Use parentheses for column lists,
+e.g. <code>{colalign=(left,right)}</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>{z=5}</code></td>
+<td style="text-align: left;">Set the stacking layer immediately.</td>
+</tr>
+</tbody>
+</table>
+<p>Each selected element must support every listed property. A warning
+identifies an invalid instruction and SlideDown skips that entire line.
+Put <code>{ease=linear}</code> before <code>!anim</code> to set the
+easing for the whole list. Use separate <code>!anim</code> lines in the
+same phase for different durations or easing.</p>
+<p>Use action verbs for movement, transforms, visibility, and content
+changes.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Action</th>
 <th style="text-align: left;">Effect</th>
 </tr>
 </thead>
@@ -524,9 +683,16 @@ s</strong>.</p>
 <code>label[row,col]</code> to fade one table cell’s contents.</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>move (x, y)</code></td>
-<td style="text-align: left;">Move to a new position (shapes move by
-their first-listed point)</td>
+<td style="text-align: left;"><code>move (x, y)</code> /
+<code>path (cx,cy) (x,y)</code></td>
+<td style="text-align: left;">Move to a destination directly or along a
+quadratic curve. For a tag, the destination positions the selection’s
+top-left.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>translate (dx, dy)</code></td>
+<td style="text-align: left;">Move by an offset, preserving the spacing
+within a tag selection.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>point n (x, y)</code></td>
@@ -534,39 +700,78 @@ their first-listed point)</td>
 <strong>any</strong> multi-point shape (line/arrow/polygon/…)</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>size w</code></td>
-<td style="text-align: left;">Animate an image/embed to a new width</td>
-</tr>
-<tr>
 <td style="text-align: left;"><code>scale f</code></td>
-<td style="text-align: left;">Scale any element about its center</td>
+<td style="text-align: left;">Scale a whole element, including its
+contents and border. A tag selection scales by the factor around its
+shared center.</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>color c</code></td>
-<td style="text-align: left;">Animate text color or shape stroke</td>
+<td
+style="text-align: left;"><code>rotate deg [around (x,y)]</code></td>
+<td style="text-align: left;">Turn a label to an angle or rotate a tag
+selection as a group by that angle.</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>textsize s</code></td>
-<td style="text-align: left;">Animate font size</td>
+<td style="text-align: left;"><code>enter effect</code> /
+<code>exit effect</code></td>
+<td style="text-align: left;">Bring an element in or out with an effect
+such as <code>fade</code> or <code>slideleft</code>.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>text markdown</code></td>
-<td style="text-align: left;">Instantly replace Markdown text; the entire remainder of the line is content</td>
+<td style="text-align: left;">Instantly replace Markdown text with the
+remainder of the line.</td>
 </tr>
 <tr>
 <td
 style="text-align: left;"><code>textstyle strike=on, bold=off</code></td>
-<td style="text-align: left;">Instantly change whole-item text styles:
-<code>bold</code>, <code>italic</code>, <code>strike</code>,
-<code>underline</code>; values <code>on</code>, <code>off</code>,
-<code>reset</code></td>
+<td style="text-align: left;">Change whole-item text styles at the start
+of the phase.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>front</code> / <code>back</code> /
+<code>forward</code> / <code>backward</code></td>
+<td style="text-align: left;">Change stacking order. Tag selections
+retain internal source order.</td>
 </tr>
 </tbody>
 </table>
 <pre><code>!anim dot move (0.75, 0.30) 1.2s
 !anim arr point 2 (0.80, 0.55) 1.2s   ← these two run together (one keypress)
 &gt;&gt;&gt;
-!anim dot color #c23b22 0.5s          ← starts when the move finishes</code></pre>
+!anim dot {stroke=#c23b22} 0.5s       ← starts when the move finishes</code></pre>
+<p><strong>Existing decks.</strong> The single-property verbs keep their
+original meanings. For example, <code>size (w,h)</code> resizes a
+rectangle or text box, <code>size value</code> sets font size on text or
+width on an image, video, or embed, and <code>textsize value</code> sets
+font size. The legacy <code>color</code> verb changes the text of a
+labeled shape containing text. In a property list, <code>color</code>
+follows the creation style and sets a shape’s stroke. Use
+<code>stroke</code> and <code>textcolor</code> to specify each
+explicitly.</p>
+<p>Tag selections are resolved once when their animation phase begins.
+Transform operations treat the selected members as one temporary unit,
+then retain the resulting transform on each element. Change future
+membership with a discrete tag operation:</p>
+<pre><code>!tag parser remove front_end
+!tag optimizer add front_end
+&gt;&gt;&gt;
+!anim @front_end translate (80, 0) 0.5s</code></pre>
+<p>Put <code>&gt;&gt;&gt;</code> or <code>...</code> between a tag
+change and an animation that depends on it. Simultaneous geometric
+selections must be disjoint or resolve to exactly the same set. The same
+selection may, for example, move, scale, and rotate simultaneously;
+partially overlapping sets require <code>&gt;&gt;&gt;</code>.</p>
+<p>Text replacement retains the element’s label, tags, geometry, layer,
+and accumulated transforms:</p>
+<pre><code>!anim status text **Ready**
+!anim timer text Remaining: 0.5s</code></pre>
+<p>It works on headings, paragraphs, bullets, and shapes that already
+contain text. A tag target replaces every selected member with the same
+Markdown content. Text replacement is always instantaneous, and
+everything after <code>text</code> is treated as content, so the
+<code>0.5s</code> above is displayed rather than interpreted as an
+animation duration.</p>
 <p>Change existing text’s formatting without repeating its content:</p>
 <pre><code>[claim] This statement is out of date.
 ...
@@ -740,12 +945,27 @@ slides shown dashed)</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Presenter view:</strong> the ⧉ button opens the slides in a
-separate window — drag it to the projector and press <code>F</code>
-there for fullscreen. The original window becomes your console
-(auto-scrolled script as notes, thumbnails to click-jump). Both windows’
-keyboards drive the show. On Chromium with an extended display, a “▶ 2nd
-screen” button presents fullscreen on the other monitor.</p>
+<p><strong>Presenter View</strong> opens the audience slides in a separate
+window. Click ⧉, drag that window to the projector, and press <code>F</code>
+there for fullscreen. The preview on your laptop follows the projected slide
+and its reveals.</p>
+<ul>
+<li>Click the script to correct a typo. The change appears after a short
+typing pause. You can also edit an upcoming slide while the current one
+stays on screen.</li>
+<li>Click the preview to give the keyboard back to the slideshow. That click
+focuses the preview. Press Space or an arrow to navigate, or click a
+thumbnail to jump directly to a slide.</li>
+<li>Move the mouse over the preview to point at the same spot on the
+projector. Move off the slide to hide the pointer. You can point while the
+script has keyboard focus.</li>
+</ul>
+<p>If an edit introduces an error on the projected slide, the console keeps
+showing the last working revision while you correct it. Structural changes
+can restart media and embedded apps. Each window runs its own copy of an
+embedded web app.</p>
+<p>On Chromium with an extended display, the separate <strong>▶ 2nd screen</strong>
+command presents fullscreen on the other monitor.</p>
 <p><strong>Publishing:</strong> host <code>slidedown.html</code> and
 your <code>.psl</code> file anywhere (e.g. GitHub Pages) and share:</p>
 <pre><code>slidedown.html?present=my_talk.psl        → opens straight into the show
@@ -757,14 +977,15 @@ sends CORS headers.</p>
 <pre><code>STRUCTURE          --- new slide   !--- pocket slide   % comment
                    # Title   ## Subtitle   ### Heading   - bullet (2-sp indent)
                    ...  pause      &gt;&gt;&gt; [duration]  auto-chain
-PREFIXES           @(x,y)  [label]  {style}      (any order, before content)
-STYLE KEYS         size color font fill w h thick align valign anchor opacity
+PREFIXES           {x=120, y=80} or @(x,y)    [label:tag1,tag2]    {style}
+STYLE KEYS         x y w h size color font fill stroke thick align valign anchor opacity z
                    + shapes/boxes: textcolor pad round tint dim
 IMAGES/BG          ![cap](url)   !bg(url|#hex)   !dim 0.4   !embed(url)
 SHAPES             line arrow circle ellipse rect textbox polygon polyline
                    triangle diamond star curve   (closed shapes hold inner text)
-ANIMATE [label]    hide show   move (x,y)   point n (x,y)   size w
-                   scale f   color c   textsize s     (dur suffix &quot;1s&quot;, default 0.7s)
+ANIMATE label|@tag {x=420, y=240, w=360}    {h=160}    {size=32px}    resize (w,h)
+                   hide show   move (x,y)   translate (dx,dy)   point n (x,y)   scale f   rotate deg
+                   text   textstyle   {z=5}   front/back/forward/backward
 VARS/EXPR          !set name val    ${expr}    + - * / %    == != &lt; &lt;= &gt; &gt;=
                    min max sin cos tan exp log log2 sqrt abs floor ceil round, pi
                    built-ins: slide_num num_slides slide_hidden slide_w slide_h aspect

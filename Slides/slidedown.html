@@ -103,10 +103,23 @@ kbd{font-family:var(--mono);font-size:11px;background:var(--panel2);border:1px s
 .dcard{width:min(520px,92vw);max-height:88vh;overflow:auto;padding:22px 24px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 55px rgba(0,0,0,.55)}
 .dcard h3{margin:0 0 18px;font-family:var(--display);font-size:22px;color:var(--chrome-text)}
 .dfield{display:grid;grid-template-columns:130px minmax(0,1fr);align-items:center;gap:12px;margin:10px 0}
+.dfield[hidden]{display:none}
 .dfield label{color:var(--chrome-dim);font-size:13px}
 .dfield input,.dfield select,.dfield textarea{width:100%;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--ink);color:var(--chrome-text);font-family:var(--ui);font-size:13px;outline:none}
 .dfield textarea{min-height:92px;resize:vertical;font-family:var(--mono)}
 .dfield input:focus,.dfield select:focus,.dfield textarea:focus{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber)}
+.anim-properties{grid-column:1/-1;color:var(--chrome-dim);font-size:12px;line-height:1.5}
+.anim-properties summary{width:fit-content;color:var(--amber);cursor:pointer}
+.anim-properties p{margin:8px 0}
+.anim-properties dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 12px;margin:0}
+.anim-properties dt{font-weight:600;color:var(--chrome-text)}
+.anim-properties dd{margin:0}
+.anim-properties code{font-family:var(--mono);white-space:nowrap}
+@media(max-width:520px){
+  #dlgBody:has(.anim-properties) .dfield{grid-template-columns:1fr;gap:4px}
+  .anim-properties dl{grid-template-columns:1fr;gap:0}
+  .anim-properties dd+dt{margin-top:6px}
+}
 .drow{display:flex;justify-content:flex-end;gap:9px;margin-top:20px}
 .color-card{width:min(610px,94vw)}
 .color-section+.color-section{margin-top:18px}
@@ -479,9 +492,25 @@ kbd{font-family:var(--mono);font-size:11px;background:var(--panel2);border:1px s
 <div id="printRoot"></div>
 <input type="file" id="imageFileIn" accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml" hidden>
 <div class="storage-status" id="storageStatus" role="status" aria-live="polite"></div>
-<div class="dlg" id="dlg"><div class="dcard"><h3 id="dlgTitle"></h3><div id="dlgBody"></div>
+<div class="dlg" id="dlg"><div class="dcard" role="dialog" aria-modal="true" aria-labelledby="dlgTitle"><h3 id="dlgTitle"></h3><div id="dlgBody"></div>
   <div class="drow"><button class="btn" id="dlgCancel">Cancel</button><button class="btn primary" id="dlgOk">Insert</button></div>
 </div></div>
+<template id="animPropertyHelp">
+  <details class="anim-properties">
+    <summary>Available properties</summary>
+    <p>Enter one or more assignments separated by commas. Each element you target must support every property you use.</p>
+    <dl>
+      <dt>Position and size</dt>
+      <dd><code>x=80</code>, <code>y=50</code>, <code>w=1120</code>, <code>h=400</code>, <code>rotate=15</code>, <code>z=2</code></dd>
+      <dt>Paint and borders</dt>
+      <dd><code>fill=teal</code>, <code>stroke=navy</code>, <code>thick=3</code>, <code>round=18</code>, <code>opacity=0.5</code>, <code>color=blue</code></dd>
+      <dt>Text and spacing</dt>
+      <dd><code>size=32px</code>, <code>textcolor=white</code>, <code>font=Georgia</code>, <code>align=center</code>, <code>valign=middle</code>, <code>pad=12px</code></dd>
+      <dt>Tables</dt>
+      <dd><code>outer=2px</code>, <code>rules=rows</code>, <code>headerfill=teal</code>, <code>headertext=white</code>, <code>bodyfill=white</code>, <code>bodytext=black</code>, <code>stripe=aliceblue</code>, <code>colwidths=(120px,auto)</code>, <code>colalign=(left,right)</code></dd>
+    </dl>
+  </details>
+</template>
 <div class="dlg" id="colorDlg" aria-hidden="true"><div class="dcard color-card" role="dialog" aria-modal="true" aria-labelledby="colorDlgTitle">
   <h3 id="colorDlgTitle">Text color</h3>
   <div class="color-section"><h4>Quick colors</h4><div class="color-grid" id="quickColors"></div></div>
@@ -565,7 +594,9 @@ kbd{font-family:var(--mono);font-size:11px;background:var(--panel2);border:1px s
       <tr><td>headerfill / headertext<br>bodyfill / bodytext / stripe</td><td>Header colors, body colors, and fill for even body rows. CSS colors and document-palette names work.</td></tr>
       <tr><td>pad / valign / w / size / font</td><td>Cell padding and vertical alignment; table width and typography. Use explicit px for lengths.</td></tr>
       <tr><td>colwidths=(40%,60%)<br>colalign=(left,right)</td><td>One entry per column. Widths accept percentages, pixels, or auto. Column alignment overrides align, which overrides Markdown alignment.</td></tr>
-      <tr><td>cells=hidden<br>cells=body-hidden</td><td>Start with a blank grid, or show only the header. Each cell reserves space for its full contents. The default is <code>cells=visible</code>.</td></tr>
+      <tr><td>anim=byrow<br>anim=bycol<br>anim=bycell</td><td>Show the header when the table appears. Each click reveals the next body row, body column, or cell. Cells reveal left to right, then top to bottom. In a headerless table, every row takes part.</td></tr>
+      <tr><td>anim=all<br>anim=none</td><td><code>all</code> shows the header at first and reveals the entire body on one click. A header-only table needs no click. The default, <code>none</code>, adds no reveal steps.</td></tr>
+      <tr><td>cells=hidden<br>cells=body-hidden</td><td>For manual reveals, start with a blank grid or show only the header. The default is <code>cells=visible</code>. An active <code>anim</code> preset sets its own initial visibility. Each cell reserves space for its full contents.</td></tr>
       <tr><td>!anim results[2,1] show<br>!anim results[2,1] hide 0.3s</td><td>Fade the contents of one cell in or out. Count rows and columns from 1, including the header. Put <code>...</code> before a reveal to wait for a click.</td></tr>
       <tr><td>!anim results {headerfill=blue, rules=rows} 0.5s</td><td>The table switches to row rules at the start while the header changes color over half a second.</td></tr>
     </table>
@@ -624,7 +655,8 @@ kbd{font-family:var(--mono);font-size:11px;background:var(--panel2);border:1px s
       <tr><td>!anim pic enter drop<br>!anim pic exit slideleft 0.4s</td><td>Entrance / exit effects: <code>fade slideleft slideright slideup slidedown grow drop spin</code> (exit also <code>shrink</code>). For an entrance, declare the element and its <code>enter</code> in the <i>same</i> step — it appears with the effect. <code>drop</code> defaults to a bounce.</td></tr>
     </table>
     <p class="sub">Use <b>Wrap text</b> above the editor to fit long lines to the pane. The preference is remembered in this browser and does not insert line breaks or change the presentation.</p>
-    <p class="sub" style="margin-top:14px">Consecutive <code>!anim</code> lines run <b>simultaneously</b>. Geometric selections in one phase must be disjoint or contain exactly the same members; use <code>&gt;&gt;&gt;</code> between partial overlaps. Separate with <code>...</code> to wait for a keypress, or <code>&gt;&gt;&gt;</code> to auto-run in sequence. The <b>Insert ▸ Animation…</b> menu builds these lines for you.</p>
+    <p class="sub" style="margin-top:14px">Consecutive <code>!anim</code> lines run <b>simultaneously</b>. Geometric selections in one phase must be disjoint or contain exactly the same members; use <code>&gt;&gt;&gt;</code> between partial overlaps. Separate with <code>...</code> to wait for a keypress, or <code>&gt;&gt;&gt;</code> to auto-run in sequence.</p>
+    <p class="sub"><b>Insert ▸ Animation…</b> opens with <b>Change Properties</b> selected. Enter comma-separated assignments and expand <b>Available properties</b> for examples.</p>
 
     <h3>Presenting</h3>
     <table>
@@ -1368,6 +1400,7 @@ defineProperties("headerfill headertext bodyfill bodytext stripe","color",["tabl
 defineProperties("colwidths","widths",["table"],"discrete","auto");
 defineProperties("colalign","aligns",["table"],"discrete","Markdown alignment");
 defineProperties("cells","cells",["table"],null,"visible");
+defineProperties("anim","tableReveal",["table"],null,"none");
 for(const name of ["color","fill","thick","size"]) PROPERTY_SCHEMA[name].staticKinds=["chart"];
 Object.assign(PROPERTY_SCHEMA.headerfill,{default:"rgba(31,111,107,.13)"});
 Object.assign(PROPERTY_SCHEMA.headertext,{default:"inherit"});
@@ -1389,6 +1422,7 @@ const PROPERTY_ENUMS={
   align:["left","center","right","justify"], valign:["top","middle","bottom"],
   anchor:["center","top-left"], rules:["all","rows","columns","none"],
   cells:["visible","hidden","body-hidden"],
+  tableReveal:["byrow","bycol","bycell","all","none"],
   boolean:["0","1","on","off","true","false"]
 };
 function propertyValueValid(spec,value,palette){
@@ -1521,6 +1555,12 @@ function parseSlide(body, slideIndex, warnings, vars, lnOff=0, sourceBases=[]){
   };
   let loopBudget=20000;                    // total foreach iterations per slide
   function cur(){ return slide.steps[step][phase]; }
+  function nextStep(){
+    step++;
+    phase=0;
+    slide.steps.push([newPhase()]);
+    return cur();
+  }
   // Warning locations account for a prepended !all block.
   const where=l=>{ const n=l-lnOff;
     return n>=1 ? `slide ${slideIndex+1}, line ${n}` : `!all block (on slide ${slideIndex+1})`; };
@@ -1568,7 +1608,7 @@ function parseSlide(body, slideIndex, warnings, vars, lnOff=0, sourceBases=[]){
     let m;
     if(line.startsWith("%")) continue;
 
-    if(line==="..."){ step++; phase=0; slide.steps[step]=[newPhase()]; continue; }
+    if(line==="..."){ nextStep(); continue; }
     if((m=line.match(/^>>>(?:\s+(.*))?$/))){
       let delay=0;
       if(m[1]){
@@ -1666,7 +1706,14 @@ function parseSlide(body, slideIndex, warnings, vars, lnOff=0, sourceBases=[]){
         aligns=all[1].map(c=>c.startsWith(":")&&c.endsWith(":")?"center":c.endsWith(":")?"right":c.startsWith(":")?"left":null);
         rows=all.slice(2);
       }
-      addItem({id:nextId++, kind:"table", head, aligns, rows, label, tags, style, pos});
+      const table={id:nextId++, kind:"table", head, aligns, rows, label, tags, style, pos};
+      addItem(table);
+      if(table.style.anim && table.style.anim!=="none"){
+        table.style.cells="body-hidden";
+        for(const changes of tableRevealGroups(table)){
+          nextStep().anims.push({targetIds:[table.id],changes,dur:DEFAULT_DUR});
+        }
+      }
       continue;
     }
 
@@ -1929,6 +1976,21 @@ function parseSlide(body, slideIndex, warnings, vars, lnOff=0, sourceBases=[]){
 }
 function newPhase(delay=0){ return {reveals:[], tagOps:[], anims:[], delay}; }
 
+// Each group becomes one click. Address actual body cells so ragged rows keep
+// their authored coordinates and empty cells never consume a click.
+function tableRevealGroups(table){
+  const groups=[], firstRow=table.head?2:1;
+  table.rows.forEach((row,r)=>row.forEach((text,c)=>{
+    if(!text) return;
+    let group=0; // "all" shares a single click.
+    if(table.style.anim==="byrow") group=r;
+    else if(table.style.anim==="bycol") group=c;
+    else if(table.style.anim==="bycell") group=groups.length;
+    (groups[group]??=[]).push({verb:"show",cell:{row:firstRow+r,col:c+1}});
+  }));
+  return groups.filter(Boolean);
+}
+
 function extractPrefixes(line,namedStyles,warnings,whereStr){
   let pos=null, label=null, tags=[], style={}, moved=true, identitySeen=false;
   while(moved){
@@ -2157,6 +2219,8 @@ function validateSlideAnimations(slide, warnings, slideIndex){
     }
 
     for(const anim of phase.anims){
+      // Preset reveals already point to cells on their declaring table by ID.
+      if(anim.target==null && anim.targetIds) continue;
       const targets=resolve(anim.target), at=anim.where||`slide ${slideIndex+1}`;
       anim.targetIds=targets.map(item=>item.id);
       if(!targets.length){
@@ -3271,7 +3335,7 @@ function makeTargetAnims(a,targets,render,warnings){
 function makePhaseAnimList(ph,render,warnings){
   const geometric=new Set(["move","path","translate","scale","rotate"]), groups=new Map(), consumed=new Set();
   for(const a of ph.anims){
-    if(a.invalid||!a.target.startsWith("@")||!geometric.has(a.verb)) continue;
+    if(a.invalid||!geometric.has(a.verb)||!a.target?.startsWith("@")) continue;
     const key=(a.targetIds||[]).slice().sort((x,y)=>x-y).join(",");
     if(!groups.has(key)) groups.set(key,[]);
     groups.get(key).push(a); consumed.add(a);
@@ -4425,7 +4489,7 @@ presentEl.addEventListener("touchcancel",()=>{ phoneSwipe=null; },{passive:true}
 /* ---------- keyboard (shared by the main window and the presenter popup) ---------- */
 function handleShowKey(e){
   if(e.defaultPrevented||e.isComposing||e.metaKey||e.ctrlKey||e.altKey||
-     e.target.isContentEditable||e.target.closest?.("textarea,input,select")) return;
+     e.target.isContentEditable||e.target.closest?.("textarea,input,select,.dlg")) return;
   if(presenterMode&&parseTimer!==null) refresh();
   switch(e.key){
     case " ": case "ArrowRight": case "PageDown": e.preventDefault(); advance(); break;
@@ -5121,6 +5185,7 @@ Each press of the spacebar reveals the next chunk:
 % Reset restores the original inline markup and theme defaults.
 !anim claim textstyle reset
 ...
+% In Insert > Animation, choose Change Properties to move, widen, and recolor the box together.
 !anim claim {x=360, y=200, w=460, fill=lightblue} 0.6s
 ...
 !anim claim resize (540,160) 0.6s
@@ -5267,17 +5332,11 @@ Skipped when advancing &mdash; but reachable from the overview (v) or a thumbnai
 ---
 ### Tables
 Each click reveals a row of the table.
-[tour_table] {cells=body-hidden, w=1000px, headerfill=#1f6f6b, headertext=white, stripe=#e8f1ef, pad=12px, colwidths=(30%,45%,25%)} | Feature | Syntax | Alignment |
+[tour_table] {anim=byrow, w=1000px, headerfill=#1f6f6b, headertext=white, stripe=#e8f1ef, pad=12px, colwidths=(30%,45%,25%)} | Feature | Syntax | Alignment |
 |:--------|:------:|----------:|
 | Bullets | \`- item\` | left |
 | **Bold** & *italic* | \`**b**\` \`*i*\` | center |
 | Variables | slide \${slide_num} of \${num_slides} | right |
-!foreach row 2 4
-...
-!foreach col 1 3
-!anim tour_table[\${row},\${col}] show
-!endfor
-!endfor
 !anim tour_table {headerfill=#4a6fb3, rules=rows} 0.5s
 ---
 ### Deck-wide styling with !set
@@ -5309,18 +5368,28 @@ function showDialog(title, fields, okText){
       const w=document.createElement("div"); w.className="dfield";
       const lab=document.createElement("label"); lab.textContent=f.label; w.appendChild(lab);
       let el;
-      if(f.type==="select"){ el=document.createElement("select");
-        for(const o of f.options){ const op=document.createElement("option"); op.value=o[0]; op.textContent=o[1]; el.appendChild(op); } }
+      if(f.type==="select"){
+        el=document.createElement("select");
+        let group;
+        for(const [value,label,section] of f.options){
+          if(section && group?.label!==section){
+            group=document.createElement("optgroup"); group.label=section; el.append(group);
+          }
+          (section?group:el).append(new Option(label,value));
+        }
+      }
       else if(f.type==="textarea"){ el=document.createElement("textarea"); }
       else{ el=document.createElement("input"); el.type="text"; }
       el.readOnly=!!f.readOnly;
+      el.required=!!f.required;
+      if(f.pattern) el.pattern=f.pattern;
       el.id="dialog-field-"+f.key; lab.htmlFor=el.id;
       el.value=f.value||""; el.placeholder=f.placeholder||""; el.dataset.key=f.key;
       if(f.list){ const dl=document.createElement("datalist"); dl.id="dl_"+f.key;
         for(const v of f.list){ const o=document.createElement("option"); o.value=v; dl.appendChild(o); }
         el.setAttribute("list",dl.id); w.appendChild(dl); }
       if(f.onChange) el.addEventListener("change",()=>f.onChange(el, body));
-      w.appendChild(el); body.appendChild(w);
+      w.appendChild(el); if(f.help) w.append(f.help); body.appendChild(w);
     }
     $("#dlgOk").textContent=okText||"Insert";
     $("#dlg").classList.add("on");
@@ -5328,11 +5397,16 @@ function showDialog(title, fields, okText){
     const done=vals=>{ $("#dlg").classList.remove("on");
       $("#dlgOk").onclick=$("#dlgCancel").onclick=null; document.removeEventListener("keydown",keys,true); res(vals); };
     const collect=()=>{ const v={}; body.querySelectorAll("[data-key]").forEach(el=>v[el.dataset.key]=el.value.trim()); return v; };
+    const submit=()=>{
+      const invalid=body.querySelector(":invalid");
+      if(invalid){ invalid.reportValidity(); return; }
+      done(collect());
+    };
     const keys=e=>{ if(!$("#dlg").classList.contains("on")) return;
       if(e.key==="Escape"){ e.stopPropagation(); done(null); }
-      if(e.key==="Enter" && e.target.tagName!=="TEXTAREA"){ e.stopPropagation(); done(collect()); } };
+      if(e.key==="Enter" && e.target.tagName==="INPUT"){ e.preventDefault(); e.stopPropagation(); submit(); } };
     document.addEventListener("keydown",keys,true);
-    $("#dlgOk").onclick=()=>done(collect());
+    $("#dlgOk").onclick=submit;
     $("#dlgCancel").onclick=()=>done(null);
   });
 }
@@ -5396,6 +5470,10 @@ const INSERTS={
   table: async()=>{ const v=await showDialog("Insert table",[
       {key:"cols",label:"Columns",value:"3"},{key:"rows",label:"Body rows",value:"2"},
       {key:"lbl",label:"Label (optional)",placeholder:"results"},
+      {key:"anim",label:"Reveal on click",type:"select",value:"none",options:[
+        ["none","None"],["byrow","One body row"],["bycol","One body column"],
+        ["bycell","One body cell, across each row"],["all","All body cells together"]],
+        onChange:(select,body)=>{ body.querySelector('[data-key="cells"]').closest(".dfield").hidden=select.value!=="none"; }},
       {key:"cells",label:"Initially visible cells",type:"select",value:"visible",options:[["visible","All cells"],["body-hidden","Header only"],["hidden","None (blank grid)"]]},
       {key:"rules",label:"Interior rules",type:"select",value:"all",options:[["all","Rows and columns"],["rows","Rows only"],["columns","Columns only"],["none","None"]]},
       {key:"headerfill",label:"Header fill",placeholder:"#1f6f6b"},
@@ -5407,7 +5485,12 @@ const INSERTS={
     const row=f=>"| "+Array.from({length:c},f).join(" | ")+" |";
     const lines=[row((_,i)=>"Header "+(i+1)), row(()=>":---"),
                  ...Array.from({length:r},()=>row(()=>"…"))];
-    const style=[v.cells!=="visible"?"cells="+v.cells:"",v.rules!=="all"?"rules="+v.rules:"",...['headerfill','headertext','pad'].filter(k=>v[k]).map(k=>k+"="+v[k]),v.width?"w="+v.width:""].filter(Boolean);
+    const style=[];
+    if(v.anim!=="none") style.push("anim="+v.anim);
+    else if(v.cells!=="visible") style.push("cells="+v.cells);
+    if(v.rules!=="all") style.push("rules="+v.rules);
+    for(const key of ["headerfill","headertext","pad"]) if(v[key]) style.push(key+"="+v[key]);
+    if(v.width) style.push("w="+v.width);
     lines[0]=(v.lbl?`[${v.lbl}] `:"")+(style.length?`{${style.join(", ")}} `:"")+lines[0];
     insertAtCursor(lines.join("\n")); },
   chart: async()=>{ const v=await showDialog("Insert chart",[
@@ -5455,44 +5538,60 @@ async function polyDialog(title,cmd,def){
   const pts=v.pts.trim().split(/\s+/).map(p=>`(${p})`).join(" ");
   insertAtCursor(stylePrefix(v)+cmd+" "+pts);
 }
-const ANIM_HINTS={properties:"x=420, y=240, w=360", resize:"(width, height), e.g. (360,100)",
-  x:"Horizontal slide coordinate, e.g. 420px or 0.5", y:"Vertical slide coordinate, e.g. 240px or 0.5",
-  move:"(x, y) — destination", path:"(ctrlx, ctrly) (destx, desty)",
-  enter:"fade · slideleft · slideright · slideup · slidedown · grow · drop · spin",
-  exit:"fade · slideleft · slideright · slideup · slidedown · shrink · spin",
-  point:"n (x, y) — vertex number, then destination",
-  size:"(width, height) for a box, e.g. (360,100), or one length for media width or font size",
-  scale:"factor, e.g. 1.5", rotate:"degrees, optionally “around (x, y)”",
-  color:"any CSS color", textsize:"e.g. 44px", text:"Replacement Markdown text",
-  textstyle:"strike=on, bold=off, italic=on, underline=off (or reset)", hide:"(no arguments)", show:"(no arguments)"};
-const instantTextAnim=verb=>["text","textstyle"].includes(verb);
+const ANIM_EFFECTS={
+  properties:{label:"Change Properties", hint:"x=80, y=50, w=1120, h=400, round=18"},
+  move:{group:"Motion", label:"Move a group together", hint:"Destination (x, y), e.g. (80,50)"},
+  path:{group:"Motion", label:"Move along a curve", hint:"Control point and destination, e.g. (300,80) (600,240)"},
+  point:{group:"Motion", label:"Move one vertex", hint:"Vertex number and destination, e.g. 2 (600,240)"},
+  scale:{group:"Motion", label:"Scale the whole element or group", hint:"Scale factor, e.g. 1.5"},
+  rotate:{group:"Motion", label:"Rotate about a pivot or as a group", hint:"Degrees, e.g. 45 or 45 around (640,360)"},
+  enter:{group:"Visibility", label:"Entrance effect", hint:"fade, slideleft, slideright, slideup, slidedown, grow, drop, spin"},
+  exit:{group:"Visibility", label:"Exit effect", hint:"fade, slideleft, slideright, slideup, slidedown, shrink, drop, spin"},
+  show:{group:"Visibility", label:"Fade in"},
+  hide:{group:"Visibility", label:"Fade out"},
+  text:{group:"Text", label:"Replace text", hint:"Replacement Markdown text", instant:true},
+  textstyle:{group:"Text", label:"Change text emphasis", hint:"bold=on, italic=off, strike=on, underline=off, or reset", instant:true},
+};
 async function animDialog(){
   const labels=[...new Set((deck.slides[selected]?.items||[]).filter(i=>i.label).map(i=>i.label))];
+  const help=$("#animPropertyHelp").content.firstElementChild.cloneNode(true);
+  const options=Object.entries(ANIM_EFFECTS).map(([verb,effect])=>[verb,effect.label,effect.group]);
+  const propertyPattern=String.raw`.*[^\s\{\}].*`;
+  const drafts=new Map();
+  let current="properties";
+  function changeEffect(select,body){
+    const args=body.querySelector('[data-key="args"]');
+    drafts.set(current,args.value);
+    current=select.value;
+    const effect=ANIM_EFFECTS[current], properties=current==="properties";
+    args.value=drafts.get(current)||"";
+    args.placeholder=effect.hint||"";
+    args.labels[0].textContent=properties?"Properties":"Arguments";
+    args.closest(".dfield").hidden=!effect.hint;
+    args.required=properties;
+    if(properties) args.pattern=propertyPattern; else args.removeAttribute("pattern");
+    help.hidden=!properties;
+    for(const key of ["dur","ease"]) body.querySelector(`[data-key="${key}"]`).disabled=!!effect.instant;
+  }
   const v=await showDialog("Insert animation",[
-    {key:"target",label:"Target (label, @tag, or table[row,col])",list:labels,placeholder:labels[0]||"myLabel"},
-    {key:"verb",label:"Effect",type:"select",value:"properties",options:[["properties","Change properties together"],["resize","Resize width and height"],
-      ["move","Move to position"],["path","Move along a curve"],
-      ["enter","Entrance effect"],["exit","Exit effect"],["hide","Fade out"],["show","Fade in"],
-      ["scale","Scale"],["rotate","Rotate"],["textsize","Change font size"],["textstyle","Change text style"],["text","Replace text"],["point","Move one vertex"],
-      ["size","Size (legacy)"],["color","Color (legacy)"],
-      ["x","Horizontal position"],["y","Vertical position"],
-      ...["fill","stroke","textcolor","opacity","thick","round","w","h","font","align","valign","pad","outer","rules","headerfill","headertext","bodyfill","bodytext","stripe","colwidths","colalign"].map(name=>[name,({fill:"Fill color",stroke:"Stroke / rule color",textcolor:"Text color",opacity:"Opacity",thick:"Stroke / rule width",round:"Corner radius",w:"Width",h:"Height",font:"Font family",align:"Text alignment",valign:"Vertical alignment",pad:"Padding",outer:"Table outer border",rules:"Table interior rules",headerfill:"Header fill",headertext:"Header text color",bodyfill:"Body fill",bodytext:"Body text color",stripe:"Alternating row fill",colwidths:"Column widths",colalign:"Column alignment"})[name]]) ],
-     onChange:(el,body)=>{ const args=body.querySelector('[data-key="args"]'); if(args) args.placeholder=ANIM_HINTS[el.value]||PROPERTY_SCHEMA[el.value]?.type||"";
-       const duration=body.querySelector('[data-key="dur"]'); if(duration){duration.disabled=instantTextAnim(el.value)||PROPERTY_SCHEMA[el.value]?.animation==="discrete";} }},
-    {key:"args",label:"Arguments",placeholder:ANIM_HINTS.properties},
+    {key:"target",label:"Target (label, @tag, or table[row,col])",list:labels,placeholder:labels[0]||"myLabel",required:true},
+    {key:"verb",label:"Effect",type:"select",value:"properties",options,onChange:changeEffect},
+    {key:"args",label:"Properties",placeholder:ANIM_EFFECTS.properties.hint,help,required:true,pattern:propertyPattern},
     {key:"dur",label:"Duration (seconds)",value:"0.7"},
     {key:"ease",label:"Easing",type:"select",options:[["","default (ease in-out)"],["linear","linear"],["easein","ease in"],["easeout","ease out"],["back","back (overshoot)"],["bounce","bounce"],["elastic","elastic"]]},
-    {key:"when",label:"Starts",type:"select",options:[["now","Immediately (with previous)"],["after","After previous animation (>>>)"],["click","On click / spacebar (…)"]]}]);
+    {key:"when",label:"Starts",type:"select",value:"now",options:[["now","Immediately (with previous)"],["after","After previous animation (>>>)"],["click","On click / spacebar (…)"]]}]);
   if(!v||!v.target) return;
   const lines=[];
   if(v.when==="after") lines.push(">>>");
   if(v.when==="click") lines.push("...");
-  const dur=instantTextAnim(v.verb)||PROPERTY_SCHEMA[v.verb]?.animation==="discrete"?"":(v.verb==="hide"||v.verb==="show")&&!v.args ? (v.dur&&v.dur!=="0.7"?` ${v.dur}s`:"") : ` ${v.dur||"0.7"}s`;
-  let operation=v.verb+(v.args?" "+v.args:"");
-  if(v.verb==="properties") operation=v.args.startsWith("{")?v.args:`{${v.args}}`;
-  else if(v.verb==="textsize") operation=`{size=${v.args}}`;
-  else if(PROPERTY_SCHEMA[v.verb]&&!["size","color","rotate"].includes(v.verb)) operation=`{${v.verb}=${v.args}}`;
-  lines.push((v.ease?`{ease=${v.ease}} `:"")+`!anim ${v.target} ${operation}${dur}`);
+  const effect=ANIM_EFFECTS[v.verb], seconds=v.dur||"0.7";
+  const defaultFade=(v.verb==="hide"||v.verb==="show") && seconds==="0.7";
+  const duration=effect.instant||defaultFade?"":` ${seconds}s`;
+  const easing=v.ease&&!effect.instant?`{ease=${v.ease}} `:"";
+  const operation=v.verb==="properties"
+    ? (v.args.startsWith("{")?v.args:`{${v.args}}`)
+    : [v.verb,v.args].filter(Boolean).join(" ");
+  lines.push(`${easing}!anim ${v.target} ${operation}${duration}`);
   insertAtCursor(lines.join("\n"));
 }
 document.querySelectorAll("[data-ins]").forEach(b=>b.addEventListener("click",()=>INSERTS[b.dataset.ins]()));

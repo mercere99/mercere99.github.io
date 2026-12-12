@@ -37,7 +37,7 @@ color swatches, and Problems-panel warnings at the original file and line. In th
 through a local server or static host); the VS Code extension reads local files directly.
 
 Press `?` in the app at any time for the built-in syntax reference. The logical slide is
-**1280 × 720**; any coordinate **≤ 1 is a fraction** of the slide, anything **> 1 is pixels**.
+**1280 × 720**. Bare coordinates from **−1 to 1** are slide fractions. Larger magnitudes are pixels.
 
 Use **Wrap text** above the editor to fit long source lines to the pane. The button stays
 highlighted while wrapping is on, and SlideDown remembers the preference in this browser.
@@ -87,9 +87,13 @@ dashes safely.
 - Other safe inline controls are `{{wbr}}` (optional word-break opportunity), `{{nbsp}}`, and
   paired `{{sub|text}}`, `{{sup|text}}`, `{{mark|text}}`, `{{u|text}}`, `{{s|text}}`,
   `{{small|text}}`, and `{{nobr|text}}`. Raw HTML remains escaped.
-- `Normal {{size=44px|large text}} normal` changes font size within a line. Supported units are
-  `px`, `pt`, `em`, `rem`, and `%`; a unitless number means pixels. Other inline markup may appear
-  inside the resized text.
+- `{{color=teal,size=48|mytext}}` sets “mytext” in teal at a font size of 48 pixels. List traits in
+  any order before the `|`. Spaces around commas are optional. A color can be a palette name
+  or a CSS color such as `rgb(0, 128, 128)`. A size can use `px`, `pt`, `em`, `rem`, or `%`.
+  A number without a unit means pixels.
+- You can include paired controls in the list and use Markdown inside the text.
+  For example, `{{u, color=teal, size=48|**important**}}` is underlined and bold.
+  If you repeat a color or size, the last value wins.
 - `[shown text](https://example.com)` creates a link. Parentheses inside the URL are matched in
   balanced pairs; use `[](https://example.com)` to display the URL itself as the linked text.
 - HTML entities such as `&mdash;`, `&rarr;`, `&nbsp;`, `&#x1F600;` render as characters. Raw
@@ -126,8 +130,7 @@ Table styles go before the **first** pipe row and may use a named style:
 | Control | 12 |
 | Treatment | 42 |
 ...
-!anim results headerfill #4a6fb3 0.5s
-!anim results rules rows
+!anim results {headerfill=#4a6fb3, rules=rows} 0.5s
 ```
 
 | Table option | Meaning |
@@ -139,6 +142,7 @@ Table styles go before the **first** pipe row and may use a named style:
 | `bodyfill`, `bodytext`, `stripe` | Body background/text and alternating even-row fill. Use transparent to remove stripes. |
 | `colwidths=(40%,60%)` | One positive width per column: percent, px, bare pixels, or auto. Uses explicit table w or available width. |
 | `colalign=(left,right)` | One alignment per column. Overrides table align, then Markdown markers. |
+| `anim=byrow` / `bycol` / `bycell` / `all` / `none` | Choose which cells appear together on each click. The default, `none`, adds no steps. |
 | `cells=visible` / `hidden` / `body-hidden` | Initial cell contents. The default is visible. Use `hidden` for a blank grid or `body-hidden` to show just the header. |
 
 Unstyled tables already include a 2px outer border, 1px interior rules, 10px/15px
@@ -165,7 +169,29 @@ Table colors and lengths accept matching animation verbs. `font`, `align`, `vali
 `rules`, `colwidths`, and `colalign` change immediately: omit duration or use `0s`.
 **Insert → Table…** provides common styling options.
 
-**Reveal individual cells.** Write the complete table, then target a cell with
+**Reveal a table on click.** Put `{anim=byrow}` before the first row. The
+headings appear with the grid, and each click reveals a body row.
+
+```text
+{anim=byrow} | Concept | Meaning |
+|---|---|
+| Feedback | Information about the result of an action |
+| Adaptation | A change in response to that feedback |
+```
+
+Here the first click shows *Feedback* and its meaning together. The second shows
+*Adaptation* and its meaning. Choose `bycol` to reveal one body column per click,
+from left to right, or `bycell` for one body cell per click, across each row
+before starting the next. Use `anim=all` to show the header at first and reveal
+the entire body on one click. On a headerless table, all rows take part. Empty
+cells consume no clicks, so a header-only table adds none. Each preset reserves the full table layout from
+the start. You can also choose a preset under **Insert → Table… → Reveal on click**.
+
+The preset sets the initial cell visibility. Omit `anim` or use `anim=none` to
+control it with `cells`. Content immediately after the table appears with the
+last reveal. Add `...` after the table to give that content its own click.
+
+**Reveal cells in a custom order.** Write the complete table, then target a cell with
 `!anim label[row,col] show` or `hide`. Rows and columns start at 1. A header
 counts as row 1, and numbering skips the Markdown separator. Hidden contents
 reserve their full space, including wrapped lines. Column widths and row heights
@@ -215,22 +241,22 @@ Consecutive `!anim` lines run **simultaneously**; separate them with `...` (wait
 
 ## 5. Placement, labels, tags & styling
 
-Any line can start with up to three prefixes, in **any order**, before its content:
+Placement, label, and style prefixes can appear in **any order** before an element.
 
 | Prefix | Purpose |
 |:--|:--|
-| `@(x, y)` | Absolute position. Top-left anchor at that point; add `{anchor=center}` to center on it. |
+| `{x=120, y=80}` or `@(120,80)` | Place text or media at slide coordinates. The default anchor is the top-left corner. Add `anchor=center` to position the center. |
 | `[label]` | Give the element a unique name so animations and `${label.member}` can target it. |
 | `[label:tag1,tag2]` | Give the element a label plus reusable tags. Use `[:tag1,tag2]` when no unique label is needed. |
 | `{key=val, …}` | Style overrides. |
 
 ```
-[pic] @(0.55, 0.18) {w=0.34} ![caption](image.png)
+[pic] {x=0.55, y=0.18, w=0.34} ![caption](image.png)
 ```
 
-**Style keys** (all elements): `size`, `color`, `font`, `fill`, `stroke`, `w`, `h`, `thick`,
-`align`, `valign`, `anchor`, `opacity`, `rotate`, `z`. **Shapes and boxes** additionally take:
-`textcolor`, `pad`, `round`, `tint`, `dim`.
+**Style keys** include `x`, `y`, `size`, `color`, `font`, `fill`, `stroke`, `w`, `h`, `thick`,
+`align`, `valign`, `anchor`, `opacity`, `rotate`, and `z`. Shapes with text accept
+`textcolor` and `pad`. Rectangles and text boxes also accept `round`.
 
 Define a named style once and include it with `$name`. Entries compose from left to right, so
 later named styles and explicit properties override earlier values:
@@ -247,22 +273,25 @@ later named styles and explicit properties override earlier values:
 
 Named styles must be declared before use. Declarations may occupy one line or several lines.
 
-Without `@()`, text and bullets **flow** down the left of the slide as usual; positioned
-elements are lifted out of that flow.
+Text and media participate in normal slide layout until you give them a position. In a
+declaration, either `x` or `y` selects absolute placement. An omitted axis uses the value
+from `@()` or the shape’s geometry, or zero if neither supplies it. A property takes
+precedence for its own axis in either prefix order. For example, `@(100,80) {x=240}`
+places a caption at `(240,80)`.
 
 ---
 
 ## 6. The coordinate system
 
-Values **≤ 1** are fractions; values **> 1** are pixels in the 1280 × 720 space. Two modes
-control how fractions map:
+A bare coordinate with magnitude at most 1 is a slide fraction. Larger magnitudes are
+pixels in the 1280 × 720 space. The `x` and `y` properties also accept explicit units
+such as `1px` or `-20px`. The coordinate mode determines which slide dimension a fraction uses.
 
-- **`!set coords fraction`** (default): `x` scales to slide width, `y` to slide height. Convenient
-  for layout, but `(0.3, 0.3)` is a *rectangle*, not a square, because the axes have different
-  spans.
-- **`!set coords absolute`**: fractions on **both** axes map to the slide **height** (one unit =
-  720 px), so `!rect (…)(0.3,0.3)` is a **true square**. The slide is `aspect` (≈ 1.778) units
-  wide. Pixels (> 1) are always undistorted. Built-ins: `slide_w`, `slide_h`, `aspect`.
+- With **`!set coords fraction`** (the default), `x` uses slide width and `y` uses slide height.
+  A box with `w=0.3, h=0.3` covers 30% of each slide dimension.
+- With **`!set coords absolute`**, fractions on both axes use the slide height (720 px).
+  A box with `w=0.3, h=0.3` is a 216 px square. The slide is `aspect` (about 1.778) units wide.
+  Expressions can use the built-in values `slide_w`, `slide_h`, and `aspect` in either mode.
 
 Switch modes mid-deck as needed and switch back with `!set coords fraction`.
 
@@ -293,8 +322,8 @@ flags remain creation-time settings.
 !embed(https://your.app)                embed a live web app as an iframe
 ```
 
-`!embed` is positioned with `@()` and sized with `{w=, h=}` just like an image, and can be
-animated (`move`, `scale`, `size`, `hide`/`show`). Thumbnails show a lightweight placeholder;
+`!embed` accepts `{x=, y=, w=, h=}` or an `@()` position just like an image. Animate
+its position and size together with `!anim app {x=160, y=120, w=600, h=340}`. Thumbnails show a lightweight placeholder;
 the live iframe appears in present mode. Embedded pages run in a browser sandbox with scripts,
 forms, pop-ups, presentations, downloads, fullscreen, and autoplay available; powerful device
 permissions such as camera, microphone, and clipboard access are not granted by SlideDown.
@@ -321,6 +350,13 @@ All shapes take a `{…}` style prefix (`color` = stroke, `fill`, `thick`, etc.)
 | Star | `!star (cx,cy) n r [r_in]` — n points, outer radius `r` (inner defaults to 0.45·r) |
 | Curve | `!curve (x1,y1) (cx,cy) (x2,y2)` — quadratic Bézier; middle pair is the control point |
 
+For a rectangle or text box, you can put the whole layout in its property list, as in
+`[note] {x=120, y=80, w=240, h=90} !textbox Read this first`. With `x` and `y` in the
+list, `!textbox (240,90) Read this first` supplies the size. Circles, ellipses, and charts
+can also take their position from properties and keep their radius or size in the directive.
+On a line, arrow, or other shape defined by vertices, setting `x` or `y` moves its
+first vertex and shifts the remaining vertices by the same distance.
+
 **Any closed shape** (rect, circle, ellipse, polygon, diamond, star) can carry inner text — just
 type it after the geometry, e.g. `!circle (0.74,0.52) 0.2 centered label`. Text boxes support
 `fill`, `textcolor`, `size`, `align`, `valign`, `pad`, `round`, and `thick` (border).
@@ -329,37 +365,74 @@ type it after the geometry, e.g. `!circle (0.74,0.52) 0.2 centered label`. Text 
 
 ## 9. Animations
 
-Target a unique label or use `@tag` to select the tag's current members. The duration suffix
-(`1.2s`) is optional and defaults to **0.7 s**.
+To change an element’s properties, write `!anim target {property=value, ...}`. Target a
+label or the current members of an `@tag`. All the listed properties share one duration
+and easing. The default duration is **0.7 s**. Use `0s` for an immediate change.
 
-| Verb | Effect |
+In the browser, **Insert → Animation** opens with **Change Properties** selected.
+Enter a target and comma-separated assignments such as `x=80, y=50, w=1120, h=400, round=18`.
+Expand **Available properties** beside the field for examples.
+
+```psl
+[note] {x=200, y=160, w=240, h=100, stroke=teal, thick=3, size=24px} !textbox Read this first
+...
+!anim note {x=420, y=240, w=360, fill=lightblue} 0.6s
+...
+!anim note {h=160}
+...
+!anim note resize (420,180) 0.6s
+...
+!anim note {size=32px}
+```
+
+The first click moves the box to `(420,240)` while widening it and changing its fill. The second changes only its
+height. `resize (420,180)` is shorthand for `{w=420, h=180}`. A rectangle or text box
+resizes from its top-left corner, with text reflowing at its current font size and the
+border keeping its thickness. The final click explicitly changes the font size.
+
+| Property or shorthand | Effect |
+|:--|:--|
+| `{x=420, y=240}`, `{x=420}`, `{y=240}` | Move an element’s anchor to slide coordinates. An omitted axis keeps its current position. A flowing item starts from its visible position. On a tag, `{x=420}` aligns each member’s anchor on the same vertical line. Use `move (x,y)` on a tag to move the group with its spacing intact. |
+| `{w=360}`, `{h=160}`, `resize (360,160)` | Set either dimension or both on rectangles, text boxes, images, videos, and embeds. Ordinary text, code, tables, and audio also support width. Dimensions accept PSL lengths, including pixels and slide fractions. |
+| `{size=32px, textcolor=teal}` | Set the font size and text color of a text-bearing element. |
+| `{fill=white, stroke=teal, thick=3, round=12px}` | Set fill, stroke, border thickness, and corner radius on a box. |
+| `{opacity=0.5, rotate=15}` | Set opacity and the element’s own rotation in degrees. On a tag, each member turns about its own center. |
+| `{font=Georgia, align=left, valign=top, pad=8px}` | Change the layout of text in a box. Font and alignment switch at the start of the phase while padding interpolates. |
+| `{headerfill=teal, outer=3px, rules=rows}` | Animate table colors and border width. Table rules, `colwidths`, and `colalign` switch at the start. Use parentheses for column lists, e.g. `{colalign=(left,right)}`. |
+| `{z=5}` | Set the stacking layer immediately. |
+
+Each selected element must support every listed property. A warning identifies an invalid
+instruction and SlideDown skips that entire line. Put `{ease=linear}` before `!anim` to
+set the easing for the whole list. Use separate `!anim` lines in the same phase for
+different durations or easing.
+
+Use action verbs for movement, transforms, visibility, and content changes.
+
+| Action | Effect |
 |:--|:--|
 | `hide` / `show` | Fade an element out or in. Target `label[row,col]` to fade one table cell’s contents. |
-| `move (x, y)` | Move a label to its usual anchor; move a tag selection's bounding-box top-left to `(x,y)` |
-| `translate (dx, dy)` | Move relatively; a tag selection keeps all member offsets intact |
+| `move (x, y)` / `path (cx,cy) (x,y)` | Move to a destination directly or along a quadratic curve. For a tag, the destination positions the selection’s top-left. |
+| `translate (dx, dy)` | Move by an offset, preserving the spacing within a tag selection. |
 | `point n (x, y)` | Move vertex `n` of **any** multi-point shape (line/arrow/polygon/…) |
-| `size value` | Animate font size on text-bearing items; legacy image/video/embed width otherwise |
-| `scale f` | Scale a label to `f`; multiply a temporary tag selection by `f` around its shared center |
-| `rotate deg [around (x,y)]` | Rotate a label absolutely; rotate a temporary tag selection relatively |
-| `color c` | Backward-compatible text-color / shape-stroke animation |
-| `fill` / `stroke` / `textcolor` | Animate the explicit color property |
-| `opacity` / `thick` / `round` | Animate opacity, stroke/rule thickness, or rectangle/textbox/code corner radius |
-| `w` / `h` | Animate width or height using style lengths; h supports images/video/embeds |
-| `font` / `align` / `valign` | Change applicable text layout immediately; no duration |
-| `pad` | Animate padding on shape text, code, or tables |
-| `outer` / table colors | Animate table border width or header/body/stripe colors |
-| `rules` / `colwidths` / `colalign` | Change table rules or columns immediately; no duration |
-| `textsize s` | Animate font size |
-| `text markdown` | Instantly replace Markdown text; the entire remainder of the line is content |
-| `textstyle strike=on, bold=off` | Instantly change whole-item text styles: `bold`, `italic`, `strike`, `underline`; values `on`, `off`, `reset` |
-| `z n` / `front` / `back` / `forward` / `backward` | Change stacking order instantly; tag selections retain internal source order |
+| `scale f` | Scale a whole element, including its contents and border. A tag selection scales by the factor around its shared center. |
+| `rotate deg [around (x,y)]` | Turn a label to an angle or rotate a tag selection as a group by that angle. |
+| `enter effect` / `exit effect` | Bring an element in or out with an effect such as `fade` or `slideleft`. |
+| `text markdown` | Instantly replace Markdown text with the remainder of the line. |
+| `textstyle strike=on, bold=off` | Change whole-item text styles at the start of the phase. |
+| `front` / `back` / `forward` / `backward` | Change stacking order. Tag selections retain internal source order. |
 
 ```
 !anim dot move (0.75, 0.30) 1.2s
 !anim arr point 2 (0.80, 0.55) 1.2s   ← these two run together (one keypress)
 >>>
-!anim dot color #c23b22 0.5s          ← starts when the move finishes
+!anim dot {stroke=#c23b22} 0.5s       ← starts when the move finishes
 ```
+
+**Existing decks.** The single-property verbs keep their original meanings. For example,
+`size (w,h)` resizes a rectangle or text box, `size value` sets font size on text or width
+on an image, video, or embed, and `textsize value` sets font size. The legacy `color` verb
+changes the text of a labeled shape containing text. In a property list, `color` follows the
+creation style and sets a shape’s stroke. Use `stroke` and `textcolor` to specify each explicitly.
 
 Tag selections are resolved once when their animation phase begins. Transform operations treat
 the selected members as one temporary unit, then retain the resulting transform on each element.
@@ -554,10 +627,23 @@ commands enter fullscreen when the browser permits it; press `f` or use the HUD 
 | `home` / `end` | First / last slide |
 | `esc` | Exit |
 
-**Presenter view:** the ⧉ button opens the slides in a separate window — drag it to the projector
-and press `F` there for fullscreen. The original window becomes your console (auto-scrolled
-script as notes, thumbnails to click-jump). Both windows' keyboards drive the show. On Chromium
-with an extended display, a "▶ 2nd screen" button presents fullscreen on the other monitor.
+**Presenter View** opens the audience slides in a separate window. Click ⧉, drag that window
+to the projector, and press `F` there for fullscreen. The preview on your laptop follows the
+projected slide and its reveals.
+
+- Click the script to correct a typo. The change appears after a short typing pause. You can
+  also edit an upcoming slide while the current one stays on screen.
+- Click the preview to give the keyboard back to the slideshow. That click focuses the preview.
+  Press Space or an arrow to navigate, or click a thumbnail to jump directly to a slide.
+- Move the mouse over the preview to point at the same spot on the projector. Move off the slide
+  to hide the pointer. You can point while the script has keyboard focus.
+
+If an edit introduces an error on the projected slide, the console keeps showing the last
+working revision while you correct it. Structural changes can restart media and embedded apps.
+Each window runs its own copy of an embedded web app.
+
+On Chromium with an extended display, the separate **▶ 2nd screen** command presents fullscreen
+on the other monitor.
 
 **Publishing:** host `slidedown.html` and your `.psl` file anywhere (e.g. GitHub Pages) and share:
 
@@ -576,16 +662,16 @@ Same-site scripts always load; cross-origin URLs work if the host sends CORS hea
 STRUCTURE          --- new slide   !--- pocket slide   % comment
                    # Title   ## Subtitle   ### Heading   - bullet (2-sp indent)
                    ...  pause      >>> [duration]  auto-chain
-PREFIXES           @(x,y)  [label:tag1,tag2]  {style}      (any order)
+PREFIXES           {x=120, y=80} or @(x,y)    [label:tag1,tag2]    {style}
 NAMED STYLES       !style name {key=val, ...}    {$name, local=override}
-STYLE KEYS         size color font fill stroke w h thick align valign anchor opacity z
+STYLE KEYS         x y w h size color font fill stroke thick align valign anchor opacity z
                    + shapes/boxes: textcolor pad round tint dim
 IMAGES/BG          ![cap](url)   !bg(url|#hex)   !dim 0.4   !embed(url)
 SHAPES             line arrow circle ellipse rect textbox polygon polyline
                    triangle diamond star curve   (closed shapes hold inner text)
-ANIMATE label|@tag hide show   move (x,y)   translate (dx,dy)   point n (x,y)
-                   size w   scale f   rotate deg   fill stroke textcolor opacity
-                   thick round color textsize text   z/front/back/forward/backward
+ANIMATE label|@tag {x=420, y=240, w=360}    {h=160}    {size=32px}    resize (w,h)
+                   hide show   move (x,y)   translate (dx,dy)   point n (x,y)   scale f   rotate deg
+                   text   textstyle   {z=5}   front/back/forward/backward
 TAGS               !tag label|@tag add|remove tag     (then >>> or ...)
 VARS/EXPR          !set name val    ${expr}    + - * / %    == != < <= > >=
                    min max sin cos tan exp log log2 sqrt abs floor ceil round, pi
