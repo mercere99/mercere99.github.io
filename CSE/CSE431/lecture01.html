@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lecture 1 | Course introduction | CSE 431 and CSE 830</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header>
+    <nav aria-label="Course">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="syllabus.html">Syllabus</a></li>
+        <li><a href="schedule.html">Schedule</a></li>
+        <li><a href="lectures.html" aria-current="page">Lectures</a></li>
+        <li><a href="homework.html">Homework</a></li>
+        <li><a href="links.html">Links</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main id="main" tabindex="-1" class="lecture-notes">
+<h1 id="lecture-1-course-introduction">Lecture 1 · Course
+introduction</h1>
+<p><strong>CSE 431 and CSE 830 · January 20, 2027</strong></p>
+<div class="screen-only">
+<p><a href="slidedown.html?present=assets/lectures/lecture01.psl">Open
+the slides</a> · <a href="#rally">Lightcycle Rally</a> · <a
+href="#exact">Exhaustive search</a></p>
+<p>Use your browser’s Print command to print these notes or save a
+PDF.</p>
+</div>
+<h2 id="how-the-course-works-slides-13">How the course works (slides
+1–3)</h2>
+<p>We meet Mondays and Wednesdays from 3:00 to 4:20 PM in Olds Hall 111.
+Charles Ofria and Kevin Liu hold office hours in the room after class.
+Schedule a separate meeting with either instructor for private matters.
+Our TA is Seyed Ali Eshtehardian.</p>
+<p>Both courses cover the same topics and use the same point values. CSE
+830 homework and quizzes may include slightly more advanced questions,
+often on algorithm theory.</p>
+<ul>
+<li><strong>Homework, 36 points.</strong> Six assignments are worth 6
+points each. Submit in Gradescope by 11:59 PM Eastern time. Request a
+five-day extension by private Piazza post, generally before the
+deadline. Submissions close when solutions are released after the
+extension window.</li>
+<li><strong>Quizzes, 60 points.</strong> Each of six paper quizzes is
+worth 10 points and has exactly three versions. Only your best score
+counts, and it must exceed 50% or you earn zero. A is on a Wednesday, B
+on the next Wednesday we meet and C during the final slot. B and C are
+optional. You may bring one double-sided sheet per quiz. Keep only the
+current quiz’s sheet out.</li>
+<li><strong>Participation, 4 points.</strong> You can miss three classes
+for full credit. Each additional unexcused absence costs 1 point. Seven
+unexcused absences leave 0 participation points and you can still pass.
+Eight or more total absences mean automatic failure. See the <a
+href="syllabus.html#attendance-and-accommodations">attendance policy</a>
+for details.</li>
+</ul>
+<p>Use <a href="https://piazza.com/">Piazza</a> for questions. We use <a
+href="https://d2l.msu.edu/">D2L</a> for attendance and posted grades.
+See the <a href="homework.html">homework dates</a> and <a
+href="syllabus.html#quiz-dates">quiz dates</a>.</p>
+<h2 id="what-makes-a-solution-correct-slides-49">What makes a solution
+correct? (slides 4–9)</h2>
+<p>A <strong>problem</strong> specifies which inputs are allowed and
+what a correct output must satisfy. An <strong>algorithm</strong> is a
+finite, precise procedure for producing that output.</p>
+<p>To find the maximum of a nonempty list, start with the first value.
+Compare each remaining value with your current maximum and keep the
+larger one. After every comparison, the value you kept is the largest
+among all values seen so far. At the end, that includes the whole
+list.</p>
+<p>For <strong>sorting</strong>, the input is a sequence of numbers. The
+output must put those same numbers in nondecreasing order. Starting with
+4, 2, 4, 1, move 1 first, then 2, then both copies of 4. The result is
+<strong>1, 2, 4, 4</strong>. Returning 1, 2, 4 would lose a value.
+Correctness has to hold for every allowed input, including lists with
+duplicates and lists already in order.</p>
+<h2 class="print-start" id="how-much-work-does-it-take-slides-1015">How
+much work does it take? (slides 10–15)</h2>
+<p>Efficiency can mean time, memory, communication or energy. To compare
+speed, imagine Kevin driving an ox-drawn wagon and Charles driving a
+sports car. A finish time tells us little about the drivers when their
+vehicles differ so much. For two sorting programs, hold the input,
+processor, compiler and optimization settings fixed.</p>
+<p><strong>Is 40,851 odd or even?</strong> You could count up from zero,
+alternating even and odd. You could factor the number into 3 × 3 × 3 ×
+17 × 89, or look it up in a table of precomputed answers. How much
+information do you actually need?</p>
+<p>The last digit suffices. <strong>40,851 = 10 × 4,085 + 1</strong>.
+The multiple of ten is even, so the extra one makes the number odd. In
+binary, 40,851 ends in 1 and 40,850 ends in 0. For a nonnegative machine
+integer, <code>n &amp; 1</code> extracts that last bit.</p>
+<p>In the <strong>random access machine (RAM) model</strong>, count a
+simple operation on a machine word, such as a comparison or an addition,
+as one step. Count the operations inside loops and functions. Finding
+the maximum of <strong>2, 4, 4, 1</strong> takes three comparisons. The
+maximum starts at 2, changes to 4, then stays at 4 twice. For a nonempty
+list of <em>n</em> values, this algorithm makes <em>n</em> − 1
+comparisons.</p>
+<h2 id="rally">Lightcycle Rally (slides 16–19)</h2>
+<p>Start at A. Visit each other checkpoint once, then return to A. Each
+leg costs the straight-line distance between its endpoints. We want the
+shortest total distance.</p>
+<p>The first example goes from A to B, C, D, E, then back to A. The
+longer animation traces <strong>A, B, D, C, G, H, E, F, L, M, K, J, I,
+A</strong>. Both tours follow the rules. How could we tell whether a
+shorter one exists?</p>
+<h3 id="try-sorting-by-distance-from-the-start">Try sorting by distance
+from the start</h3>
+<p>Imagine two perpendicular roads meeting at A. B, C, D and E lie to
+the right, at distances of 1, 2.5, 6.5 and 18.75 units from A. F, G and
+H lie below A, at distances of 1, 3.5 and 10.25 units. Riders can travel
+directly between any two stops.</p>
+<ul>
+<li><strong>Sorted from A.</strong> B and F tie. Taking B first gives A,
+B, F, C, G, D, H, E, A. The rider repeatedly crosses between the roads,
+traveling about <strong>69.0 units</strong>.</li>
+<li><strong>Around the outside.</strong> Travel along the first road,
+cross once from E to H, then follow the second road home. The order A,
+B, C, D, E, H, G, F, A costs about <strong>50.4 units</strong>.</li>
+</ul>
+<h3 id="try-connecting-the-closest-pair">Try connecting the closest
+pair</h3>
+<p>A <strong>greedy rule</strong> chooses the shortest remaining legal
+edge. Each checkpoint can have at most two incident edges. A cycle is
+legal only when it includes every checkpoint.</p>
+<ol type="1">
+<li>Add A–B and A–F. Both cost 1.</li>
+<li>Consider B–F. It would close the triangle A, B, F, A. All three
+stops would already have two edges, leaving no way to connect the other
+five. Skip it.</li>
+<li>Add B–C, F–G, C–D, G–H, D–E and E–H. This time the rule finds the
+50.4-unit perimeter.</li>
+</ol>
+<h2 class="print-start"
+id="does-the-greedy-rule-always-work-slide-20">Does the greedy rule
+always work? (slide 20)</h2>
+<p>Arrange ten stops like a ladder. Read A, B, C, D, E from left to
+right on top and F, G, H, I, J directly below them. The rows are 4 units
+apart. Adjacent columns are 5 units apart.</p>
+<ol type="1">
+<li>Add all five vertical rungs of length 4. Break the next ties by
+choosing A–B, D–E and G–H, each of length 5.</li>
+<li>I–J would close the cycle D, E, J, I, D too early. Instead add the
+diagonal C–I. Its length is the square root of 41, about 6.4 units.</li>
+<li>Only J and F remain open. Joining them costs <strong>20
+units</strong> in one leg. The whole tour costs about <strong>61.4
+units</strong>.</li>
+<li>The perimeter A, B, C, D, E, J, I, H, G, F, A uses eight horizontal
+legs and two vertical legs. It costs <strong>8 × 5 + 2 × 4 = 48
+units</strong>.</li>
+</ol>
+<p>One counterexample is enough to disprove a guarantee that the greedy
+rule always finds a shortest tour.</p>
+<h2 id="exact">Exhaustive search (slide 21)</h2>
+<p>Keep just the first two ladder columns. A and B are the top corners,
+F and G the bottom corners. Fix A as the start. The three remaining
+stops have 3 × 2 × 1 = 6 possible orders. Traveling any tour in reverse
+gives the same distance.</p>
+<table>
+<thead>
+<tr>
+<th>Tour</th>
+<th>Reverse tour</th>
+<th style="text-align: right;">Length</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A B F G A</td>
+<td>A G F B A</td>
+<td style="text-align: right;">22.8</td>
+</tr>
+<tr>
+<td>A B G F A</td>
+<td>A F G B A</td>
+<td style="text-align: right;"><strong>18</strong></td>
+</tr>
+<tr>
+<td>A F B G A</td>
+<td>A G B F A</td>
+<td style="text-align: right;">20.8</td>
+</tr>
+</tbody>
+</table>
+<p>The first tour sets the best distance to 22.8. The second improves it
+to 18. The third is longer, so keep 18. Every possible order is now
+accounted for.</p>
+<pre class="text"><code>best_length = infinity
+for each order of stops except A:
+    tour = [A] + order + [A]
+    d = length(tour)
+    if d &lt; best_length:
+        best_length = d
+        best_tour = tour
+return best_tour</code></pre>
+<h2 class="print-start" id="would-a-faster-computer-help-slide-22">Would
+a faster computer help? (slide 22)</h2>
+<p>With <em>n</em> stops besides A there are <em>n</em> choices for the
+first stop, <em>n</em> − 1 for the second, and so on down to 1. Their
+product is <em>n</em> factorial, written <em>n!</em>. Counting both
+directions, how long would it take to check <strong>one million tours
+per second</strong>?</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Stops besides A</th>
+<th style="text-align: right;">Orders</th>
+<th style="text-align: right;">Approximate time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">120</td>
+<td style="text-align: right;">0.12 milliseconds</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">3,628,800</td>
+<td style="text-align: right;">3.6 seconds</td>
+</tr>
+<tr>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">479,001,600</td>
+<td style="text-align: right;">8 minutes</td>
+</tr>
+<tr>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">1,307,674,368,000</td>
+<td style="text-align: right;">15 days</td>
+</tr>
+<tr>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">2,432,902,008,176,640,000</td>
+<td style="text-align: right;">77,000 years</td>
+</tr>
+</tbody>
+</table>
+<p>At 100 times that speed, the last search would still take about 770
+years.</p>
+<h2 id="what-kind-of-answer-do-we-want-slide-23">What kind of answer do
+we want? (slide 23)</h2>
+<ul>
+<li><strong>Search.</strong> Where is checkpoint G in a list?</li>
+<li><strong>Structuring.</strong> Sort the checkpoints by distance from
+A.</li>
+<li><strong>Construction.</strong> Give any valid tour.</li>
+<li><strong>Decision.</strong> Does a tour of at most 50 units exist?
+The 48-unit tour proves that it does for the ladder.</li>
+<li><strong>Optimization.</strong> Which valid tour has the smallest
+total length?</li>
+</ul>
+<h2 id="where-do-we-go-from-here-slides-2425">Where do we go from here?
+(slides 24–25)</h2>
+<ul>
+<li><strong>Asymptotic analysis.</strong> How fast does the amount of
+work grow?</li>
+<li><strong>Data structures.</strong> How should we store the
+checkpoints?</li>
+<li><strong>Algorithm design.</strong> Where does a program spend its
+time?</li>
+<li><strong>Optimization.</strong> Can we reuse part of a tour?</li>
+<li><strong>Graph algorithms.</strong> What changes if riders must
+follow roads?</li>
+<li><strong>Intractability.</strong> When is a good tour good
+enough?</li>
+</ul>
+<p>Before <a href="schedule.html#asymptotic-analysis">Monday, January
+25</a>, find the course tools and review the homework dates and
+extension policy. We’ll start asymptotic notation on Monday.</p>
+<p><strong>Exit question.</strong> What does a valid tour establish?
+What more would you need to show to call it optimal?</p>
+  </main>
+</body>
+</html>
