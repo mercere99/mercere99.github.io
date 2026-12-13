@@ -1,0 +1,19 @@
+% f(n) follows the lower line on even inputs and the upper curve on odd inputs.
+@(72,121) {$caption, w=338} Function value
+!foreach i 1 3
+{$grid} !line (116,${600-140*i}) (740,${600-140*i})
+@(26,${582-140*i}) {$tick, align=right} ${50*i}
+!endfor
+{$axis} !line (116,175) (116,600)
+{$axis} !line (116,600) (751,600)
+@(27,582) {$tick, align=right} 0
+!foreach k 1 12
+@(${76+52*k},614) {$tick} ${k}
+!endfor
+@(390,655) {$tick, size=24} n
+!foreach k 1 11
+{stroke=blue, thick=3} !line (${116+52*k},${600-2.8*k*(1+(k-1)*(k%2))}) (${168+52*k},${600-2.8*(k+1)*(1+k*((k+1)%2))})
+!endfor
+!foreach k 1 12
+{stroke=blue, fill=blue, thick=2, z=4} !circle (${116+52*k},${600-2.8*k*(1+(k-1)*(k%2))}) 7
+!endfor

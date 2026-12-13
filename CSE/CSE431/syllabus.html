@@ -16,6 +16,7 @@
         <li><a href="schedule.html">Schedule</a></li>
         <li><a href="lectures.html">Lectures</a></li>
         <li><a href="homework.html">Homework</a></li>
+        <li><a href="links.html">Links</a></li>
       </ul>
     </nav>
   </header>
@@ -24,13 +25,23 @@
 <p><strong>CSE 431 Algorithm Engineering and CSE 830 Design and Theory
 of Algorithms · 3 credits each</strong></p>
 <div class="draft-note">
-<p>CSE 431 and CSE 830 meet as one class and share the same course
-requirements. This syllabus is a draft.</p>
+<p>CSE 431 and CSE 830 meet together, cover the same topics and use the
+same <a href="#grading">100-point grading breakdown</a>. <strong>CSE 830
+homework and quizzes</strong> may include slightly more advanced
+questions, often on algorithm theory.</p>
+<p>This syllabus is a draft.</p>
 </div>
-<p><a href="#grading">Grading</a> · <a href="#homework">Homework</a> ·
-<a href="#quizzes">Quizzes</a> · <a
-href="#attendance-and-accommodations">Attendance</a> · <a
+<div class="jump-links">
+<p><a href="#class-meetings-and-course-staff">Office hours</a> <a
+href="#communication">Communication</a> <a href="#grading">Grading</a>
+<a href="#regrades">Regrades</a> <a href="#homework">Homework and
+extensions</a> <a href="#collaboration">Collaboration</a> <a
+href="#quizzes">Quizzes</a> <a href="#quiz-dates">Quiz dates</a> <a
+href="#attendance-and-accommodations">Attendance</a> <a
+href="#generative-ai">Generative AI</a> <a
+href="#accessibility-and-accommodations">Accommodations</a> <a
 href="#university-resources-and-policies">University resources</a></p>
+</div>
 <h2 id="class-meetings-and-course-staff">Class meetings and course
 staff</h2>
 <ul>
@@ -39,13 +50,16 @@ PM–4:20 PM, in Olds Hall 111. The first class is Wednesday, January
 20.</li>
 <li><strong>Instructors</strong> are <a
 href="mailto:ofria@msu.edu">Charles Ofria</a> (ISTB 1103) and <a
-href="mailto:kjl@msu.edu">Kevin Liu</a> (Engineering Building 1104).
-Faculty office hours are after class.</li>
+href="mailto:kjl@msu.edu">Kevin Liu</a> (Engineering Building
+1104).</li>
+<li><strong>Faculty office hours</strong> are in Olds Hall 111
+immediately after class on Mondays and Wednesdays. For a confidential
+conversation, schedule a private meeting with either instructor.</li>
 <li><strong>Teaching assistant</strong> is Seyed Ali Eshtehardian. TA
 office hours and location will be announced.</li>
-<li><strong>Final exam slot</strong> is tentatively Monday, May 3, for
-version C of all six quizzes. The time and room are to be
-announced.</li>
+<li><strong>Final exam slot</strong> is tentatively Monday, May 3. This
+is an optional opportunity to take <a href="#quiz-dates">version C</a>
+of any or all six quizzes. The time and room are to be announced.</li>
 </ul>
 <h2 id="course-description-and-preparation">Course description and
 preparation</h2>
@@ -91,15 +105,45 @@ supported languages, any dependencies, and how to test your work
 locally. Try the starter files early and bring setup questions to office
 hours or Piazza.</p>
 <h2 id="communication">Communication</h2>
-<p>Check Piazza for announcements and homework clarifications. Post
-general course questions where classmates can see the answers. Use a
-private post addressed to the instructors for an individual concern such
-as a grade or extension request. Links to Piazza, Gradescope, and D2L
-are under <a href="index.html#course-tools">course tools</a>.</p>
+<p>Check <a href="https://piazza.com/">Piazza</a> for announcements and
+homework clarifications. Post general course questions where classmates
+can see the answers. Use a private post addressed to the instructors for
+an individual concern such as a grade or extension request. Links to
+Piazza, Gradescope, and D2L are under <a
+href="links.html#course-tools">course tools</a>.</p>
 <h2 id="grading">Grading</h2>
-<p>The draft grading weights are 35% homework (six equally weighted
-assignments), 60% quizzes (six quizzes, each worth 10%), and 5%
-attendance and participation.</p>
+<p>The course is worth <strong>100 points</strong>. We post grades in <a
+href="https://d2l.msu.edu/">D2L</a> as they become available.</p>
+<table>
+<thead>
+<tr>
+<th>Work</th>
+<th style="text-align: right;">Course points</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#homework">Homework</a> · 6 assignments worth 6 points
+each</td>
+<td style="text-align: right;">36</td>
+</tr>
+<tr>
+<td><a href="#quizzes">Quizzes</a> · 6 quizzes worth 10 points each</td>
+<td style="text-align: right;">60</td>
+</tr>
+<tr>
+<td><a href="#attendance-and-accommodations">Attendance and
+participation</a></td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td style="text-align: right;"><strong>100</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The <a href="#attendance-and-accommodations">eight-absence rule</a>
+applies regardless of your point total.</p>
 <h3 id="proposed-grade-scale">Proposed grade scale</h3>
 <table>
 <thead>
@@ -143,43 +187,47 @@ attendance and participation.</p>
 </tr>
 </tbody>
 </table>
-<h3 id="proposed-regrade-procedure">Proposed regrade procedure</h3>
+<h3 id="regrades">Proposed regrade procedure</h3>
 <p>If you think there was a grading error, send the instructors a
 private Piazza post within one week of receiving the graded work.
 Specify the assignment or quiz, the question or rubric item, and what
 you think we should reconsider. A review may raise or lower the original
 score.</p>
 <h2 id="homework">Homework</h2>
-<p>The six assignments give you practice implementing algorithms,
-explaining why they work, and analyzing their performance. They may
-include programming, proofs, or short-answer questions. Each handout
-will explain what to submit in Gradescope and how it will be graded.
-Planned release and due dates are on the <a
-href="homework.html">homework page</a>.</p>
-<p>Five-day, penalty-free homework extensions are available on request.
-Send the instructors a private Piazza post to request one.</p>
-<h3 id="proposed-collaboration-policy">Proposed collaboration
-policy</h3>
+<p>Submit homework through <a
+href="https://www.gradescope.com/">Gradescope</a> by <strong>11:59 PM
+Eastern time</strong> on the <a href="homework.html">due date</a>. Each
+of the six assignments is worth 6 course points. Assignments may include
+programming, proofs, or short-answer questions. Each handout will
+explain what to submit and how we will grade it.</p>
+<p><strong>Extensions.</strong> You can request a five-day extension
+without penalty. In general, send the instructors a private <a
+href="https://piazza.com/">Piazza</a> post <strong>before the original
+deadline</strong>. With an extension, your work is due at 11:59 PM
+Eastern time five calendar days later. We release solutions after that
+deadline and cannot accept further submissions.</p>
+<h3 id="collaboration">Proposed collaboration policy</h3>
 <p>You may discuss approaches, test ideas, and debugging strategies with
 classmates. Write your own code, proofs, and explanations, and credit
 the people you worked with. Follow the handout for any
 assignment-specific collaboration rules.</p>
 <h2 id="quizzes">Quizzes</h2>
 <p>Each of the six quizzes has <strong>exactly three versions</strong>.
-You may take each version once. The versions assess the same skills with
-different questions. See the <a href="schedule.html">schedule</a> for
-all quiz dates.</p>
+You may take each version once. Within each course, the three versions
+assess the same skills with different questions.</p>
 <ul>
 <li><strong>Version A</strong> is the first offering on the scheduled
 Wednesday.</li>
-<li><strong>Version B</strong> is the next opportunity, on the next
+<li><strong>Version B</strong> is optional and takes place on the next
 Wednesday that class meets.</li>
-<li><strong>Version C</strong> is offered for all six quizzes during the
-final exam slot.</li>
+<li><strong>Version C</strong> is optional. You can take any or all six
+quizzes during the final exam slot.</li>
 </ul>
-<p>You can choose whether to take versions B and C.</p>
-<p>You’ll take quizzes on paper and may use one double-sided notes sheet
-during each quiz session.</p>
+<p><strong>Notes.</strong> Quizzes are on paper. You may bring
+<strong>one double-sided sheet per quiz</strong>. If you take all six
+quizzes during the final slot, you may bring six sheets. Only the sheet
+for the quiz you are working on may be out. Put it away before starting
+the next quiz.</p>
 <p>Your highest score on each quiz determines your grade for that quiz.
 A score <strong>above 50%</strong> counts at the percentage you earned.
 If your highest score is <strong>50% or below</strong>, the quiz counts
@@ -189,6 +237,70 @@ points toward the course grade.</p>
 version. Contact the instructors privately about an excused absence,
 quiz conflict, or accommodation so we can make arrangements as
 needed.</p>
+<h3 id="quiz-dates">Quiz dates</h3>
+<div class="quiz-table">
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Quiz and material</th>
+<th>A</th>
+<th>B</th>
+<th>C</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1</strong> · Asymptotic analysis</td>
+<td>Feb 3</td>
+<td>Feb 10</td>
+<td>Final</td>
+</tr>
+<tr>
+<td><strong>2</strong> · Data structures</td>
+<td>Feb 17</td>
+<td>Feb 24</td>
+<td>Final</td>
+</tr>
+<tr>
+<td><strong>3</strong> · Algorithm design and practical efficiency</td>
+<td>Mar 3</td>
+<td>Mar 17</td>
+<td>Final</td>
+</tr>
+<tr>
+<td><strong>4</strong> · Optimization problems</td>
+<td>Mar 24</td>
+<td>Mar 31</td>
+<td>Final</td>
+</tr>
+<tr>
+<td><strong>5</strong> · Graph algorithms</td>
+<td>Apr 7</td>
+<td>Apr 14</td>
+<td>Final</td>
+</tr>
+<tr>
+<td><strong>6</strong> · Intractability</td>
+<td>Apr 21</td>
+<td>Apr 28</td>
+<td>Final</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Version C takes place during the <a
+href="schedule.html#special-topics">final exam slot</a>, tentatively
+<strong>Monday, May 3</strong>. Time and room are to be announced. Quiz
+3B is on the first Wednesday after spring break.</p>
+<p><a href="schedule.html">Full schedule</a> · <a href="course.ics"
+download="CSE431-830-Spring2027.ics">Download homework and quiz dates
+(.ics)</a></p>
 <h2 id="attendance-and-accommodations">Class sessions and
 attendance</h2>
 <p>Class meetings combine lectures, discussions, coding demonstrations,
@@ -197,10 +309,22 @@ approaches and explain the reasoning behind your choices. Give
 classmates room to ask questions and work through different approaches.
 If something in the course makes it hard for you to participate, tell us
 privately so we can address it.</p>
-<p>Plan to attend class in person. Attendance will be recorded in <a
-href="https://d2l.msu.edu/">MSU D2L</a>. You can miss up to three class
-meetings and still earn full attendance credit. Check-in instructions
-will be posted here.</p>
+<p>Plan to attend in person. We record attendance in <a
+href="https://d2l.msu.edu/">D2L</a>. Check-in instructions will
+follow.</p>
+<ul>
+<li><strong>Up to three absences</strong> earn all 4 participation
+points.</li>
+<li><strong>Each additional unexcused absence</strong> costs 1
+participation point, down to a minimum of 0. With seven unexcused
+absences you have 0 participation points and can still pass.</li>
+<li><strong>Eight or more total absences</strong> result in automatic
+failure of the course (0.0), regardless of your point total.</li>
+</ul>
+<p>See <a href="#accessibility-and-accommodations">accommodations</a>
+and <a href="#religious-observances-and-grief-absences">religious
+observances and grief absences</a> for how to arrange for absences
+covered by university policies.</p>
 <h2 id="academic-integrity">Academic integrity</h2>
 <p>Submit original work and credit any permitted outside sources. Be
 prepared to explain your algorithms, proofs, code, and performance

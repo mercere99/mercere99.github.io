@@ -9,6 +9,7 @@
 !set font Inter, Arial, sans-serif
 !set headfont Spectral, Georgia, serif
 !set size 33px
+!set palette midnight #1d3258
 !set palette ink #142F3D
 !set palette muted #415C69
 !set palette teal #12625B
@@ -21,7 +22,7 @@
 !set palette amber #FFF0D0
 !set palette rule #ADD2D7
 
-!style title {w=1136px, size=51px, color=ink, align=left}
+!style title {x=72, y=53, w=1136px, size=51px, color=ink, align=left}
 !style wide {w=1120px, size=34px}
 !style body {w=680px, size=32px}
 !style detail {w=1110px, size=25px, color=muted}
@@ -37,100 +38,165 @@
 !style alternate {stroke=#117668, thick=7, z=3}
 
 {dim=0.25, tint=#fff} !bg(week-01/beach.jpg)
-@(350,160) {w=570px, size=28px, color=black, z=2} **CSE 431 and CSE 830**
-@(350,220) {w=600px, size=100px, color=black, align=left, z=2} # Algorithm Engineering
-@(350,450) {w=565px, size=32px, color=black, z=2} **Course introduction**
-@(350,525) {w=570px, size=27px, color=ink, z=2} January 20, 2027
+@(50,25) {w=570px, size=38px, color=midnight, z=2} **CSE 431**
+@(50,75) {w=600px, size=50px, color=midnight, align=left, z=2} **Algorithm Engineering**
+
+@(50,190) {w=570px, size=38px, color=midnight, z=2} **CSE 830**
+@(50,240) {w=800px, size=50px, color=midnight, align=left, z=2} **Design & Theory of Algorithms**
+
+@(160,470) {w=1000px, size=100px, color=midnight, z=2} **Course introduction**
+@(950,625) {w=570px, size=34px, color=ink, z=2} **January 20, 2027**
 
 ---
-@(72,53) {$title} ### Today
+[:first] {$title} ### Today
 {dim=0.6, tint=#fff} !bg(week-01/desk.jpg)
 
 ...
-@(80,180) {size=40px} **How the course works**
+[course] @(80,180) {size=40px} **How the course works**
 ...
-@(80,280) {size=40px} **What makes an algorithm correct?**
+[:first] @(80,280) {size=40, gap=42} **What makes an algorithm correct?**
 ...
-@(80,380) {size=40px} **How do we compare its cost?**
+[:first] **How do we compare its cost?**
 ...
-@(80,480) {size=40px} **Algorithm Examples**
+[:first] **Algorithm Examples**
 ...
-@(80,580) {size=40px} **Lecture Schedule Overview**
+[:first] **Lecture Schedule Overview**
+
+...
+!anim course size 50 0.7s
+
+...
+!anim course move (72, 53) 0.7s
+!anim @first hide 0.7s
+
+...
+{fill=#e3d3f6, thick=3, round=16} !rect (50,140) (1180,140)
+[inst] @(70,160) {$wide} **Instructors:**
+
+...
+!anim inst text **Instructors:** **[Charles Ofria](https://ofria.com) and [Kevin Liu](https://engineering.msu.edu/directory/faculty/kjl)**
+
+...
+@(772,163) {size=29, w=446} **Office hours:** here after class.
+
+...
+[TA] @(70,215) {$wide} **TA:** **Seyed Ali Eshtehardian**
+
+...
+@(772,218) {size=29, w=446} **Office hours:** TBD.
+
+...
+{fill=mint, thick=3, round=16, color=black} !rect (50,300) (1180,250)
+@(70,320) {$wide, w=1052, gap=6} **Meeting:** Mondays and Wednesdays, 3:00–4:20 PM, Olds Hall 111
+...
+**Website:** [Spring 2027 course home](../../index.html)
+@(220,425) {$wide, w=1052px} [Syllabus](../../syllabus.html) · [Schedule](../../schedule.html) · [Lectures](../../lectures.html) · [Homework](../../homework.html)
+
+...
+@(70,480) {$wide, w=1052px} **Communication:** [Piazza](https://piazza.com/)
+...
+@(570,480) {$wide, w=1052px} **Homework:** [Gradescope](https://www.gradescope.com/)
+
+...
+@(50,560) {$wide, w=600} **Grades:** [D2L](https://d2l.msu.edu/)
+
+{fill=#DFEEF0, thick=5, round=0} !rect (80,615) (1120,60)
+
+...
+{fill=#acf8fc, thick=4, round=0} !rect (80,615) (403.2,60)
+@(100,622) **36% Homework**
+
+...
+{fill=#FFB0A0, thick=4, round=0} !rect (483.2,615) (672,60)
+@(503,622) **60% Quizzes**
+
+...
+{fill=#B0FFB0, thick=4, round=0} !rect (1155.2,615) (44.8,60)
+@(678,560) {$wide} **{{color=#006000|4% Attendance and participation}}**
+
 
 ---
-@(70,53) {$title} ### Class meetings and office hours
-{fill=mint, thick=0, round=16} !rect (75,154) (1129,114)
-@(105,170) {$wide, w=1052px, size=39px} **Mondays and Wednesdays, 3:00–4:20 PM**
-@(105,220) {w=1052px, size=28px, color=teal} Olds Hall 111
-...
-@(105,315) {$wide} **[Charles Ofria](https://ofria.com) and [Kevin Liu](https://engineering.msu.edu/directory/faculty/kjl)**
-@(105,368) {$wide, size=29px} Faculty office hours are after class.
+{dim=0.6, tint=#fff} !bg(week-01/desk.jpg)
+
+@(50,560) {$wide, w=600} **Grades:** [D2L](https://d2l.msu.edu/)
+
+{fill=#DFEEF0, thick=5, round=0} !rect (80,615) (1120,60)
+
+[hw_box] {fill=#acf8fc, thick=4, round=0} !rect (80,615) (403.2,60)
+[hw] @(100,622) **36% Homework**
+
+[quiz_box] {fill=#FFB0A0, thick=4, round=0} !rect (483.2,615) (672,60)
+[quiz] @(503,622) **60% Quizzes**
+
+[attend_box] {fill=#B0FFB0, thick=4, round=0} !rect (1155.2,615) (44.8,60)
+[attend] @(678,560) {$wide, color=#006000} **4% Attendance and participation**
 
 ...
-@(105,464) {$wide} **Seyed Ali Eshtehardian**, teaching assistant
-@(105,517) {$detail, size=29px} TA office hours will be announced.
+% Expand Homeworks
+!anim hw_box {x=80, y=50, w=1120, h=500, round=18} 0.7s
+!anim hw move (110,70) 0.7s
 
 ...
-@(105,626) {$detail, size=29px} [Syllabus](../../syllabus.html) for contact information and course policies
+[points] @(477,70) {w=690, align=right, size=30px} 6 × 6 points · Due by **11:59 PM ET**
+[table] {w=1060px, headerfill=midnight, headertext=white, colwidths=(8%,68%,12%,12%), size=24px} @(110, 140) | HW | Topic | Out | Due |
+| --- | --- | --- | --- |
+| **1** | Course setup and review                       | Jan 20 | Feb 3  |
+| **2** | Data structures                               | Feb 3  | Feb 17 |
+| **3** | Algorithm design and practical efficiency     | Feb 17 | Mar 3  |
+| **4** | Optimization problems and dynamic programming | Mar 3  | Mar 24 |
+| **5** | Graph algorithms                              | Mar 24 | Apr 7  |
+| **6** | Intractability                                | Apr 7  | Apr 28 |
 
----
-@(72,53) {$title} ### Course tools and Homework 1
-@(76,161) {$wide} **Course website** for the [schedule](../../schedule.html), [syllabus](../../syllabus.html), and lecture materials
 ...
-@(76,252) {$wide} **Piazza** for announcements and questions. Use a private post to request a five-day, penalty-free homework extension.
-...
-@(76,382) {$wide} **Gradescope** for homework submissions
-...
-{fill=sky, thick=0, round=14} !rect (76,491) (1128,110)
-@(104,511) {w=1062px, size=33px} [Homework 1](../../homework.html#hw1) opens today and is due Wednesday, February 3.
-@(76,637) {$detail} Class links will appear under [course tools](../../index.html#course-tools).
+% Contract Homeworks
+!anim points hide 0.3s
+!anim table hide 0.3s
+!anim hw_box {x=80, y=615, w=403.2, h=60, round=0} 0.7s
+!anim hw move (100,622) 0.7s
 
----
-@(72,53) {$title} ### Grading and attendance
-@(78,132) {$detail} Draft course weights
-{fill=#DFEEF0, thick=0, round=0} !rect (80,191) (1120,34)
 ...
-{fill=#0165FF, thick=0, round=0} !rect (80,191) (392,34)
-@(78,260) {$wide} **{{color=#0165FF|35% Homework}}** across six equally weighted assignments
-...
-{fill=#A00000, thick=0, round=0} !rect (472,191) (672,34)
-@(78,340) {$wide} **{{color=#A00000|60% Quizzes}}** across six topics
-...
-{fill=green, thick=0, round=0} !rect (1144,191) (56,34)
-@(78,420) {$wide} **{{color=green|5% Attendance and participation}}**
-...
-@(78,500) {$wide} D2L records attendance. You can miss up to three classes and still earn full attendance credit.
-@(78,641) {$detail} [Grade scale](../../syllabus.html#grading)
+% Expand Quizzes
+!anim quiz_box {x=80, y=50, w=1120, h=490, round=18} 0.7s
+!anim quiz move (110,70) 0.7s
 
----
-@(72,53) {$title} ### Three chances for each quiz
-@(78,158) {$wide, size=31px} Paper quizzes with one double-sided notes sheet per session
 ...
-@(80,268) {$wide} **First version** on the quiz date listed in the schedule
+[:quiz_notes] @(120,130) {w=1040, gap=13} - Six paper quizzes, 10 points each.
 ...
-@(80,367) {$wide} **First retake** on the next scheduled date for that topic
+[:quiz_notes] - Exactly **three versions** per quiz. Your best score counts.
 ...
-@(80,466) {$wide} **Optional third version** during the final exam slot
-@(80,526) {$detail, size=28px} Monday, May 3 is tentative. The time and room are pending.
-@(80,636) {$detail} [Quiz dates and retakes](../../schedule.html)
+[:quiz_notes] - **A** on a Wednesday. **B** on the next Wednesday we meet.
+...
+[:quiz_notes] - **C** during the final slot for any or all six. B and C are optional.
+...
+[:quiz_notes] - **You must score above 50% for a quiz to count!**
+...
+[:quiz_notes] - One double-sided notes sheet **per quiz**. Only the sheet for the current quiz may be out.
 
----
-@(72,53) {$title} ### How a quiz score counts
 ...
-@(76,158) {$wide} The highest score on each topic determines that quiz grade.
+% Contract Quizzes
+!anim @quiz_notes hide 0.3s
+!anim quiz_box {x=483.2, y=615, w=672, h=60, round=0} 0.7s
+!anim quiz move (503,622) 0.7s
+
 ...
-[example] @(76,244) {$wide} Suppose your three scores are **50%**...
+% Expand Attendance
+!anim attend_box {x=80, y=50, w=1120, h=410, round=18} 0.7s
+!anim attend {x=110, y=70, textcolor=black} 0.7s
+
 ...
-!anim example text Suppose your three scores are **50%, 90%**...
+[:attend_notes] @(120,130) {w=1040, gap=13} - We record attendance in D2L.
 ...
-!anim example text Suppose your three scores are **50%, 90%, and 70%**.
+[:attend_notes] - Miss up to three classes and keep all **4 points**.
 ...
-{fill=mint, thick=0, round=14} !rect (75,334) (1128,107)
-@(104,343) {w=1060px, size=32px} **90% is the highest score, so it's the only one used** It earns **9** of the quiz’s 10 course points.
+[:attend_notes] - Lose **1 point** per extra unexcused absence. At seven unexcused absences, you can still pass with 0 participation points.
 ...
-{fill=amber, thick=0, round=14} !rect (75,477) (1128,107)
-@(104,501) {w=1060px, size=32px} A quiz score of **50% or below** earns **zero** for that quiz.
-@(76,635) {$detail} [Syllabus quiz policy](../../syllabus.html#quizzes)
+[:attend_notes] {gap=21} - **Eight or more total absences** mean automatic failure.
+
+...
+% Contract Attendance
+!anim @attend_notes hide 0.3s
+!anim attend_box {x=1155.2, y=615, w=44.8, h=60, round=0} 0.7s
+!anim attend {x=678, y=560, color=#006000} 0.7s
 
 ---
 !bg(week-01/algorithm-blueprint.jpg)
@@ -155,11 +221,11 @@
 
 @(113,210) {w=1030px, size=39px, color=ink, z=2} A finite, precise procedure for solving a problem.
 ...
-@(113,290) {w=1030px, size=33px, color=blue, z=2} **Problem** Find the largest number in a nonempty list.
+{size=33, color=blue, gap=23, z=2} **Problem** Find the largest number in a nonempty list.
 ...
-@(113,370) {w=1010px, size=33px, color=ink, z=2} **Algorithm** Start with the first number. For each remaining number, keep it if it is larger than your current maximum.
+{color=ink, w=1010, gap=33, z=2} **Algorithm** Start with the first number. For each remaining number, keep it if it is larger than your current maximum.
 ...
-@(113,500) {w=1030px, size=33px, color=ink, z=2} The procedure doesn't change if implemented in Python or C++.
+{w=1030, z=2} The procedure doesn't change if implemented in Python or C++.
 
 ---
 !bg(week-01/bookshelves.jpg)
@@ -170,7 +236,7 @@
 !anim box move (200,-100) 1s
 !anim title move (310,-15) 1s
 ---
-@(72,53) {$title} ### The sorting problem
+{$title} ### The sorting problem
 @(77,148) {$wide, size=31px} Rearrange the input so each value is at least as large as the one before it.
 @(76,270) {w=242px, size=29px} Input
 @(76,448) {w=242px, size=29px} Sorted output
@@ -206,113 +272,253 @@
 !anim input text **{{color=blue|Input}}**: A sequence of N numbers: $a_1…a_n$
 
 ...
-[output] {size=40} **{{color=blue|Output}}**: 
+[output] {size=40} **{{color=blue|Output}}**:
 
 ...
-!anim output text **{{color=blue|Output}}**: A permutation (reordering) of the input sequence such that: $$a_1 \le a_2 \le … \le a_n$$ 
+!anim output text **{{color=blue|Output}}**: A permutation (reordering) of the input sequence such that: $$a_1 \le a_2 \le … \le a_n$$
 
 ...
-@(72, 530) [note] {size=40, w=1200} We seek algorithms that are **{{color=teal,size=48|correct}}** and **{{color=purple|efficient}}**.
-
----
-@(72,53) {$title} ### Correctness
-@(671,168) {w=530px} ![A glowing checkmark on a circuit board](week-01/correctness.jpg)
-@(76,176) {w=546px, size=34px} A correct algorithm finishes with the required output for **every legal input**.
-...
-@(76,345) {$wide, size=33px} Would **[1, 2, 4]** be a correct output for **[4, 2, 4, 1]**?
-...
-@(76,450) {$wide, size=33px, color=teal} Sorting preserves every occurrence. This output dropped one of the 4s.
-...
-@(76,553) {$detail, size=27px} An already-sorted input is another case your algorithm must handle.
+@(72, 530) [note] {size=40, w=1200} We seek algorithms that are **{{color=teal,size=54|correct}}** and **{{color=purple,size=54|efficient}}**.
 
 ---
-@(72,53) {$title} ### What does efficiency cost?
-@(667,175) {w=535px} ![Illustration of a person juggling tasks and devices](week-01/efficiency.png)
-@(76,170) {w=546px, size=32px} **Time** How long does it take?
+{fill=black, thick=5, round=18, z=1} !rect (70,20) (1140,130)
+@(410, 25) {color=rule, z=2, size=80} **Correctness**
+
+@(-100,190) {w=1480px} ![Aesthetic only: A glowing checkmark on a circuit board](week-01/correctness.jpg)
 ...
-@(76,279) {w=546px, size=32px} **Memory** How much space does it need?
+{fill=#415796, color=#acf8fc, thick=8, round=18, z=1} !rect (20,230) (400,410)
+
+@(45,255) {color=#acf8fc, w=360, z=2} For any algorithm, we must prove that it always returns the desired output for all legal instances of the problem.
+
 ...
-@(76,388) {w=546px, size=32px} **Communication** How much data moves?
-...
-@(76,497) {w=546px, size=32px} **Energy** How much power does the task use over time?
+{fill=#415796, color=#acf8fc, thick=8, round=18, z=1} !rect (860,230) (400,410)
+
+@(885,255) {color=#acf8fc, w=350, z=2} For sorting, the result must be correct even if, for example, the input is **{{color=#caffff,size=34|already sorted}}**, or it contains **{{color=#caffff,size=34|repeated elements}}**.
 
 ---
-@(72,53) {$title} ### Measuring running time
-@(782,171) {w=143px} ![Silhouette of a runner](week-01/runner.jpg)
-@(958,171) {w=228px} ![Silhouette of a jet](week-01/jet.jpg)
-@(77,173) {w=660px, size=34px} If two programs run on different machines, what could explain a difference in timing?
+{fill=white, color=#3a220d, thick=5, round=18, z=3} !rect (70,20) (1140,130)
+@(410, 25) {color=#3a220d, z=3, size=80} **Efficiency**
+[bg] {fill=#16b6c6} !rect (0,0) (1280,800)
+@(480,125) {w=835px} ![Illustration of a person juggling tasks and devices](week-01/efficiency.png)
+
 ...
-@(77,337) {w=660px, size=30px} Compare implementations on the same inputs and hardware. Record the compiler and optimization settings.
+@(70,170) {w=670px, size=36px} What metric should we use to compare how "efficient" two programs are?
+
 ...
-@(77,498) {$wide, size=32px, color=teal} To compare how algorithms scale, count their operations as the input grows.
+[time] @(76,290) {w=1200px, size=36px, z=3} **Time**: How long do they take?
+...
+@(76,360) {w=546, size=36, gap=16} **Memory**: How much space do they need?
+...
+{w=600} **Communication**: How much data do they move?
+...
+{w=750} **Energy**: How much power do they use?
+...
+!anim time {size=80} 1.0s
+[fade] {fill=white, opacity=0} !rect (0,0) (1280,800)
+!anim fade {opacity=0.9} 1.2s
 
 ---
-@(72,53) {$title} ### Odd or even?
-@(76,153) {$wide, size=35px} How could you determine whether **40,851** is odd or even?
+% Additional artwork for the driver comparison. Pause for predictions before either vehicle appears.
+% Kevin Liu, MSU College of Engineering faculty portrait: https://engineering.msu.edu/directory/faculty/kjl
+% Charles Ofria, personal website portrait: https://ofria.com/images/OfriaPhoto-small.jpg
+% John King, CC0: https://commons.wikimedia.org/wiki/File:Desert_Empty_Highway_(Unsplash).jpg
+% Pearson Scott Foresman, public domain: https://commons.wikimedia.org/wiki/File:Prairie_Schooner_(PSF).png
+% Sports car, CC0: https://freesvg.org/shiny-red-sports-car-front-three-quarter-view
+!style question {w=1170, size=56, align=center, color=midnight, z=3}
+!style driver {w=360, size=32, align=center, color=midnight, z=2}
+!style photoTitle {fill=#FFFFF6F5, stroke=midnight, thick=4, round=18, z=1}
+!transition fade 0.4
+{dim=0.23, tint=white} !bg(week-01/desert-highway.jpg)
+{$photoTitle} !rect (55,27) (1170,105)
+[raceQuestion] @(55,38) {$question} **Which of these drivers would be faster?**
+
+{fill=white, thick=0, round=6} !rect (210,158) (220,313)
+@(216,164) {w=208, z=1} ![Kevin Liu](week-01/kevin-liu.jpg)
+@(140,422) {$driver} **Kevin Liu**
+{fill=white, thick=0, round=6} !rect (850,158) (220,313)
+@(856,164) {w=208, z=1} ![Charles Ofria](week-01/charles-ofria.jpg)
+@(780,422) {$driver} **Charles Ofria**
+
 ...
-@(77,264) {w=683px, size=32px} **Count from zero**, alternating even and odd.
-@(807,265) {w=378px, size=27px, color=blue} 0 even · 1 odd · 2 even · …
+[wagon] @(77,480) {w=486, z=2} ![Kevin gets a covered wagon pulled by oxen](week-01/covered-wagon.png)
+!anim wagon enter slideleft 0.85s
 ...
-@(77,364) {w=683px, size=32px} **Factor the number** and look for a factor of 2.
-@(807,365) {w=378px, size=27px, color=blue} 40,851 = 3³ × 17 × 89
+[car] @(665,290) {w=570, z=2} ![Charles gets a red sports car](week-01/sports-car.png)
+!anim car enter slideright 0.35s
+>>>
+!anim raceQuestion text **Who would finish first now?**
 ...
-@(77,464) {w=683px, size=32px} **Look it up** in a table for a bounded range.
-@(807,465) {w=378px, size=27px, color=blue} One stored answer per value
-...
-@(77,564) {$wide, size=31px, color=teal} What is the least information you need?
+!anim raceQuestion text **How could we make this a fair race?**
 
 ---
-@(72,53) {$title} ### Parity from one digit
-@(77,155) {$wide, size=33px} Which part of the number determines its parity?
-@(78,237) {w=1090px, size=72px, color=ink} **40,85{{color=orange|1}}**
+% Adapted from slide 13 in the original PowerPoint. Ask about one variable at a time.
+% For a fair timing test, hold the input and environment fixed. To compare algorithms, ask how the work grows.
+% Lenharth Systems, CC0: https://commons.wikimedia.org/wiki/File:Computer_Motherboard_Closeup.jpg
+!transition fade 0.35
+{dim=0.72, tint=#071932} !bg(week-01/motherboard.jpg)
+@(66,34) {w=1150, color=white, size=62} **How do we measure speed?**
+@(70,149) {w=1140, color=#C1FAFF, size=38} Two programs sort the same list.
 ...
-@(77,364) {$wide, size=33px} **40,851 = 10 × 4,085 + 1**
-@(77,423) {$wide, size=30px} Multiples of 10 are even. The last digit supplies the remainder.
+@(111,247) {w=1104, color=white, size=42, gap=18} Should we use the same **{{color=#FFE38A|processor}}**?
 ...
-@(77,543) {$wide, size=30px, color=teal} In binary, the last bit gives the same answer. With a machine-word integer, check it with `n & 1`.
+The same **{{color=#FFE38A|compiler}}**?
+...
+What about the **{{color=#FFE38A|optimization level}}**?
+...
+[why] @(70,516) {w=1140, size=46, color=#C1FAFF} **Why worry about algorithms?**
+!anim why enter slideup 0.4s
+...
+{color=white} Can’t we just use a **faster computer**?
 
 ---
-@(72,53) {$title} ### The RAM model
-@(76,155) {$wide, size=33px} How much work does the algorithm do as the input grows?
+% Ask for a method before showing the first one. Let the class do the counting.
+!style method {w=466, size=39, color=midnight}
+!style parityStep {w=116, size=33, align=center}
+!bg(#F3FAFF)
+@(55,18) {$question, size=58} **Odd or even?**
+[decimal] @(55,233) {$question, size=132, color=ink} **40,851**
 ...
-@(76,258) {$wide, size=33px} Count a simple operation on a machine word as one step.
-@(76,315) {$detail, size=28px} Examples include an addition, comparison, or memory access.
+!anim decimal {y=112, size=92} 0.53s
+>>>
+@(75,278) {$method} **Count from zero**
+@(510,262) {$parityStep, color=blue} **0**{{br}}even
+>>> 0.33s
+@(645,262) {$parityStep, color=orange} **1**{{br}}odd
+>>> 0.33s
+@(780,262) {$parityStep, color=blue} **2**{{br}}even
+>>> 0.33s
+@(915,262) {$parityStep, color=orange} **3**{{br}}odd
+>>> 0.33s
+@(1050,262) {$parityStep, color=blue} **4**{{br}}even
+@(1160,280) {size=42} …
 ...
-@(76,417) {$wide, size=33px} Count the work done inside loops and subroutines.
+@(75,397) {$method} **Factor the number**
+@(517,386) {w=686, size=48, align=center, color=purple} **3³ × 17 × 89**
 ...
-@(76,531) {$wide, size=31px, color=teal} Finding a maximum in a list of n ≥ 1 numbers takes n − 1 comparisons.
-@(76,637) {$detail} Next class we’ll describe growth with asymptotic notation.
+% Assume a bounded range. How much memory would it take to store every answer?
+@(75,514) {$method} **Look it up**
+@(509,496) {w=696, size=27, pad=7, headerfill=midnight, headertext=white, bodyfill=white, colalign=(center,center,center,center,center), colwidths=(12%,25%,25%,25%,13%)} | … | 40,850 | 40,851 | 40,852 | … |
+|---|---|---|---|---|
+| … | even | **odd** | even | … |
+...
+@(55,623) {$question, color=teal, size=40} **How much of the number do we need to see?**
 
 ---
-% The setup echoes the original neon grid using editable shapes.
-@(72,53) {$title} ### Lightcycle rally
-{fill=#0E2938, thick=0, round=20} !rect (642,152) (561,477)
+% Keep the number in place across the cut, then move it into the equation.
+!bg(#F3FAFF)
+@(55,18) {$question, size=58} **Which digit determines parity?**
+[decimal] @(55,112) {$question, size=92, color=ink} **40,851**
+...
+!anim decimal text **{{color=#536879|40,85}}{{color=orange|1}}**
+...
+!anim decimal {x=230, y=178, w=240, size=64} 0.6s
+>>>
+@(484,178) {w=70, size=64} **=**
+@(557,178) {w=354, size=64, color=blue} **10 × 4,085**
+[remainder] @(904,178) {w=171, size=64} **+ {{color=orange|1}}**
+>>>
+@(295,290) {w=842, align=center, size=33, color=blue} Every multiple of 10 is even.
+...
+[result] @(55,374) {$question, size=48, color=orange} **One left over. It’s odd!**
+...
+@(145,491) {w=261, size=39, color=midnight} **In binary**
+[bits] @(414,482) {w=813, size=49, font=monospace, color=ink} **1001 1111 1001 001{{color=orange|1}}**
+...
+@(55,603) {$question, size=37, color=ink} For a machine integer, `n & 1` gives the last bit.
+...
+% Which parts have to change to make the number even?
+!anim decimal text **{{color=#536879|40,85}}{{color=blue|0}}**
+!anim remainder text **+ {{color=blue|0}}**
+!anim result text **{{color=blue|No remainder. It’s even!}}**
+!anim bits text **1001 1111 1001 001{{color=blue|0}}**
+
+---
+% Reuse the sorting tiles to count comparisons. Green is the best value so far.
+{dim=0.87, tint=#F4FFFC} !bg(week-01/motherboard.jpg)
+{$title, y=37, size=48} ### The random access machine (RAM) model
+...
+@(76,145) {$wide, size=35} **One step** for a simple operation on a machine word.
+{size=31, color=blue} For example, an addition, a comparison or a memory access.
+...
+{size=35, color=ink, gap=29} Count the operations **inside** each loop or function.
+...
+@(76,394) {w=337, size=34} **Find the maximum**
+[firstMax] {$tile, fill=#9EF0C9, stroke=teal, thick=4} !rect (439,365) (118,99) 2
+[nextMax] {$tile} !rect (601,365) (118,99) 4
+{$tile} !rect (763,365) (118,99) 4
+{$tile} !rect (925,365) (118,99) 1
+[compCount] @(76,506) {w=753, size=38, color=teal} **0 comparisons**
+...
+[scan] {fill=none, stroke=orange, thick=5, round=15, z=4} !rect (595,359) (130,111)
+!anim compCount text **1 comparison**
+>>>
+!anim firstMax {fill=sky, stroke=blue, thick=2} 0.35s
+!anim nextMax {fill=#9EF0C9, stroke=teal, thick=4} 0.35s
+...
+!anim scan move (757,359) 0.45s
+>>>
+!anim compCount text **2 comparisons**
+...
+!anim scan move (919,359) 0.45s
+>>>
+!anim compCount text **3 comparisons**
+...
+!anim scan hide 0.25s
+[howMany] @(76,605) {w=1130, size=40, color=midnight} For **n** numbers, how many comparisons?
+...
+!anim howMany text For **n ≥ 1** numbers, we make **{{color=teal|n − 1 comparisons}}**.
+
+---
+% Background from the original Week 1 PowerPoint, slide 20. All checkpoints and paths are editable.
+!style rallyTitle {x=70, y=32, w=1150, size=54, color=white}
+!style raceText {w=519, size=35, color=white}
+!style ruleText {w=362, size=30, color=white}
+!style leg {w=360, size=43, color=#FFDA76}
+!style board {$board, fill=#082339, stroke=#4E9BB1, thick=3}
+!style point {$point, fill=#EAFBFF, stroke=#7DDAFA, size=25}
+!style startPoint {$point, fill=#9CFFD3, stroke=#2BE7A6}
+!style dot {$dot, fill=#DAF7FF, stroke=#76D5F6}
+!style maplabel {$maplabel, color=white, size=25}
+!style path {$path, stroke=#FFCF57}
+!style alternate {$alternate, stroke=#49F0BD}
+!style tourScore {w=364, size=30, color=#FFDA76}
+!style distance {w=330, size=26, color=#B7E9FF}
+!transition fade 0.45
+{dim=0.56, tint=#050E20} !bg(week-01/rally.jpg)
+[rally] @(42,268) {w=1196, size=108, align=center, color=white} **Lightcycle {{color=#FFDA76|Rally!}}**
+...
+!anim rally {size=68, y=18} 0.62s
+>>>
+{$board} !rect (642,152) (561,477)
 !foreach column 0 8
 {stroke=#32576A, thick=1} !line (${682 + 60*column},180) (${682 + 60*column},596)
 !endfor
 !foreach row 0 8
 {stroke=#32576A, thick=1} !line (682,${180 + 52*row}) (1162,${180 + 52*row})
 !endfor
-@(76,170) {w=510px, size=35px} Your rider starts at **A** and returns there.
-{$point, fill=#D7F5EC, stroke=#63D7C1} !circle (742,492) 23 A
+@(70,169) {$raceText, gap=25} Start at **{{color=#9CFFD3|A}}**.
+{$startPoint} !circle (742,492) 23 A
 ...
-@(76,293) {w=520px, size=32px} Tag every checkpoint. You choose the order.
-{$point, fill=#EBF7FF, stroke=#7BBFF0} !circle (802,284) 23 B
-{$point, fill=#EBF7FF, stroke=#7BBFF0} !circle (1042,232) 23 C
-{$point, fill=#EBF7FF, stroke=#7BBFF0} !circle (1102,440) 23 D
-{$point, fill=#EBF7FF, stroke=#7BBFF0} !circle (922,544) 23 E
+Tag every checkpoint{{br}}in **any order**.
+{$point} !circle (802,284) 23 B
+{$point} !circle (1042,232) 23 C
+{$point} !circle (1102,440) 23 D
+{$point} !circle (922,544) 23 E
 ...
-@(76,422) {w=518px, size=32px, color=teal} Which order gives the **shortest total distance**?
+{gap=36} Return to **{{color=#9CFFD3|A}}**.
 ...
-[sampleTour] {stroke=#FFD478, thick=6, z=2} !polyline (742,492) (802,284) (1042,232) (1102,440) (922,544) (742,492)
+{size=40, color=#FFDA76, gap=43} **Which order gives the shortest trip?**
+...
+[sampleTour] {$path} !polyline (742,492) (802,284) (1042,232) (1102,440) (922,544) (742,492)
 !anim sampleTour enter fade 0.55s
-@(76,548) {w=518px, size=25px, color=muted} We’ll measure each leg as a straight-line distance.
+@(70,626) {w=1130, size=29, color=#D0F4FF} We’ll measure each leg in a straight line.
 
 ---
-% Original example route, with the original leg order and checkpoint geometry.
-@(72,53) {$title} ### A complete tour
+% The ring and each new leg move together. Stop anywhere to ask for the next checkpoint.
+{dim=0.85, tint=#06162E} !bg(week-01/rally.jpg)
+{$rallyTitle} **A complete tour**
 {$board} !rect (72,151) (769,516)
-{$point, fill=mint, stroke=teal} !circle (200,303) 22 A
+{$startPoint} !circle (200,303) 22 A
 {$point} !circle (347,215) 21 B
 {$point} !circle (366,371) 21 D
 {$point} !circle (493,274) 21 C
@@ -325,9 +531,9 @@
 {$point} !circle (464,605) 21 K
 {$point} !circle (298,605) 21 J
 {$point} !circle (181,508) 21 I
-[rider] {fill=none, stroke=#B64F28, thick=5, z=6} !circle (200,303) 28
-@(868,161) {$side} Start at A and tag each checkpoint once before returning.
-[travel] @(868,311) {$side, color=teal, size=30px} **At A**
+[rider] {fill=none, stroke=#FFCF57, thick=5, z=6} !circle (200,303) 28
+@(873,163) {$ruleText, size=32} Start at **{{color=#9CFFD3|A}}**. Visit each other checkpoint once, then return to **{{color=#9CFFD3|A}}**.
+[travel] @(873,363) {$leg} **At A**
 ...
 [ab] {$path} !line (200,303) (200,303)
 !anim ab point 2 (347,215) 0.5s
@@ -394,14 +600,16 @@
 !anim rider move (200,303) 0.5s
 !anim travel text **I to A**
 ...
-@(868,401) {$side, size=24px} A, B, D, C, G, H, E, F, L, M, K, J, I, A
-@(868,535) {$side, size=26px, color=teal} **We have a valid tour. How could we tell if it’s the shortest?**
+@(873,457) {$ruleText, size=27, color=#D0F4FF} A, B, D, C, G, H, E,{{br}}F, L, M, K, J, I, A
+...
+{size=34, color=#9CFFD3, gap=28} **Is it the shortest tour?**
 
 ---
-% The original distance-from-A example. Scale on the diagram is 33 px/unit.
-@(72,53) {$title} ### Ordering checkpoints by distance from A
+% One unit is 33 px. B and F are equally far from A, so either may come first.
+{dim=0.85, tint=#06162E} !bg(week-01/rally.jpg)
+{$rallyTitle} **What if we sort by distance from A?**
 {$board} !rect (72,151) (759,509)
-{$dot, fill=mint, stroke=teal} !circle (150,246) 11
+{$dot, fill=#9CFFD3, stroke=#2BE7A6} !circle (150,246) 11
 {$dot} !circle (183,246) 9
 {$dot} !circle (232.5,246) 9
 {$dot} !circle (364.5,246) 9
@@ -417,78 +625,121 @@
 @(105,264) {$maplabel} F
 @(105,346.5) {$maplabel} G
 @(105,569.25) {$maplabel} H
-@(865,157) {$side} Visit the remaining stops in order of increasing distance **from A**.
-[radialStatus] @(865,310) {$side, color=orange} **Start at A**
+@(865,154) {$ruleText} Visit the checkpoints in order of increasing distance **{{color=#FFDA76|from A}}**.
+[radialStatus] @(865,320) {$leg} **Start at A**
+[fromStart] @(865,404) {$distance, w=362} B and F tie for first.
 ...
 [ra:radial] {$path} !line (150,246) (150,246)
 !anim ra point 2 (183,246) 0.4s
 !anim radialStatus text **A to B**
+!anim fromStart text **1 unit** from A
 ...
 [rb:radial] {$path} !line (183,246) (183,246)
 !anim rb point 2 (150,279) 0.4s
 !anim radialStatus text **B to F**
+!anim fromStart text **1 unit** from A
 ...
 [rc:radial] {$path} !line (150,279) (150,279)
 !anim rc point 2 (232.5,246) 0.4s
 !anim radialStatus text **F to C**
+!anim fromStart text **2.5 units** from A
 ...
 [rd:radial] {$path} !line (232.5,246) (232.5,246)
 !anim rd point 2 (150,361.5) 0.4s
 !anim radialStatus text **C to G**
+!anim fromStart text **3.5 units** from A
 ...
 [re:radial] {$path} !line (150,361.5) (150,361.5)
 !anim re point 2 (364.5,246) 0.4s
 !anim radialStatus text **G to D**
+!anim fromStart text **6.5 units** from A
 ...
 [rf:radial] {$path} !line (364.5,246) (364.5,246)
 !anim rf point 2 (150,584.25) 0.4s
 !anim radialStatus text **D to H**
+!anim fromStart text **10.25 units** from A
 ...
 [rg:radial] {$path} !line (150,584.25) (150,584.25)
 !anim rg point 2 (768.75,246) 0.4s
 !anim radialStatus text **H to E**
+!anim fromStart text **18.75 units** from A
 ...
 [rh:radial] {$path} !line (768.75,246) (768.75,246)
 !anim rh point 2 (150,246) 0.4s
 !anim radialStatus text **E to A**
-@(865,390) {$side, size=24px} A, B, F, C, G, D, H, E, A{{br}}Total length ≈ **69.0**
+!anim fromStart hide 0.2s
+>>>
+@(865,411) {$tourScore, size=28} By distance: **69.0 units**
+{$ruleText, size=24, color=#D0F4FF, gap=15} A, B, F, C, G, D, H, E, A
+...
+!anim radialStatus text **Can we do better?**
+!anim radialStatus {size=34} 0.2s
 ...
 !anim @radial hide 0.22s
+>>>
 [radialPerimeter] {$alternate} !polyline (150,246) (183,246) (232.5,246) (364.5,246) (768.75,246) (150,584.25) (150,361.5) (150,279) (150,246)
 !anim radialPerimeter enter fade 0.35s
-!anim radialStatus text **A shorter tour follows the perimeter.**
-@(865,529) {$side, size=24px, color=teal} A, B, C, D, E, H, G, F, A{{br}}Total length ≈ **50.4**
+!anim radialStatus text **Around the outside**
+!anim radialStatus {color=#66FFD1} 0.32s
+@(865,545) {$tourScore, size=28, color=#66FFD1} Perimeter: **50.4 units**
+{$ruleText, size=24, color=#D0F4FF, gap=17} A, B, C, D, E, H, G, F, A
 
 ---
-@(72,53) {$title} ### The closest eligible pair
+% The B–F edge is shorter than B–C, but it would strand the other checkpoints.
+{dim=0.85, tint=#06162E} !bg(week-01/rally.jpg)
+{$rallyTitle} **What if we connect the closest pair?**
 {$board} !rect (72,151) (759,509)
-{$dot, fill=mint, stroke=teal} !circle (150,246) 11
-{$dot} !circle (183,246) 9
-{$dot} !circle (232.5,246) 9
-{$dot} !circle (364.5,246) 9
-{$dot} !circle (768.75,246) 9
-{$dot} !circle (150,279) 9
-{$dot} !circle (150,361.5) 9
-{$dot} !circle (150,584.25) 9
-@(135,201) {$maplabel} A
-@(168,201) {$maplabel} B
-@(217.5,201) {$maplabel} C
-@(349.5,201) {$maplabel} D
-@(753.75,201) {$maplabel} E
-@(105,264) {$maplabel} F
-@(105,346.5) {$maplabel} G
-@(105,569.25) {$maplabel} H
-@(865,155) {$side, size=26px} Add the shortest available edge. Keep at most two edges at each stop and close a cycle only after it can include every stop.
-[pairStatus] @(865,393) {$side, color=teal} **Which edge comes first?**
+[:corner] {$dot, fill=#9CFFD3, stroke=#2BE7A6} !circle (150,246) 11
+[:corner] {$dot} !circle (183,246) 9
+[:outer] {$dot} !circle (232.5,246) 9
+[:outer] {$dot} !circle (364.5,246) 9
+[:outer] {$dot} !circle (768.75,246) 9
+[:corner] {$dot} !circle (150,279) 9
+[:outer] {$dot} !circle (150,361.5) 9
+[:outer] {$dot} !circle (150,584.25) 9
+[:corner] @(135,201) {$maplabel} A
+[:corner] @(168,201) {$maplabel} B
+[:outer] @(217.5,201) {$maplabel} C
+[:outer] @(349.5,201) {$maplabel} D
+[:outer] @(753.75,201) {$maplabel} E
+[:corner] @(105,264) {$maplabel} F
+[:outer] @(105,346.5) {$maplabel} G
+[:outer] @(105,569.25) {$maplabel} H
+@(865,153) {$ruleText, size=29, gap=23.5} **{{color=#66FFD1|Greedy rule}}**{{br}}Shortest legal edge first.
 ...
-[pairAB] {$alternate} !line (150,246) (150,246)
+{size=28} At most **two edges** can meet at a checkpoint.
+...
+Close a cycle only when it includes **every stop**.
+...
+[pairStatus] {$leg, size=36, color=#66FFD1, gap=33} **Which edge first?**
+...
+[pairAB:corner] {$alternate} !line (150,246) (150,246)
 !anim pairAB point 2 (183,246) 0.35s
 !anim pairStatus text **A to B**
 ...
-[pairAF] {$alternate} !line (150,246) (150,246)
+[pairAF:corner] {$alternate} !line (150,246) (150,246)
 !anim pairAF point 2 (150,279) 0.35s
 !anim pairStatus text **A to F**
 ...
+[shortcut:corner] {stroke=#FF7C85, thick=5, z=2} !line (183,246) (183,246)
+!anim shortcut point 2 (150,279) 0.38s
+!anim pairStatus text **Why skip B–F?**
+!anim pairStatus {color=#FF9A9D} 0.25s
+>>>
+!anim @corner scale 2.5 0.55s
+!anim @corner translate (207,125) 0.55s
+!anim @outer {opacity=0.28} 0.35s
+...
+[earlyLoop] @(485,310) {w=325, color=#FFB7B9, size=33, z=6} **This cycle skips{{br}}five checkpoints.**
+...
+!anim earlyLoop hide 0.25s
+!anim @corner scale 0.4 0.55s
+!anim @corner translate (-207,-125) 0.55s
+!anim @outer {opacity=1} 0.45s
+>>>
+!anim shortcut hide 0.25s
+>>>
+!anim pairStatus {color=#66FFD1} 0.25s
 [pairBC] {$alternate} !line (183,246) (183,246)
 !anim pairBC point 2 (232.5,246) 0.35s
 !anim pairStatus text **B to C**
@@ -511,14 +762,19 @@
 ...
 [pairEH] {$alternate} !line (768.75,246) (768.75,246)
 !anim pairEH point 2 (150,584.25) 0.45s
-!anim pairStatus text **E to H closes the tour.**
-@(865,541) {$side, size=25px} Does this rule always produce the shortest tour?
+!anim pairStatus text **E to H**
+>>>
+@(277,514) {w=499, align=center, color=#66FFD1, size=39, z=5} **50.4 units**
+...
+@(865,566) {$ruleText, size=31, color=#FFDA76} **Does this rule always work?**
 
 ---
-% The original ladder example preserves one eligible ordering of tied edges.
-@(72,53) {$title} ### A counterexample on a ladder
+% A legal tie order for the greedy rule. Distances are Euclidean.
+% The last leg passes through other points on the bottom row. Those checkpoints were already tagged.
+{dim=0.85, tint=#06162E} !bg(week-01/rally.jpg)
+{$rallyTitle} **Does the closest pair always work?**
 {$board} !rect (72,151) (759,509)
-{$point, fill=mint, stroke=teal} !circle (177,312) 21 A
+{$startPoint} !circle (177,312) 21 A
 {$point} !circle (307,312) 21 B
 {$point} !circle (437,312) 21 C
 {$point} !circle (567,312) 21 D
@@ -528,15 +784,20 @@
 {$point} !circle (437,416) 21 H
 {$point} !circle (567,416) 21 I
 {$point} !circle (697,416) 21 J
-@(109,181) {w=692px, size=24px, color=muted} Neighboring columns are 5 units apart. The rows are 4 units apart.
-@(865,156) {$side, size=26px} The five vertical pairs are the shortest edges. Some later edges tie. Here is one legal choice among them.
-[ladderStatus] @(865,359) {$side, color=orange, size=26px} **Which edge comes next?**
+@(102,185) {w=697, size=30, color=#D0F4FF, align=center, z=5} One step is **5** units across or **4** units down.
+@(216,253) {w=52, color=#D0F4FF, size=26, z=5, align=center} **5**
+@(107,345) {w=52, color=#D0F4FF, size=26, z=5, align=center} **4**
+[ladderPrompt] @(865,153) {$ruleText} Which edges are the **shortest**?
 !foreach rung 0 4
 ...
 [rung${rung}:ladder] {$path} !line (${177 + rung*130},312) (${177 + rung*130},312)
 !anim rung${rung} point 2 (${177 + rung*130},416) 0.35s
 !endfor
 ...
+!anim ladderPrompt text All five rungs are{{br}}**4 units** long.
+[ladderStatus] @(865,312) {$leg, size=34} **Which edges tie?**
+...
+!anim ladderPrompt text We can choose among edges of length **5**.
 [ladderAB:ladder] {$path} !line (177,312) (177,312)
 !anim ladderAB point 2 (307,312) 0.35s
 !anim ladderStatus text **A to B**
@@ -549,89 +810,204 @@
 !anim ladderGH point 2 (437,416) 0.35s
 !anim ladderStatus text **G to H**
 ...
+% Revisit the B–F test. D, E, J and I would form a cycle by themselves.
+[ijCandidate] {stroke=#FF7C85, thick=6, z=2} !line (567,416) (567,416)
+!anim ijCandidate point 2 (697,416) 0.35s
+!anim ladderPrompt text We still have an edge of length **5**.
+!anim ladderStatus text **{{color=#FF9A9D|Can we use I–J?}}**
+...
+!anim ladderPrompt text **I–J** would close a cycle too soon.
+!anim ijCandidate hide 0.25s
+>>>
 [ladderCI:ladder] {$path} !line (437,312) (437,312)
 !anim ladderCI point 2 (567,416) 0.4s
 !anim ladderStatus text **C to I**
+>>>
+[finish] @(865,412) {$ruleText, size=30} How far is the last leg?
 ...
-[ladderJF:ladder] {$path} !line (697,416) (697,416)
+[ladderJF:ladder] {$path, stroke=#FF9966, thick=9} !line (697,416) (697,416)
 !anim ladderJF point 2 (177,416) 0.5s
-!anim ladderStatus text **J to F closes the tour.**
-@(865,440) {$side, size=24px} Greedy tour ≈ **61.4 units**
+!anim ladderPrompt text Only **J** and **F** still need a second edge.
+!anim ladderStatus text **J to F**
+!anim finish text **20 units** in one leg!
+>>>
+[longLeg] @(102,512) {w=697, align=center, size=31, z=5, color=#FFDA76} **5 × 4 + 3 × 5 + √41 + {{color=#FFAB80|20}} ≈ 61.4**
+@(865,513) {$tourScore} Greedy tour: **61.4**
+...
+!anim finish hide 0.25s
+!anim ladderStatus text **A shorter tour?**
 ...
 !anim @ladder hide 0.22s
+!anim longLeg hide 0.22s
+>>>
 [ladderPerimeter] {$alternate} !polyline (177,312) (307,312) (437,312) (567,312) (697,312) (697,416) (567,416) (437,416) (307,416) (177,416) (177,312)
 !anim ladderPerimeter enter fade 0.35s
-!anim ladderStatus text **The perimeter is shorter.**
-@(865,524) {$side, size=24px, color=teal} Eight edges of length 5 and two of length 4 total **48 units**.
-@(109,501) {w=692px, size=23px, color=teal} A, B, C, D, E, J, I, H, G, F, A
+!anim ladderPrompt text The **greedy rule** can miss a shorter tour.
+!anim ladderStatus text **The perimeter**
+!anim ladderStatus {color=#66FFD1} 0.32s
+@(108,509) {w=685, size=29, color=#D0F4FF, align=center, z=5} A, B, C, D, E, J, I, H, G, F, A
+{size=34, color=#66FFD1, gap=25, z=5} **8 × 5 + 2 × 4 = 48**
+@(865,587) {$tourScore, color=#66FFD1} Perimeter: **48**
 
 ---
-@(72,53) {$title} ### An exact search
-@(76,158) {$wide, size=32px} Fix the starting point A. How can we guarantee finding a shortest tour?
+% Zoom in on the first two columns of the ladder. Horizontal legs are 5, vertical legs 4.
+% For a symmetric distance, reversing a tour leaves its length unchanged.
+{dim=0.85, tint=#06162E} !bg(week-01/rally.jpg)
+[searchTitle] {$rallyTitle} **How can we guarantee a shortest tour?**
+{$board} !rect (70,155) (435,405)
+{$startPoint, size=31} !circle (151,251) 29 A
+{$point, size=31} !circle (421,251) 29 B
+{$point, size=31} !circle (151,467) 29 F
+{$point, size=31} !circle (421,467) 29 G
+@(251,182) {w=70, align=center, color=#D0F4FF, size=30, z=5} **5**
+@(86,338) {w=47, align=center, color=#D0F4FF, size=30, z=5} **4**
+[:trials] @(556,156) {w=677, size=36, color=white} In what order should we visit **B, F, G**?
 ...
-@(76,236) {$wide, size=32px} Try **every order** of the checkpoints and keep the shortest closed tour.
+[trial] {$path} !polyline (151,251) (421,251) (151,467) (421,467) (151,251)
+!anim trial enter fade 0.36s
+[orders:trials] @(555,260) {w=655, size=30, pad=14, cells=hidden, stroke=#4E9BB1, headerfill=#164064, headertext=white, bodyfill=#082339, bodytext=white, stripe=#10324D, colalign=(center,center,center), colwidths=(40%,23%,37%)} | Tour | Length | Reverse |
+|---|---|---|
+| A B F G A | 22.8 | A G F B A |
+| **A B G F A** | **18** | **A F G B A** |
+| A F B G A | 20.8 | A G B F A |
+!anim orders[1,1] show 0s
+!anim orders[1,2] show 0s
+!anim orders[2,1] show 0.2s
+!anim orders[2,2] show 0.2s
+>>>
+[best] @(70,594) {w=442, size=38, color=#66FFD1, align=center} **Best so far: 22.8**
 ...
-@(76,324) {w=756px, size=27px, fill=#E6F4FA, stroke=rule, pad=19px} ```text
+!anim trial point 3 (421,467) 0.47s
+!anim trial point 4 (151,467) 0.47s
+!anim orders[3,1] show 0.2s
+!anim orders[3,2] show 0.2s
+>>>
+!anim best text **Best so far: 18**
+...
+!anim trial point 2 (151,467) 0.47s
+!anim trial point 3 (421,251) 0.47s
+!anim trial point 4 (421,467) 0.47s
+!anim orders[4,1] show 0.2s
+!anim orders[4,2] show 0.2s
+...
+[more:trials] @(555,565) {w=655, size=35, color=#FFDA76} **Which orders are missing?**
+...
+!anim orders[1,3] show 0.2s
+!anim orders[2,3] show 0.27s
+>>>
+!anim orders[3,3] show 0.27s
+>>>
+!anim orders[4,3] show 0.27s
+>>>
+!anim more text **3 × 2 × 1 = 6 possible orders**
+!anim trial point 2 (421,251) 0.5s
+!anim trial point 3 (421,467) 0.5s
+!anim trial point 4 (151,467) 0.5s
+!anim trial {stroke=#49F0BD} 0.5s
+!anim best text **Shortest tour: 18**
+...
+!anim @trials hide 0.32s
+>>>
+!anim searchTitle text **Exhaustive search**
+@(552,135) {w=672, size=33, color=white} Try **{{color=#FFDA76|every order}}** and keep the shortest tour.
+...
+@(553,253) {w=659, size=26, fill=#EDF8FC, color=ink, stroke=rule, pad=22} ```text
 best_length = infinity
-for each ordering of the checkpoints:
-    tour = A, ordering, A
-    if length(tour) < best_length:
-        best_length = length(tour)
+for each order of stops except A:
+    tour = [A] + order + [A]
+    d = length(tour)
+    if d < best_length:
+        best_length = d
         best_tour = tour
 return best_tour
 ```
-...
-@(873,341) {w=324px, size=28px, color=teal} Every valid tour appears in the search, so the winner is optimal.
 
 ---
-@(72,53) {$title} ### How fast the search space grows
-@(77,155) {$wide, size=33px} With A fixed and **n** other checkpoints, there are **n!** candidate orders.
-@(81,267) {w=480px, size=25px, color=teal} **Checkpoints**
-@(622,267) {w=484px, size=25px, color=teal} **Orders to check**
+% Count both directions separately, as in the loop. Times are estimates at a hypothetical fixed rate.
+% 20! / 1,000,000 / (365.25 × 24 × 60 × 60) ≈ 77,094 years.
+{dim=0.85, tint=#06162E} !bg(week-01/rally.jpg)
+{$rallyTitle} **Would a faster computer help?**
+@(72,137) {w=1150, size=35, color=white} With A fixed, **{{color=#FFDA76|n}}** other checkpoints give us **{{color=#FFDA76|n!}}** orders.
 ...
-@(81,332) {w=480px, size=38px} 5
-@(622,332) {w=484px, size=38px} 120
+{size=32, w=1137, color=#D0F4FF, gap=23} Suppose we could check **one million tours per second**.
 ...
-@(81,414) {w=480px, size=38px} 10
-@(622,414) {w=484px, size=38px} 3,628,800
+@(72,288) {w=1136, size=29, pad=8, anim=byrow, stroke=#4E9BB1, headerfill=#164064, headertext=white, bodyfill=#082339, bodytext=white, stripe=#10324D, colalign=(center,right,right), colwidths=(21%,47%,32%)} | Other stops (n) | Orders to check | Time |
+|---|---|---|
+| 5 | 120 | 0.12 ms |
+| 10 | 3,628,800 | 3.6 seconds |
+| 12 | 479,001,600 | 8 minutes |
+| 15 | 1,307,674,368,000 | 15 days |
+| **20** | **2,432,902,008,176,640,000** | **77,000 years** |
 ...
-@(81,496) {w=480px, size=38px} 12
-@(622,496) {w=484px, size=38px} 479,001,600
+[faster] @(72,632) {w=1140, size=35, color=#FFDA76} **What if the computer were 100 times faster?**
 ...
-@(77,616) {$detail, size=27px} Each added checkpoint multiplies the number of orders. We’ll revisit exact and heuristic methods for hard problems.
+!anim faster text **At 100× the speed, the last search still takes about 770 years.**
 
 ---
-!bg(week-01/network.jpg)
-{fill=#F4FBFEF7, thick=0, round=18, z=1} !rect (70,67) (1140,550)
-@(110,97) {$title, z=2, w=1045px} ### Types of algorithmic problems
-@(112,194) {w=1028px, size=30px, color=ink, z=2} **Search** Find a record with a specified key.
+% Ask the class to name the problem type before revealing each answer.
+!style problem {x=73, w=831, size=33, color=white}
+!style kind {x=891, w=309, size=34, color=#9CFFD3, align=right}
+!transition fade 0.4
+{dim=0.65, tint=#04122B} !bg(week-01/network.jpg)
+@(70,31) {w=1150, size=56, color=white} **What kind of problem is it?**
+{$problem, y=152} Where is checkpoint G in this list?
 ...
-@(112,274) {w=1028px, size=30px, color=ink, z=2} **Structuring** Put a list in sorted order.
+{$kind, y=151} **Search**
 ...
-@(112,354) {w=1028px, size=30px, color=ink, z=2} **Construction** Build a valid schedule.
+{$problem, y=246} Sort the checkpoints by distance from A.
 ...
-@(112,434) {w=1028px, size=30px, color=ink, z=2} **Decision** Does any tour cost at most 50?
+{$kind, y=245} **Structuring**
 ...
-@(112,528) {w=1028px, size=29px, color=teal, z=2} **Optimization** Which tour has the smallest cost?
+{$problem, y=340} Give me any tour that visits every checkpoint.
+...
+{$kind, y=339} **Construction**
+...
+{$problem, y=434} Is there a tour of at most **50 units**?
+...
+{$kind, color=#FFDB79, y=433} **Decision**
+...
+{$problem, y=528} Which tour has the **shortest total length**?
+...
+{$kind, color=#FFDB79, y=527} **Optimization**
 
 ---
-@(72,53) {$title} ### Course roadmap
-@(76,165) {$wide} [Asymptotic analysis and data structures](../../schedule.html#asymptotic-analysis)
+% One link per unit, in schedule order. The opening agenda uses the same desk photo.
+{dim=0.75, tint=white} !bg(week-01/desk.jpg)
+{$title, y=37, size=55} ### Where do we go from here?
+!style unit {x=76, w=476, size=32}
+!style unitQuestion {x=554, w=666, size=31, color=ink}
 ...
-@(76,268) {$wide} [Design tools, profiling, and practical efficiency](../../schedule.html#algorithm-design)
+{$unit, y=152} **[Asymptotic analysis](../../schedule.html#asymptotic-analysis)**
+{$unitQuestion, y=152} How fast does the work grow?
 ...
-@(76,371) {$wide} [Optimization and dynamic programming](../../schedule.html#optimization)
+{$unit, y=228} **[Data structures](../../schedule.html#data-structures)**
+{$unitQuestion, y=228} How should we store the checkpoints?
 ...
-@(76,474) {$wide} [Graph algorithms and intractability](../../schedule.html#graph-algorithms)
-@(76,613) {$detail} The [schedule](../../schedule.html) lists homework dates, quizzes, and retakes.
+{$unit, y=304} **[Algorithm design](../../schedule.html#algorithm-design)**
+{$unitQuestion, y=304} Where does the program spend its time?
+...
+{$unit, y=380} **[Optimization](../../schedule.html#optimization)**
+{$unitQuestion, y=380} Can we reuse part of a tour?
+...
+{$unit, y=456} **[Graph algorithms](../../schedule.html#graph-algorithms)**
+{$unitQuestion, y=456} What if we have to follow roads?
+...
+{$unit, y=532} **[Intractability](../../schedule.html#intractability)**
+{$unitQuestion, y=532} When is a good tour good enough?
+...
+@(76,621) {w=1131, size=31} The [course schedule](../../schedule.html) lists homework deadlines and quiz dates.
 
 ---
-@(72,53) {$title} ### Before the next class
-@(77,166) {$wide} Open [Homework 1](../../homework.html#hw1) and try the starter setup when it is posted.
+% Finish where we started, with the beach from the opening slide.
+!transition fade 0.4
+{dim=0.59, tint=white} !bg(week-01/beach.jpg)
+@(71,40) {w=1155, color=midnight, size=63} **Before Monday’s class**
 ...
-@(77,271) {$wide} Find [Piazza, Gradescope, and D2L](../../index.html#course-tools).
+@(76,181) {$wide, size=37, gap=35} Find [Piazza, Gradescope and D2L](../../index.html#course-tools).
 ...
-@(77,376) {$wide} On [Monday, January 25](../../schedule.html#asymptotic-analysis) we’ll start asymptotic notation.
+Check the [homework dates](../../homework.html) and [extension policy](../../syllabus.html#homework).
 ...
-{fill=mint, thick=0, round=16} !rect (75,496) (1126,115)
-@(104,523) {w=1062px, size=31px} **Exit question** What is the difference between a valid rally tour and an optimal one?
+On [Monday, January 25](../../schedule.html#asymptotic-analysis), we’ll start **asymptotic notation**.
+...
+[exitQuestion] {fill=#123355, stroke=#A6ECF4, thick=4, round=18, pad=22, align=center, valign=middle, textcolor=white, size=40} !textbox (65,495) (1150,155) What’s the difference between a **{{color=#FFDA76|valid tour}}**{{br}}and an **{{color=#9CFFD3|optimal tour}}**?
+!anim exitQuestion enter slideup 0.5s

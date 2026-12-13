@@ -1,0 +1,19 @@
+% The axes are linear, x = 116 + 52n, y = 600 − 1.4T(n).
+@(73,121) {$caption, w=338} Steps
+!foreach i 1 3
+{$grid} !line (116,${600-140*i}) (740,${600-140*i})
+@(26,${582-140*i}) {$tick, align=right} ${100*i}
+!endfor
+{$axis} !line (116,175) (116,600)
+{$axis} !line (116,600) (751,600)
+@(27,582) {$tick, align=right} 0
+!foreach k 1 12
+@(${76+52*k},614) {$tick} ${k}
+!endfor
+@(390,655) {$tick, size=24} n
+!foreach k 1 11
+{stroke=blue, thick=3} !line (${116+52*k},${600-1.4*(k*k+40*(k%2))}) (${168+52*k},${600-1.4*((k+1)*(k+1)+40*((k+1)%2))})
+!endfor
+!foreach k 1 12
+[dot${k}] {stroke=blue, fill=blue, thick=2, z=4} !circle (${116+52*k},${600-1.4*(k*k+40*(k%2))}) 6
+!endfor

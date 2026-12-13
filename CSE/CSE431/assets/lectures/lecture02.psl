@@ -1,0 +1,829 @@
+% CSE 431 / 830, Spring 2027. Adapted from Charles Ofria's Class 2-Notation.ppt
+% and Class2-OfriaSlides.pdf, Spring 2024. The four week-02 images are from that deck.
+% The worked arrays, charts, and formulas are editable SlideDown objects.
+!set bg #F8FCFC
+!set color #142F3D
+!set accent #165D61
+!set linkcolor #075D80
+!set visitedlinkcolor #554579
+!set font Inter, Arial, sans-serif
+!set headfont Spectral, Georgia, serif
+!set size 33px
+!set palette midnight #1D3258
+!set palette ink #142F3D
+!set palette muted #415C69
+!set palette teal #086354
+!set palette blue #125E94
+!set palette purple #633E92
+!set palette orange #A13A16
+!set palette mint #CBF4E2
+!set palette sky #E1F2FD
+!set palette amber #FFEBB5
+!set palette gold #FFDB73
+!set palette aqua #86F6DF
+!set palette ice #CBEEFF
+!set palette rule #B3CFD7
+
+!style title {x=68, y=28, w=1144, size=54, color=midnight}
+!style night {w=1150, size=55, color=white}
+!style body {w=1136, size=35}
+!style center {w=1140, align=center, size=41, color=midnight}
+!style prompt {w=1140, align=center, size=37, color=teal}
+!style eq {w=1140, size=56, align=center, color=midnight}
+!style tab {size=30, pad=12, headerfill=midnight, headertext=white, bodyfill=white, stripe=#E9F5F8, bodytext=ink, stroke=rule, thick=2}
+!style tile {fill=sky, stroke=blue, thick=3, textcolor=ink, size=52, round=12, align=center, valign=middle, pad=0, z=3}
+!style sorted {$tile, fill=mint, stroke=teal}
+!style slot {fill=white, stroke=rule, thick=2, round=12}
+!style tick {color=muted, size=23, align=center, w=80}
+!style axis {stroke=#55707E, thick=3}
+!style grid {stroke=#BDD4DE, thick=1}
+!style aside {w=412, size=31}
+!style caption {size=27, color=muted, w=1110}
+!transition fade 0.35
+
+% 01 • Same lake as the original title page.
+{dim=0.32, tint=#FFFFFF} !bg(week-02/lake.jpg)
+@(65,47) {w=1150, size=40, color=midnight} **CSE 431  ·  CSE 830**
+@(60,136) {w=1170, size=96, color=midnight} **Asymptotic notation**
+@(69,548) {w=760, size=40, color=midnight} **Charles Ofria**
+@(71,614) {w=1050, size=32, color=midnight} Michigan State University  ·  January 25, 2027
+
+---
+% 02 • Do not name the algorithms yet. Collect predictions and revisit them on slide 15.
+{dim=0.66, tint=#071B32} !bg(week-02/clocks.jpg)
+@(68,47) {$night, size=60} **What does it mean if two programs tie?**
+...
+@(72,200) {w=1140, color=ice, size=42} You ran them on the **same machine**...
+...
+@(276,250) {w=1140, color=ice, size=42} ...with the **same compiler**...
+...
+@(251,300) {w=1140, color=ice, size=42} ...using the **same inputs**...
+...
+@(70,400) {$center, color=white, size=76} **1,024 items  ·  1 ms each**
+...
+[twice] {size=50, color=gold, gap=40} **What will happen at 2,048 items?**
+
+
+---
+% 03 • RAM. The call itself can be one step. Its body still costs work.
+{dim=0.83, tint=#06293B} !bg(week-02/circuit.png)
+@(68,35) {$night} **What counts as one step?**
+@(72,150) {w=1150, size=37, color=ice} A **random access machine (RAM)** works on machine words.
+...
+@(91,278) {w=525, size=43, color=gold} **One addition**
+@(655,278) {w=550, size=42, color=white} **1 step**
+...
+@(91,376) {w=525, size=43, color=gold} **One memory read**
+@(655,376) {w=550, size=42, color=white} **1 step**
+...
+@(91,474) {w=525, size=43, color=gold} **A loop or function?**
+...
+@(655,474) {w=556, size=39, color=white} **Count the work inside.**
+...
+@(70,608) {$center, size=35, color=aqua} How many times does each line run?
+
+---
+% 04 • Original array. Subscripts identify the two equal keys, not their ranks.
+{dim=0.88, tint=white} !bg(week-01/bookshelves.jpg)
+{$title} ### Insertion sort
+[nextkey] @(70,145) {$center, size=36} The first value is already sorted. Where should **7** go?
+!foreach k 0 4
+{$slot} !rect (${236+168*k},333) (136,112)
+!endfor
+[three] {$sorted} !rect (236,333) (136,112) 3
+[seven] {$tile} !rect (404,333) (136,112) 7
+[fourA] {$tile} !rect (572,333) (136,112) 4{{sub|a}}
+[nine] {$tile} !rect (740,333) (136,112) 9
+[fourB] {$tile} !rect (908,333) (136,112) 4{{sub|b}}
+[prefix] {stroke=teal, thick=8} !line (236,471) (372,471)
+[report] @(70,524) {$center} **1 sorted** · 0 shifts
+...
+!anim seven {y=210, fill=amber, stroke=orange} 0.38s
+>>>
+!anim seven {y=333, fill=mint, stroke=teal} 0.4s
+!anim prefix point 2 (540,471) 0.4s
+!anim report text **2 sorted** · 0 shifts
+!anim nextkey text Lift the next key. Shift larger values one place to the right.
+...
+!anim fourA {y=210, fill=amber, stroke=orange} 0.38s
+!anim report text **Which values in the sorted prefix exceed 4?**
+...
+!anim seven move (572,333) 0.45s
+>>>
+!anim fourA move (404,210) 0.36s
+>>>
+!anim fourA {y=333, fill=mint, stroke=teal} 0.38s
+!anim prefix point 2 (708,471) 0.38s
+!anim report text **3 sorted** · 1 shift
+...
+!anim nine {y=210, fill=amber, stroke=orange} 0.36s
+>>>
+!anim nine {y=333, fill=mint, stroke=teal} 0.38s
+!anim prefix point 2 (876,471) 0.38s
+!anim report text **4 sorted** · 1 shift
+>>>
+{$prompt, size=33, gap=29} How far will the second 4 travel?
+
+---
+% 05 • Let students call out the next comparison before moving each tile.
+{dim=0.88, tint=white} !bg(week-01/bookshelves.jpg)
+{$title} ### Where does the second 4 go?
+[condition] @(70,145) {$center, size=36} Shift a value right only if it is **strictly larger** than the key.
+!foreach k 0 4
+{$slot} !rect (${236+168*k},333) (136,112)
+!endfor
+{$sorted} !rect (236,333) (136,112) 3
+[first] {$sorted} !rect (404,333) (136,112) 4{{sub|a}}
+[seven] {$sorted} !rect (572,333) (136,112) 7
+[nine] {$sorted} !rect (740,333) (136,112) 9
+[key] {$tile} !rect (908,333) (136,112) 4{{sub|b}}
+[under] {stroke=teal, thick=8} !line (236,471) (876,471)
+[total] @(70,524) {$center} **4 sorted** · 1 shift
+...
+!anim key {y=210, fill=amber, stroke=orange} 0.4s
+!anim condition text **9 > 4**. Shift the 9.
+...
+!anim nine move (908,333) 0.42s
+>>>
+!anim key move (740,210) 0.34s
+!anim condition text **7 > 4**. Shift the 7.
+!anim total text **2 shifts** so far
+...
+!anim seven move (740,333) 0.42s
+>>>
+!anim key move (572,210) 0.34s
+!anim condition text **4 > 4** is false. What happens to the first 4?
+!anim total text **3 shifts** so far
+...
+!anim key {y=333, fill=mint, stroke=teal} 0.42s
+!anim under point 2 (1044,471) 0.42s
+!anim total text **5 sorted** · 3 shifts
+!anim condition text Equal keys stay in their original order. This sort is **stable**.
+...
+{$prompt, size=33, gap=21} After each pass, the sorted prefix contains exactly the keys seen so far.
+
+---
+% 06 • One unit per executed pseudocode line, including each loop test.
+% S counts successful while tests. Each pass ends with one more, unsuccessful test.
+{$title} ### How many times does each line run?
+@(72,133) {$body, size=31} Count one unit per line execution. Let **{{color=orange|S}}** be the number of shifts.
+[cost] @(75,204) {$tab, w=1130, size=28, pad=6, cells=body-hidden, colwidths=(67%,33%), colalign=(left,center)} | Insertion sort · positions start at 1 | Executions |
+|---|---|
+| `for i = 2 to n` | **n** tests |
+| {{nbsp}}{{nbsp}}{{nbsp}}{{nbsp}}`key = A[i]` | n − 1 |
+| {{nbsp}}{{nbsp}}{{nbsp}}{{nbsp}}`j = i − 1` | n − 1 |
+| {{nbsp}}{{nbsp}}{{nbsp}}{{nbsp}}`while j > 0 and A[j] > key` | **{{color=orange|S}}** + n − 1 |
+| {{nbsp}}{{nbsp}}{{nbsp}}{{nbsp}}{{nbsp}}{{nbsp}}{{nbsp}}{{nbsp}}`A[j + 1] = A[j]` | **{{color=orange|S}}** |
+| {{nbsp}}{{nbsp}}{{nbsp}}{{nbsp}}{{nbsp}}{{nbsp}}{{nbsp}}{{nbsp}}`j = j − 1` | **{{color=orange|S}}** |
+| {{nbsp}}{{nbsp}}{{nbsp}}{{nbsp}}`A[j + 1] = key` | n − 1 |
+!foreach r 2 8
+!anim cost[${r},1] show 0s
+!endfor
+...
+!anim cost[2,2] show 0.25s
+...
+!anim cost[3,2] show 0.2s
+!anim cost[4,2] show 0.2s
+!anim cost[8,2] show 0.2s
+...
+!anim cost[6,2] show 0.2s
+!anim cost[7,2] show 0.2s
+...
+!anim cost[5,2] show 0.2s
+[sum] @(70,618) {$prompt, size=33} Why does the while test run S + n − 1 times?
+...
+!anim sum text **T = 5n − 4 + 3S**
+...
+!anim sum text **T = 5(5) − 4 + 3(3) = 30** line executions
+
+---
+% 07 • Fix n before taking a minimum, maximum or expectation.
+{dim=0.91, tint=white} !bg(week-02/clocks.jpg)
+{$title} ### Five keys, five different values
+@(70,150) {$center} **T = 21 + 3S** {{nbsp}}·{{nbsp}} How much can the order matter?
+@(76,262) {$tab, w=1128, anim=byrow, size=31, pad=17, colwidths=(28%,41%,15%,16%), colalign=(left,center,center,center)} | Case | Input order | Shifts | Steps |
+|---|---|---|---|
+| **{{color=teal|Best}}** · min | 1 {{nbsp}} 2 {{nbsp}} 3 {{nbsp}} 4 {{nbsp}} 5 | 0 | **21** |
+| **{{color=orange|Worst}}** · max | 5 {{nbsp}} 4 {{nbsp}} 3 {{nbsp}} 2 {{nbsp}} 1 | 10 | **51** |
+| **{{color=purple|Average}}** | All orders equally likely | 5 | **36** |
+...
+@(70,584) {$prompt, size=35} Can we promise to finish in **36** steps? How about **51**?
+
+---
+% 08 • The columns count shifts as each successive key is inserted.
+{$title} ### Why ten shifts?
+@(74,142) {$body} An **inversion** is a pair in the wrong order. Each shift fixes one.
+@(85,252) {size=37, w=445, color=midnight} **5 {{nbsp}} 4 {{nbsp}} 3 {{nbsp}} 2 {{nbsp}} 1**
+[shiftcount] @(75,351) {size=37, w=485, color=orange} Insert 4 past the 5.
+!foreach k 1 4
+@( ${580+141*k-45},510) {$tick, size=28, color=midnight} Key ${5-k}
+!endfor
+!foreach k 1 4
+...
+!foreach j 1 ${k}
+{$tile, size=28, fill=amber, stroke=orange, thick=2, round=5} !rect (${580+141*k-43},${501-67*j}) (85,59) ${6-j}
+!endfor
+!if k == 2
+!anim shiftcount text Insert 3 past 4 and 5.
+!endif
+!if k == 3
+!anim shiftcount text Insert 2 past 3, 4 and 5.
+!endif
+!if k == 4
+!anim shiftcount text **1 + 2 + 3 + 4 = 10**
+!endif
+!endfor
+...
+!anim shiftcount text **1 + 2 + … + (n − 1)**
+...
+!anim shiftcount text **n(n − 1) / 2** pairs
+[maxT] @(70,595) {$center, size=38} Worst case {{nbsp}} **$T = 5n - 4 + 3n(n - 1)/2$**
+...
+!anim maxT text Worst case {{nbsp}} **$T = (3n^2 + 7n)/2 - 4$**
+
+---
+% 09 • Count a pair once and add expectations. No independence assumption.
+{dim=0.9, tint=white} !bg(week-01/bookshelves.jpg)
+{$title} ### What if every order is equally likely?
+@(70,144) {$center, size=36} Pick any two distinct keys, say **2** and **5**.
+!foreach k 0 2
+@(${210+k*335},279) {w=180, size=52, align=center, color=muted} • • •
+!endfor
+[two] {$tile} !rect (401,264) (140,106) 2
+[five] {$sorted} !rect (735,264) (140,106) 5
+[pair] @(70,415) {$center} **No inversion**
+...
+!anim two path (568,130) (735,264) 0.78s
+!anim five path (568,461) (401,264) 0.78s
+!anim pair hide 0.2s
+>>>
+[invert] @(70,415) {$center, color=orange} **One inversion**
+...
+!anim invert text Each pair contributes **½ shift on average**.
+...
+@(70,551) {$center, size=45} **E[S] = ½ × n(n − 1)/2 = {{color=teal|n(n − 1)/4}}**
+
+---
+% 10 • Both scales are linear. The quadratic Béziers interpolate the exact line counts.
+% x = 120 + 756(n−1)/(N−1). First y=590−2T, then y=590−T/40.
+{$title} ### What changes when we zoom out?
+@(76,126) {$caption} Line executions
+{$grid} !line (120,190) (876,190)
+{$grid} !line (120,390) (876,390)
+{$axis} !line (120,183) (120,590)
+{$axis} !line (120,590) (880,590)
+[high] @(12,172) {$tick, w=96, align=right} 200
+[mid] @(12,372) {$tick, w=96, align=right} 100
+@(28,570) {$tick, align=right} 0
+@(80,602) {$tick} 1
+[limit] @(836,602) {$tick} 10
+@(315,626) {$tick, w=370, size=27} Number of keys (n)
+[best] {stroke=teal, thick=6} !line (120,588) (876,498)
+[bname] @(906,472) {w=337, size=34, color=teal} **Best** · 46
+...
+[worst] {stroke=orange, thick=6, fill=none} !curve (120,588) (498,529.5) (876,228)
+[wname] @(906,202) {w=337, size=34, color=orange} **Worst** · 181
+...
+[avg] {stroke=purple, thick=6, fill=none} !curve (120,588) (498,536.25) (876,363)
+[aname] @(906,337) {w=337, size=34, color=purple} **Average** · 113.5
+...
+!anim limit text 100
+!anim high text 16,000
+!anim mid text 8,000
+!anim worst point 1 (120,589.975) 0.85s
+!anim worst point 2 (498,581.93125) 0.85s
+!anim worst point 3 (876,206.35) 0.85s
+!anim avg point 1 (120,589.975) 0.85s
+!anim avg point 2 (498,582.859375) 0.85s
+!anim avg point 3 (876,391.975) 0.85s
+!anim best point 1 (120,589.975) 0.85s
+!anim best point 2 (876,577.6) 0.85s
+!anim wname move (906,180) 0.85s
+!anim wname text **Worst** · 15,346
+!anim aname move (906,366) 0.85s
+!anim aname text **Average** · 7,921
+!anim bname move (906,552) 0.85s
+!anim bname text **Best** · 496
+...
+!anim wname text **Worst** · quadratic
+!anim aname text **Avg.** · quadratic
+!anim bname text **Best** · linear
+
+---
+% 11 • Give each half to insertion sort for now. Assume an even n.
+{$title} ### Divide and conquer
+@(686,153) {w=498} ![Three people working on separate pieces of an assembly line.](week-02/divide.jpg)
+@(78,168) {w=585, size=39, color=midnight} Can we sort faster by splitting the work?
+...
+@(78,330) {w=605, size=33, gap=34} **{{color=blue|Divide}}** the list into two halves.
+...
+**{{color=purple|Conquer}}** each with insertion sort.
+...
+{w=1090} **{{color=teal|Combine}}** the two sorted halves by merging them.
+...
+@(70,601) {$prompt, size=36} **$2 \times (n/2)^2 = n^2/2$** {{nbsp}}·{{nbsp}} What will the merge cost?
+
+---
+% 12 • Input colors track the origin of each item. Pause after the first choices.
+{dim=0.91, tint=white} !bg(week-01/bookshelves.jpg)
+{$title} ### Merging two sorted lists
+[question] @(70,131) {$center, size=36} Which two values could come first?
+!foreach k 0 3
+{$slot} !rect (${77+k*127},223) (96,86)
+{$slot} !rect (${726+k*127},223) (96,86)
+!endfor
+!foreach k 0 7
+{$slot} !rect (${165+121*k},436) (96,86)
+!endfor
+[a] {$tile, size=45} !rect (77,223) (96,86) 1
+[b] {$tile, size=45} !rect (204,223) (96,86) 4
+[c] {$tile, size=45} !rect (331,223) (96,86) 6
+[d] {$tile, size=45} !rect (458,223) (96,86) 7
+[e] {$sorted, size=45} !rect (726,223) (96,86) 2
+[f] {$sorted, size=45} !rect (853,223) (96,86) 3
+[g] {$sorted, size=45} !rect (980,223) (96,86) 5
+[h] {$sorted, size=45} !rect (1107,223) (96,86) 8
+...
+!anim a {stroke=orange, thick=7} 0.2s
+!anim e {stroke=orange, thick=7} 0.2s
+!anim question text Take the smaller front value. **1 < 2**.
+...
+!anim a {x=165, y=436, stroke=blue, thick=3} 0.5s
+!anim b {stroke=orange, thick=7} 0.25s
+!anim question text **4 or 2?**
+...
+!anim e {x=286, y=436, stroke=teal, thick=3} 0.5s
+!anim f {stroke=orange, thick=7} 0.25s
+!anim question text **4 or 3?**
+...
+!anim f {x=407, y=436, stroke=teal, thick=3} 0.5s
+!anim g {stroke=orange, thick=7} 0.25s
+!anim question text **4 or 5?**
+...
+!anim b {x=528, y=436, stroke=blue, thick=3} 0.42s
+!anim c {stroke=orange, thick=7} 0.25s
+!anim question text **6 or 5?**
+>>> 0.32s
+!anim g {x=649, y=436, stroke=teal, thick=3} 0.42s
+!anim h {stroke=orange, thick=7} 0.25s
+!anim question text **6 or 8?**
+>>> 0.32s
+!anim c {x=770, y=436, stroke=blue, thick=3} 0.42s
+!anim d {stroke=orange, thick=7} 0.25s
+!anim question text **7 or 8?**
+>>> 0.32s
+!anim d {x=891, y=436, stroke=blue, thick=3} 0.42s
+!anim question text One list is empty. Copy what remains.
+>>> 0.32s
+!anim h {x=1012, y=436, stroke=teal, thick=3} 0.42s
+...
+!anim question text **8 values in. 8 values out.**
+@(70,585) {$prompt} **n** writes and at most **n − 1** comparisons
+
+---
+% 13 • Merge sort, for powers of two. Count output writes at each level.
+{$title} ### What if we keep dividing?
+@(74,134) {$body, size=33} **Merge sort** splits down to single keys. Each key is already sorted.
+!style run {$tile, size=35, round=8, thick=2}
+@(74,243) {w=195, size=30, color=muted, gap=47.5} Start
+{$run} !rect (265,228) (88,75) 7
+{$run} !rect (370,228) (88,75) 4
+{$run} !rect (475,228) (88,75) 1
+{$run} !rect (580,228) (88,75) 6
+{$run} !rect (685,228) (88,75) 5
+{$run} !rect (790,228) (88,75) 2
+{$run} !rect (895,228) (88,75) 8
+{$run} !rect (1000,228) (88,75) 3
+...
+8 writes
+{$run, fill=mint, stroke=teal} !rect (265,319) (193,75) 4 {{nbsp}} 7
+{$run, fill=mint, stroke=teal} !rect (475,319) (193,75) 1 {{nbsp}} 6
+{$run, fill=mint, stroke=teal} !rect (685,319) (193,75) 2 {{nbsp}} 5
+{$run, fill=mint, stroke=teal} !rect (895,319) (193,75) 3 {{nbsp}} 8
+...
+8 writes
+{$run, fill=mint, stroke=teal} !rect (265,410) (403,75) 1 {{nbsp}} 4 {{nbsp}} 6 {{nbsp}} 7
+{$run, fill=mint, stroke=teal} !rect (685,410) (403,75) 2 {{nbsp}} 3 {{nbsp}} 5 {{nbsp}} 8
+...
+8 writes
+{$run, fill=amber, stroke=orange} !rect (265,501) (823,75) 1 {{nbsp}} 2 {{nbsp}} 3 {{nbsp}} 4 {{nbsp}} 5 {{nbsp}} 6 {{nbsp}} 7 {{nbsp}} 8
+...
+[levels] @(70,608) {$prompt, size=37} **8 × 3 = 24** writes. How many for 16 keys?
+...
+!anim levels text **16 × 4 = 64** {{nbsp}}·{{nbsp}} For powers of two, **n × log₂ n** writes.
+
+---
+% 14 • Simplified models, not benchmarks. The bold entries are row minima.
+{$title} ### Which model wins?
+@(71,135) {$body, size=31} Suppose insertion sort costs **$n^2$** steps and each merge level costs **$8n$**.
+@(74,219) {$tab, w=1132, size=29, pad=7, anim=byrow, colwidths=(14%,21%,33%,32%), colalign=(center,center,center,center)} | Keys | Insertion | Split once | Merge sort |
+|---|---|---|---|
+| **$n$** | **$n^2$** | **$n^2/2 + 8n$** | **$8n \log_2 n$** |
+| 8 | **{{color=teal|64}}** | 96 | 192 |
+| 16 | **{{color=teal|256}}** | **{{color=teal|256}}** | 512 |
+| 32 | 1,024 | **{{color=teal|768}}** | 1,280 |
+| 64 | 4,096 | **{{color=teal|2,560}}** | 3,072 |
+| 128 | 16,384 | 9,216 | **{{color=teal|7,168}}** |
+...
+[split] @(70,616) {$prompt, size=35} What did splitting **once** change about the growth rate?
+...
+!anim split text The leading term shrank by half. Growth is still **quadratic**.
+
+---
+% 15 • Return to the first prediction. Each model is scaled to match the observed 1 ms.
+{dim=0.69, tint=#071B32} !bg(week-02/clocks.jpg)
+@(68,47) {$night} **Back to the tie at 1,024 items**
+@(74,165) {w=1150, size=37, color=ice} Both models start at **1 ms**. What do they predict at **2,048**?
+@(87,289) {w=456, size=44, color=gold} **A grows as $n^2$**
+...
+@(565,289) {w=655, size=44, color=white} $2^2 \times 1$ ms = **4 ms**
+...
+@(87,419) {w=462, size=44, color=aqua} **B grows as $n \log_2 n$**
+...
+@(565,419) {w=655, size=44, color=white} $2 \times (11/10) \times 1$ ms = **2.2 ms**
+...
+@(70,590) {$center, size=36, color=ice} Doubling the input takes $\log_2 n$ from **10** to **11**.
+
+---
+% 16 • One function for all three bounds. The dots are integer input sizes.
+{$title} ### Can a jagged curve have a simple bound?
+!import(week-02/jagged-plot.psl)
+@(806,161) {$aside, color=blue, size=38} **T(n) in steps**
+...
+{size=34, color=ink, gap=36} Even $n$ {{nbsp}} **$n^2$**
+...
+{gap=23} Odd $n$ {{nbsp}} **$n^2 + 40$**
+...
+[base] {stroke=teal, thick=5, fill=none} !curve (116,600) (428,600) (740,398.4)
+@(806,462) {$aside, color=teal, size=34} Does **$T(n) \le n^2$** hold for every $n$?
+...
+!anim dot5 {fill=gold, stroke=orange, thick=7} 0.3s
+{size=33, color=orange, gap=25} **T(5) = 65 > 25**
+
+---
+% 17 • Multiply by a fixed constant, then choose a point beyond all failures.
+{$title} ### How about twice the height?
+!import(week-02/jagged-plot.psl)
+[upper] {stroke=teal, thick=5, fill=none} !curve (116,600) (428,600) (740,398.4)
+@(804,159) {$aside, size=34, color=blue} **$n^2 \le T(n) \le n^2 + 40$**
+...
+!anim upper point 3 (740,196.8) 0.85s
+@(806,249) {$aside, color=teal, size=34} Does **$2n^2$** work?
+...
+!anim dot5 {fill=gold, stroke=orange, thick=7} 0.3s
+{size=33, color=orange, gap=31} At 5, **65 > 50**.
+...
+[cut] {stroke=purple, thick=3} !line (480,211) (480,601)
+@(386,155) {$tick, w=188, color=purple, size=30} **n₀ = 7**
+@(543,202) {$tick, w=169, color=purple, size=26} **n ≥ 7 →**
+@(806,420) {$aside} For **every $n \ge 7$**, {{br}}$40 \le n^2$, so {{br}}**$n^2 + 40 \le 2n^2$**.
+...
+{size=40, color=teal, gap=30} **$T \in O(n^2)$**
+
+---
+% 18 • Upper and lower constants refer to the same comparison function.
+{$title} ### Can we bound it from below?
+!import(week-02/jagged-plot.psl)
+{stroke=teal, thick=5, fill=none} !curve (116,600) (428,600) (740,196.8)
+[cut] {stroke=purple, thick=3} !line (480,211) (480,601)
+@(386,155) {$tick, w=188, color=purple, size=30} **n₀ = 7**
+@(543,202) {$tick, w=169, color=purple, size=26} **n ≥ 7 →**
+@(802,160) {$aside, size=34, color=teal, gap=9} **Upper bound**
+{size=33, color=ink} $T(n) \le 2n^2$ for $n \ge 7$
+...
+{stroke=orange, thick=6, fill=none} !curve (116,600) (428,600) (740,398.4)
+@(802,306) {$aside, size=34, color=orange, gap=9} **Lower bound**
+{size=33, color=ink} $T(n) \ge n^2$ for all $n$
+...
+{size=34, color=orange, gap=21} **$T \in \Omega(n^2)$**
+...
+@(802,529) {$aside, size=35, color=midnight, gap=9} **$n^2 \le T(n) \le 2n^2$**
+{size=40, color=blue} **$T \in \Theta(n^2)$**
+
+---
+% 19 • Quantifiers matter. A single choice of constants must work for the entire tail.
+{$title} ### What do O, Ω and Θ mean?
+@(74,143) {$body, size=31, gap=1} Pick **positive constants** and a threshold **n₀**. The inequality must hold for
+**every n ≥ n₀**. Assume f and g are nonnegative there.
+...
+@(82,284) {w=324, color=teal, size=39} **f ∈ O(g)**
+@(426,284) {w=470, color=teal, size=39} f(n) ≤ c g(n)
+@(894,284) {w=326, color=teal, size=36} **Upper bound**
+...
+@(82,377) {w=324, color=orange, size=39} **f ∈ Ω(g)**
+@(426,377) {w=470, color=orange, size=39} f(n) ≥ c g(n)
+@(894,377) {w=326, color=orange, size=36} **Lower bound**
+...
+@(82,470) {w=324, color=blue, size=39} **f ∈ Θ(g)**
+@(426,470) {w=470, color=blue, size=39} c₁ g(n) ≤ f(n) ≤ c₂ g(n)
+@(894,470) {w=326, color=blue, size=36} **Tight bound**
+...
+@(70,599) {$prompt, size=34} You’ll also see **f(n) = O(g(n))**. Read it as “f belongs to O(g).”
+
+---
+% 20 • Return to the sorted input to distinguish the case from the type of bound.
+{dim=0.91, tint=white} !bg(week-01/bookshelves.jpg)
+{$title} ### Does Big O mean “worst case”?
+@(70,148) {$center, size=36} Consider insertion sort on an **already sorted** list.
+!foreach k 1 5
+{$sorted} !rect (${80+160*k},255) (130,99) ${k}
+!endfor
+...
+@(70,400) {$center, size=38} **Best case** {{nbsp}}·{{nbsp}} 0 shifts {{nbsp}}·{{nbsp}} T(n) = 5n − 4
+...
+[bound] {$prompt, size=36, gap=42} Is this **$O(n)$**? {{nbsp}} Is it **$O(n^2)$**?
+...
+!anim bound text **Both.** For $n \ge 1$, {{nbsp}} $5n - 4 \le 5n \le 5n^2$.
+...
+{$center, size=33, gap=52} The **case** selects a function. **Big O** gives it an upper bound.
+
+---
+% 21 • The early negative values are irrelevant once we pick a threshold.
+{dim=0.9, tint=white} !bg(week-01/desk.jpg)
+{$title} ### Can we prove a tight bound?
+@(70,141) {$eq, size=57} **$f(n) = 3n^2 - 100n + 6$**
+...
+@(85,292) {w=347, size=37, color=teal} **For n ≥ 1**
+@(430,292) {w=760, size=37, color=teal} $-100n + 6 \le 0$, so **$f(n) \le 3n^2$**.
+...
+[lower] @(85,390) {w=347, size=37, color=orange} **For n ≥ ?**
+@(430,390) {w=789, size=37, color=orange} $f(n) - 2n^2 =$ **$n(n - 100) + 6$**
+...
+!anim lower text **For n ≥ 100**
+{w=765, gap=16} $n(n - 100) \ge 0$, so **$f(n) \ge 2n^2$**.
+...
+[witness] @(70,589) {$center, size=42} **$2n^2 \le f(n) \le 3n^2$** {{nbsp}} whenever **$n \ge 100$**
+...
+!anim witness text **$f \in \Theta(n^2)$** {{nbsp}}·{{nbsp}} $c_1 = 2,\ c_2 = 3,\ n_0 = 100$
+
+---
+% 22 • Ask for all three answers in a row before the reveal.
+{$title} ### How many other bounds are true?
+@(70,144) {$center, size=35} For $n \ge 100$, {{nbsp}} **$2n^2 \le f(n) = 3n^2 - 100n + 6 \le 3n^2$**.
+[compare] @(106,230) {$tab, w=1068, size=32, pad=12, cells=body-hidden, colwidths=(22%,26%,26%,26%), colalign=(center,center,center,center)} | g(n) | f ∈ O(g)? | f ∈ Ω(g)? | f ∈ Θ(g)? |
+|---|---|---|---|
+| **$n$** | No | **{{color=teal|Yes}}** | No |
+| **$n^2$** | **{{color=teal|Yes}}** | **{{color=teal|Yes}}** | **{{color=teal|Yes}}** |
+| **$n^3$** | **{{color=teal|Yes}}** | No | No |
+!foreach r 2 4
+!anim compare[${r},1] show 0s
+!endfor
+!foreach r 2 4
+...
+!foreach c 2 4
+!anim compare[${r},${c}] show 0.27s
+!endfor
+!endfor
+...
+[why] @(70,564) {$prompt, size=33} Could a huge constant make **f(n) ≤ cn**?
+...
+!anim why text Once **$n > c/2$**, even the lower bound **$2n^2$** exceeds **$cn$**.
+...
+!anim why text For any **$c > 0$**, **$cn^3 > 3n^2$** once **$n > 3/c$**. So $f \notin \Omega(n^3)$.
+
+---
+% 23 • A lower bound and an upper bound need not match.
+{$title} ### Is either bound tight?
+!import(week-02/alternating-plot.psl)
+@(805,172) {$aside, size=34, color=blue} **$f(n) = n$** for even $n$ {{br}}**$f(n) = n^2$** for odd $n$
+...
+{stroke=teal, thick=5, fill=none} !curve (116,600) (428,600) (740,196.8)
+{stroke=orange, thick=5} !line (116,600) (740,566.4)
+{size=38, color=ink, gap=45} **{{color=orange|$n$}} $\le f(n) \le$ {{color=teal|$n^2$}}**
+...
+{size=30, gap=53} For odd $n$, **$f(n)/n = n$**. {{br}}So **$f \notin O(n)$**.
+...
+{gap=35} For even $n$, **$f(n)/n^2 = 1/n$**. {{br}}So **$f \notin \Omega(n^2)$**.
+
+---
+% 24 • Practice question 1 from the original lecture.
+{$title} ### Must one function be O of the other?
+!import(week-02/alternating-plot.psl)
+@(805,162) {$aside, color=blue} **$f$** grows as $n$ on evens {{br}}and $n^2$ on odds.
+...
+!foreach k 1 11
+{stroke=purple, thick=3} !line (${116+52*k},${600-2.8*k*(1+(k-1)*((k+1)%2))}) (${168+52*k},${600-2.8*(k+1)*(1+k*(k%2))})
+!endfor
+!foreach k 1 12
+{stroke=purple, fill=white, thick=4, z=5} !circle (${116+52*k},${600-2.8*k*(1+(k-1)*((k+1)%2))}) 8
+!endfor
+{color=purple, gap=30} **$g$** reverses the rule. {{br}}$n^2$ on evens, $n$ on odds.
+...
+{color=ink, gap=37} **Odd n** {{nbsp}} f(n)/g(n) = n
+...
+{gap=32} **Even n** {{nbsp}} g(n)/f(n) = n
+...
+{size=33, color=orange, gap=44} **f ∉ O(g) and g ∉ O(f)**
+
+---
+% 25 • Connect the number of levels to logarithms as inverse exponents.
+{dim=0.82, tint=#071B32} !bg(week-01/network.jpg)
+@(68,38) {$night} **How many doublings make 32?**
+!foreach k 0 5
+!if k == 1
+...
+!endif
+!if k > 1
+>>> 0.26s
+!endif
+@(${81+k*195},191) {w=136, align=center, size=66, color=gold} **${round(exp(k*log(2)))}**
+@(${81+k*195},301) {w=136, align=center, size=34, color=ice} $2^{${k}}$
+!endfor
+...
+[logrule] @(70,422) {$center, color=white, size=54} **$2^5 = 32$** {{nbsp}} ⇔ {{nbsp}} **$\log_2 32 = 5$**
+...
+!anim logrule text **$b^x = y$** {{nbsp}} ⇔ {{nbsp}} **$\log_b y = x$**
+...
+@(70,568) {$center, color=aqua, size=37} **$2^{\log_2 y} = y$** {{nbsp}} and {{nbsp}} **$\log_b(y^k) = k \log_b y$** {{nbsp}} for $b > 1$, $y > 0$
+
+---
+% 26 • All logarithm bases here are fixed and greater than one.
+{$title} ### Does the base change the growth rate?
+@(70,143) {$center, size=39, gap=41} **$\log_2 1{,}024 = 10$** {{nbsp}} and {{nbsp}} **$\log_4 1{,}024 = 5$**
+...
+{size=42, color=teal} **$\log_a n = \log_b n / \log_b a$**
+...
+{size=33, color=midnight, gap=42} With fixed bases a, b > 1, changing base multiplies by a constant.
+...
+{$prompt, size=38, gap=61} Which grows faster, **$n \log_2 n$** or **$n^2$**?
+...
+[ratio] {$center, size=41, gap=50} **$(n \log_2 n) / n^2 = (\log_2 n) / n$**
+...
+!anim ratio text At $n = 2^k$, the ratio is **$k / 2^k$**.
+...
+!anim ratio text **$(\log_2 n) / n \to 0$** {{nbsp}}·{{nbsp}} **$n^2$** grows faster.
+
+---
+% 27 • Plot positive integer n from 1 through 64, joined to guide the eye.
+% The last click rescales the same graph by a factor of six vertically.
+{$title} ### What grows faster than a logarithm?
+@(70,127) {$caption, w=345} Work
+!foreach j 1 4
+{$grid} !line (118,${592-100*j}) (811,${592-100*j})
+[scale${j}] @(24,${574-100*j}) {$tick, align=right} ${16*j}
+@(${67+176*j},606) {$tick} ${16*j}
+!endfor
+{$axis} !line (118,184) (118,592)
+{$axis} !line (118,592) (817,592)
+@(24,574) {$tick, align=right} 0
+@(78,606) {$tick} 1
+@(420,646) {$tick, size=26} n
+@(882,168) {w=328, size=35, color=midnight} **At n = 64**
+!foreach k 1 63
+[lg${k}] {stroke=orange, thick=5} !line (${107+11*k},${592-6.25*log2(k)}) (${118+11*k},${592-6.25*log2(k+1)})
+!endfor
+{size=34, color=orange, gap=49} **log₂ n = 6**
+...
+!foreach k 1 63
+[sq${k}] {stroke=teal, thick=5} !line (${107+11*k},${592-6.25*sqrt(k)}) (${118+11*k},${592-6.25*sqrt(k+1)})
+!endfor
+{color=teal, gap=35} **√n = 8**
+...
+[linn] {stroke=purple, thick=5} !line (118,585.75) (811,192)
+{color=purple} **n = 64**
+...
+[guess] @(875,524) {w=364, size=34, color=blue} **n log₂ n = ?**
+...
+!foreach j 1 4
+!anim scale${j} text ${96*j}
+!endfor
+!foreach k 1 63
+!anim lg${k} point 1 (${107+11*k},${592-6.25*log2(k)/6}) 0.68s
+!anim lg${k} point 2 (${118+11*k},${592-6.25*log2(k+1)/6}) 0.68s
+!anim sq${k} point 1 (${107+11*k},${592-6.25*sqrt(k)/6}) 0.68s
+!anim sq${k} point 2 (${118+11*k},${592-6.25*sqrt(k+1)/6}) 0.68s
+!endfor
+!anim linn point 1 (118,590.9583) 0.68s
+!anim linn point 2 (811,525.3333) 0.68s
+>>>
+!foreach k 1 63
+{stroke=blue, thick=5} !line (${107+11*k},${592-6.25*k*log2(k)/6}) (${118+11*k},${592-6.25*(k+1)*log2(k+1)/6})
+!endfor
+!anim guess text **n log₂ n = 384**
+
+---
+% 28 • Rounded times, with 365.25 days per year. Reveal exponential costs last.
+{$title} ### One microsecond per step
+@(72,130) {$body, size=32} How long would these step counts take? Times are approximate.
+[times] @(79,203) {$tab, size=27, pad=6, w=1122, cells=body-hidden, colwidths=(20%,23%,24%,33%), colalign=(center,center,center,center)} | Steps | n = 10 | n = 30 | n = 60 |
+|---|---|---|---|
+| **$\log_2 n$** | 3.3 µs | 4.9 µs | 5.9 µs |
+| **$n$** | 10 µs | 30 µs | 60 µs |
+| **$n \log_2 n$** | 33 µs | 147 µs | 354 µs |
+| **$n^2$** | 0.1 ms | 0.9 ms | 3.6 ms |
+| **$n^3$** | 1 ms | 27 ms | 216 ms |
+| **$n^5$** | 0.1 s | 24.3 s | 13 min |
+| **$2^n$** | 1.02 ms | 17.9 min | **{{color=orange|36,534 years}}** |
+| **$3^n$** | 59 ms | 6.5 years | **{{color=orange|$1.34 × 10^{15}$ years}}** |
+!foreach r 2 9
+!anim times[${r},1] show 0s
+!endfor
+!foreach j 2 4
+...
+!foreach r 2 7
+!anim times[${r},${j}] show 0.24s
+!endfor
+!endfor
+!foreach r 8 9
+...
+!anim times[${r},2] show 0.25s
+!anim times[${r},3] show 0.25s
+...
+!anim times[${r},4] show 0.25s
+!endfor
+
+---
+% 29 • y = 600 − 13 log10(work). The two large-n curves cross between 58 and 59.
+{$title} ### When does $2^n$ overtake $n^{10}$?
+@(72,131) {$caption} Work on a logarithmic scale
+!foreach j 1 3
+{$grid} !line (132,${600-130*j}) (852,${600-130*j})
+@(35,${580-130*j}) {$tick, align=right, size=25} $10^{${10*j}}$
+!endfor
+{$axis} !line (132,182) (132,600)
+{$axis} !line (132,600) (860,600)
+@(35,581) {$tick, align=right} 1
+!foreach j 1 10
+@(${12+80*j},611) {$tick} ${10*j}
+!endfor
+@(452,649) {$tick, size=25} n
+!foreach k 10 99
+{stroke=teal, thick=5} !line (${52+8*k},${600-130*log(k)/log(10)}) (${60+8*k},${600-130*log(k+1)/log(10)})
+!endfor
+@(904,185) {w=313, color=teal, size=41} **$n^{10}$**
+...
+{stroke=orange, thick=6} !line (132,${600-130*log(2)/log(10)}) (852,${600-1300*log(2)/log(10)})
+{color=orange, gap=23} **$2^n$**
+...
+[cross] {stroke=purple, thick=3} !line (452,201) (452,600)
+[sample] @(904,405) {w=317, size=34, color=midnight} At **$n = 50$** {{br}}**$2^{50} < 50^{10}$**
+...
+!anim cross move (532,201) 0.72s
+!anim sample text At **$n = 60$** {{br}}**$2^{60} > 60^{10}$**
+...
+{w=310, size=30, color=purple, gap=41} The lead switches at **n = 59**.
+
+---
+% 30 • Ask for the eventual order. Large crossover points do not invalidate it.
+{dim=0.84, tint=#071B32} !bg(week-01/network.jpg)
+@(68,38) {$night} **Where does $1.1^n$ belong?**
+@(72,154) {w=1142, color=ice, size=36} Put these in order of growth for **sufficiently large** n.
+...
+[order] @(70,288) {$center, size=55, color=white} **$n^2 < n^{10} < n^{20} < 2^n < 3^n < n^n$**
+
+...
+!anim order text **$n^2 < n^{10} < n^{20} <$ {{color=gold|$1.1^n$}} $< 2^n < 3^n < n^n$**
+
+...
+{size=38, color=gold, gap=68} Compare their logarithms.
+...
+{size=40, color=white, gap=60} Eventually **20 log n < n log 1.1**.
+
+---
+% 31 • Practice question 2. The two expressions differ by one character.
+{dim=0.78, tint=#06162E} !bg(week-02/circuit.png)
+@(68,42) {$night} **Which functions belong to $O(2^n)$?**
+@(87,205) {w=454, color=gold, size=64} **$2^{n + 1}$**
+...
+@(525,211) {w=665, color=white, size=43} $2^{n + 1} / 2^n =$ **$2$**
+...
+{w=670, color=aqua, size=34, gap=29} **Yes.** The ratio is constant.
+...
+@(87,404) {w=454, color=gold, size=64} **$2^{2n}$**
+...
+@(525,410) {w=665, color=white, size=43} $2^{2n} / 2^n =$ **$2^n$**
+...
+{w=676, color=aqua, size=34, gap=29} **No.** The ratio grows without bound.
+...
+@(70,613) {$center, color=ice, size=36} What happens if we replace **n + 1** with **n + 100**?
+
+---
+% 32 • Practice questions 3 and 4. Assume eventually nonnegative functions.
+{$title} ### Can we chain upper bounds?
+@(78,143) {$body, size=39} Is **f ∈ O(f)**? {{nbsp}} {{color=muted|Reflexivity}}
+...
+{size=36, color=teal} Yes. Choose **c = 1**. Then f(n) ≤ 1 × f(n).
+...
+{color=ink, gap=66} If **f ∈ O(g)** and **g ∈ O(h)**, must **f ∈ O(h)**? {{nbsp}} {{color=muted|Transitivity}}
+...
+@(78,426) {w=566, color=blue, size=34} f(n) ≤ **a** g(n) for n ≥ **n₁**
+@(665,426) {w=571, color=purple, size=34} g(n) ≤ **b** h(n) for n ≥ **n₂**
+...
+@(70,529) {$center, size=41} **f(n) ≤ a g(n) ≤ ab h(n)**
+...
+{$prompt, size=34, gap=22} Choose **c = ab** and **n₀ = max(n₁, n₂)**.
+
+---
+% 33 • Let students choose witnesses before revealing one possible answer.
+{dim=0.81, tint=white} !bg(week-02/lake.jpg)
+{$title} ### One last bound
+@(70,153) {$eq, size=53} **T(n) = n log₂ n + 20n**
+{size=39, gap=46} Find a **tight bound**. Which constants prove it?
+...
+{size=37, color=teal, gap=57} For n ≥ 2, log₂ n ≥ 1. So **20n ≤ 20n log₂ n**.
+...
+{size=41, color=midnight, gap=27} **n log₂ n ≤ T(n) ≤ 21n log₂ n**
+...
+{$prompt, size=40, gap=22} **T ∈ Θ(n log n)**
+...
+{$center, size=28, gap=27} [Review the worked examples](../../lecture02.html) {{nbsp}}·{{nbsp}} [Next class · Analyzing recursion](../../schedule.html#class-2027-01-27)

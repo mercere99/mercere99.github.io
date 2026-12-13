@@ -199,6 +199,13 @@ kbd{font-family:var(--mono);font-size:11px;background:var(--panel2);border:1px s
 .stage-wrap{flex:1;display:flex;flex-direction:column;min-width:0}
 .stage{flex:1;display:flex;align-items:center;justify-content:center;padding:22px;min-height:0}
 .stage-holder{position:relative;box-shadow:0 10px 34px rgba(0,0,0,.5);border-radius:4px;overflow:hidden}
+.placement-guides{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden}
+.placement-guides.picking{pointer-events:auto;cursor:crosshair}
+.placement-guides i{position:absolute;background:#1686f2;box-shadow:0 0 1px #fff}
+.placement-guides i.aligned{background:#dc3281}
+.placement-guides i:first-child{width:1px;inset:0 auto 0 0}
+.placement-guides i:nth-child(2){height:1px;inset:0 0 auto}
+.placement-guides span{position:absolute;white-space:nowrap;color:#fff;background:#142339ee;padding:4px 7px;border-radius:4px;font:12px/1.4 monospace}
 .stage:focus-visible{outline:2px solid var(--amber);outline-offset:-3px}
 .presenter-pointer{position:absolute;z-index:2;pointer-events:none;transform:translate(-50%,-50%);width:clamp(14px,1.4vw,26px);aspect-ratio:1;
                   border-radius:50%;background:#e92332;border:2px solid white;box-shadow:0 0 0 1px #202020,0 1px 5px #0009}
@@ -211,6 +218,13 @@ kbd{font-family:var(--mono);font-size:11px;background:var(--panel2);border:1px s
 .slide .flow.title-slide{justify-content:center;align-items:center;text-align:center}
 .slide .abs-layer{position:absolute;inset:0;pointer-events:none}
 .slide .abs-layer>*{pointer-events:auto}
+.slide .abs-layer>.text-run,.slide .text-tail{display:flex;flex-direction:column;align-items:flex-start;pointer-events:none}
+.slide .text-run{position:absolute;right:0}
+.slide .text-run .abs-item{position:relative;flex:none;pointer-events:auto}
+/* Only the first row determines a centered anchor. The remaining rows extend below it. */
+.slide .text-run.centered,.slide .centered .text-tail{width:0;height:0;align-items:center}
+.slide .text-run.centered{justify-content:center}
+.slide .centered .abs-item{width:max-content}
 .slide svg.overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .slide .s-embed{position:relative;border-radius:8px;overflow:hidden;box-shadow:0 6px 22px rgba(0,0,0,.28);background:#0d1016}
 .slide .s-embed iframe{width:100%;height:100%;border:0;display:block;background:#fff}
@@ -472,7 +486,7 @@ kbd{font-family:var(--mono);font-size:11px;background:var(--panel2);border:1px s
     <button class="rail-toggle" id="railToggle" title="Hide thumbnails">‹</button>
     <div class="stage-wrap">
       <div class="stage" role="region" aria-label="Slide preview"><div class="stage-holder" id="stageHolder"></div></div>
-      <div class="stage-note">Preview advances through the cursor's current section. Click a thumbnail for the full slide; double-click to present from it.</div>
+      <div class="stage-note">Preview follows the cursor. Type @ then press Tab or click the slide to place text. Double-click a thumbnail to present.</div>
     </div>
   </div>
 </div>
@@ -579,6 +593,9 @@ kbd{font-family:var(--mono);font-size:11px;background:var(--panel2);border:1px s
 
     <h3>Placement, labels, styling (prefixes, any order, before content)</h3>
     <table>
+      <tr><td>@(80,160) {w=550, size=32} First<br>...<br>Second<br>{color=teal} Third</td><td>Text continues below the previous row, including wrapped text and across reveals. A new position starts fresh. Body lines share width, font, size, alignment, color, fill and spacing. Headings keep their own typography.</td></tr>
+      <tr><td>{gap=20} Next line<br>{reset} Default style<br>@(80,650) {flow=off} Footer</td><td>Set the gap before this and subsequent lines (default 14 px). Reset formatting while keeping the next position, or exclude a caption from the sequence. Use <code>!set gap 20</code> to change the default and <code>!set textflow off</code> for the original layout.</td></tr>
+      <tr><td>@ then Tab or click</td><td>At the start of a text line, type <code>@</code> and press Tab to insert the current position or click a spot in the preview. Pink guides mark alignment with an edge or center. Hold Shift for unsnapped coordinates.</td></tr>
       <tr><td>{x=0.55, y=0.1} Caption<br>@(0.55, 0.1) Caption</td><td>Place a caption 55% across and 10% down. Add <code>anchor=center</code> to place its center there. Either coordinate can override the corresponding value in <code>@()</code>. A new caption with just one coordinate uses zero for the other axis.</td></tr>
       <tr><td>[mylabel] element<br>[lex:phase,front_end] element</td><td>Name an element so animations and expressions can target it; add reusable tags after a colon. Use <code>[:tag1,tag2]</code> when no unique label is needed.</td></tr>
       <tr><td>!style block {fill=#09e, round=20}<br>{$block, size=48} element</td><td>Define and reuse a named style. Named styles and explicit properties compose left to right, so later entries override earlier ones. Declarations may span multiple lines.</td></tr>
@@ -1189,9 +1206,17 @@ function parseScript(text,options={}){
     const sourceBases=[], sourceMap=capture?[]:null;
     const originalLocations=capture?[...(prepend?allLocations:[]),...sl.body.split("\n").map((_,line)=>({uri:sourceUri,line:rootLineAt(sl.start)+line}))]:null;
     const imports=/^\s*!import\b/im.test(body);
-    if(imports) body=expandImports(body, warnings, si, 0, documentBaseUrl, sourceBases,[],sourceMap,originalLocations);
-    const slide=parseSlide(body, si, warnings, vars, prepend?allLines.length:0, sourceBases);
-    if(capture){Object.defineProperty(slide,"sourceMap",{value:imports?sourceMap:originalLocations});Object.defineProperty(slide,"sourceLineOffset",{value:prepend?allLines.length:0});}
+    let sharedLines=prepend?allLines.length:0;
+    if(imports){
+      const expand=(part,offset)=>expandImports(part,warnings,si,0,documentBaseUrl,sourceBases,[],sourceMap,originalLocations?.slice(offset));
+      if(prepend){
+        const shared=expand(allText,0);
+        sharedLines=sourceBases.length;
+        body=(sharedLines?shared+"\n":"")+expand(sl.body,allLines.length);
+      }else body=expand(body,0);
+    }
+    const slide=parseSlide(body, si, warnings, vars, sharedLines, sourceBases);
+    if(capture){Object.defineProperty(slide,"sourceMap",{value:imports?sourceMap:originalLocations});Object.defineProperty(slide,"sourceLineOffset",{value:sharedLines});}
     slide.hidden=!!sl.hidden;
     return slide;
   });
@@ -1363,7 +1388,8 @@ const RE_DUR   = /(?:^|\s)(\S+)\s*s\s*$/i;
 
 /* Shared style vocabulary: creation validation and animation dispatch use this registry.
    null animation means intentionally static; legacy size animation means media width. */
-const TEXT_KINDS=["h1","h2","h3","p","li","code","table"];
+const LINE_KINDS=["h1","h2","h3","p","li"];
+const TEXT_KINDS=[...LINE_KINDS,"code","table"];
 const SHAPE_KINDS=["line","arrow","rect","textbox","circle","ellipse","polygon","polyline","curve"];
 const MEDIA_KINDS=["img","embed","video","audio"];
 const PROPERTY_SCHEMA={};
@@ -1388,6 +1414,9 @@ defineProperties("x y","coordinate","all","position","normal flow or declared ge
 defineProperties("w","length",[...TEXT_KINDS,...MEDIA_KINDS,"rect","textbox"],"number","auto / declared box width / media default width");
 defineProperties("h","length",["img","embed","video","rect","textbox"],"number","auto / declared box height / media default height");
 defineProperties("anchor","anchor",[...TEXT_KINDS,...MEDIA_KINDS],null,"top-left");
+defineProperties("gap","length",LINE_KINDS,null,"14px between text items");
+defineProperties("flow","boolean",LINE_KINDS,null,"on");
+defineProperties("reset","boolean",LINE_KINDS,null,"off");
 defineProperties("border","paint",SHAPE_KINDS,null,"legacy stroke alias");
 defineProperties("color2","color",SHAPE_KINDS,null,"legacy textcolor alias");
 defineProperties("poster","string",["video"],null,"");
@@ -1549,6 +1578,7 @@ function parseSlide(body, slideIndex, warnings, vars, lnOff=0, sourceBases=[]){
   const slide={items:[], steps:[[newPhase()]], bg:null, hasH1:false, hasH3:false};
   let step=0, phase=0, nextId=0;
   let itemWhere="slide "+(slideIndex+1), itemBase=documentBaseUrl;
+  let previousText=null;
   const resourceAtSource=value=>{
     if(!itemBase || itemBase===documentBaseUrl) return value;
     try{ return new URL(value,itemBase).href; }catch(_){ return value; }
@@ -1565,6 +1595,33 @@ function parseSlide(body, slideIndex, warnings, vars, lnOff=0, sourceBases=[]){
   const where=l=>{ const n=l-lnOff;
     return n>=1 ? `slide ${slideIndex+1}, line ${n}` : `!all block (on slide ${slideIndex+1})`; };
   const truthy=v=> typeof v==="number" ? (v!==0 && !Number.isNaN(v)) : String(v).length>0;
+  // Text keeps its own source-order cursor. Explicit placement starts a fresh
+  // run. Resolve styles here, but leave wrapping and vertical layout to CSS.
+  function continueText(item){
+    const style=item.style;
+    if(!enabledFlag(style.flow??vars.textflow??true)) return;
+    const prev=previousText;
+    if(prev && !item.pos){
+      if(prev.pos || prev.run!=null) item.run=prev.run??prev.id;
+      if(!enabledFlag(style.reset)){
+        const sameRole=prev.kind===item.kind || (["p","li"].includes(prev.kind)&&["p","li"].includes(item.kind));
+        for(const key of ["w","gap","font","size","align","textcolor","color","fill"]){
+          if(!sameRole && key!=="w" && key!=="gap") continue;
+          if((key==="color"||key==="textcolor") && (style.color!=null||style.textcolor!=null)) continue;
+          if(style[key]!=null || prev.style[key]==null) continue;
+          const value=prev.style[key];
+          style[key]=prev.abs!==item.abs && (key==="w"||key==="size")
+            ? styleLen(value,SW,{coords:prev.abs?"absolute":"fraction"})+"px" : value;
+        }
+      }
+    }
+    if(style.gap!=null || vars.gap!=null){
+      // Bare gaps are pixels, even for gap=1, as for line thickness.
+      const gap=String(style.gap??vars.gap).toLowerCase();
+      item.gap=parseFloat(gap)*(gap.endsWith("em")?30:1);
+    }
+    previousText=item;
+  }
   // Resolve placement in this line's coordinate mode before exposing label members.
   function addItem(item){
     if(item.src && item.kind!=="embed") item.src=resourceAtSource(item.src);
@@ -1572,6 +1629,7 @@ function parseSlide(body, slideIndex, warnings, vars, lnOff=0, sourceBases=[]){
     validateItemProperties(item,warnings,itemWhere,vars.__palette);
     positionItemDefinition(item,vars);
     item.abs=isAbs(vars);
+    if(LINE_KINDS.includes(item.kind)) continueText(item);
     if(item.label) vars.__labels[item.label]=item;
     slide.items.push(item); cur().reveals.push(item.id);
   }
@@ -1602,6 +1660,7 @@ function parseSlide(body, slideIndex, warnings, vars, lnOff=0, sourceBases=[]){
   function processLines(L){
   for(let k=0; k<L.length; k++){
     const raw=L[k].text, lnNo=L[k].n; itemWhere=where(lnNo); itemBase=L[k].base;
+    if(lnOff && lnNo===lnOff+1) previousText=null;
     if(!raw.trim()) continue;
     const indent=(raw.match(/^ */)[0].length);
     let line=raw.trim();
@@ -1621,7 +1680,7 @@ function parseSlide(body, slideIndex, warnings, vars, lnOff=0, sourceBases=[]){
       phase++; slide.steps[step][phase]=newPhase(delay); continue;
     }
 
-    if(/^!all\b/i.test(line)) continue;   // handled by parseScript's extraction
+    if(/^!all\b/i.test(line)){ previousText=null; continue; }   // isolated shared decorations
 
     // --- control flow: !if <expr> … [!else …] !endif ---
     if((m=line.match(/^!if\b(.*)$/i))){
@@ -1746,6 +1805,13 @@ function parseSlide(body, slideIndex, warnings, vars, lnOff=0, sourceBases=[]){
     if((m=line.match(/^!set\s+([A-Za-z_]\w*)\s*(.*)$/i))){
       if(isReservedVariable(m[1])){ warnings.push(`${where(lnNo)}: reserved variable name “${m[1]}”`); continue; }
       const val=m[2].trim().replace(/^["']|["']$/g,"");
+      if(m[1]==="gap" && !propertyValueValid(PROPERTY_SCHEMA.gap,val)){
+        warnings.push(`${where(lnNo)}: !set gap needs a non-negative length`); continue;
+      }
+      if(m[1]==="textflow"){
+        if(!propertyValueValid(PROPERTY_SCHEMA.flow,val)){ warnings.push(`${where(lnNo)}: !set textflow needs on or off`); continue; }
+        previousText=null;
+      }
       vars[m[1]] = /^-?\d+(\.\d+)?$/.test(val) ? parseFloat(val) : val;
       if(m[1]==="bg" && backgroundDef(val,vars.__palette)?.image) vars.bg=resourceAtSource(val);
       continue;
@@ -2008,6 +2074,20 @@ function extractPrefixes(line,namedStyles,warnings,whereStr){
     if((m=line.match(RE_STYLE))){ Object.assign(style,parseStyle(m[1],namedStyles,warnings,whereStr)); line=line.slice(m[0].length); moved=true; }
   }
   return {pos,label,tags,style,rest:line};
+}
+
+// Only a standalone placement prefix, never an email, @tag or animation.
+function isPlacementSite(source,caret){
+  if(source[caret-1]!=="@" || /[\w(]/.test(source[caret]||"")) return false;
+  let line=source.slice(source.lastIndexOf("\n",caret-1)+1,caret).trim();
+  line=extractPrefixes(line).rest.replace(/^(?:#{1,3}|-)\s+/,"");
+  return extractPrefixes(line).rest==="@";
+}
+function placementText(x,y){
+  if(!Number.isFinite(x)||!Number.isFinite(y)||x<0||x>SW||y<0||y>SH) return "";
+  x=Math.round(x*100)/100; y=Math.round(y*100)/100;
+  // Values through 1 normally mean a fraction of the slide.
+  return (x>0&&x<=1)||(y>0&&y<=1) ? `{x=${x}px, y=${y}px}` : `@(${x},${y})`;
 }
 
 // Compile a validated style value to the same operation used by the player.
@@ -2410,6 +2490,8 @@ function renderSlide(slideDef, opts){
 
   const items=new Map();       // id -> runtime item
   const labels=new Map();      // label -> runtime item
+  const runs=new Map();
+  for(const def of slideDef.items) if(def.run!=null) runs.set(def.run,null);
 
   for(const sourceDef of slideDef.items){
     const def=withDeckTextSize(sourceDef,st);
@@ -2419,11 +2501,11 @@ function renderSlide(slideDef, opts){
               layer:Number.isFinite(Number(def.style.z))?Number(def.style.z):0,
               collectiveMatrix:[1,0,0,1,0,0], collectiveEl:null, layerEl:null};
     let itemSvg=null;
-    if(def.kind==="chart"||!["h1","h2","h3","p","li","img","code","table","embed","video","audio"].includes(def.kind)){
+    if(!TEXT_KINDS.includes(def.kind)&&!MEDIA_KINDS.includes(def.kind)){
       itemSvg=document.createElementNS(SVGNS,"svg"); itemSvg.setAttribute("class","overlay scene-item-svg");
       itemSvg.setAttribute("viewBox",`0 0 ${SW} ${SH}`); root.appendChild(itemSvg);
     }
-    if(["h1","h2","h3","p","li"].includes(def.kind))      buildText(it,flow,absLayer,palette);
+    if(LINE_KINDS.includes(def.kind))                      buildText(it,flow,absLayer,palette,runs);
     else if(def.kind==="img")                             buildImg(it,flow,absLayer);
     else if(def.kind==="code")                            buildCode(it,flow,absLayer,palette);
     else if(def.kind==="table")                           buildTable(it,flow,absLayer,palette);
@@ -2542,7 +2624,7 @@ function placeItem(it,flow,absLayer,el){
     flow.appendChild(el); it.el=el; it.inner=el;
   }
 }
-function buildText(it,flow,absLayer,palette){
+function buildText(it,flow,absLayer,palette,runs){
   const d=it.def, el=document.createElement("div");
   if(d.kind==="li"){
     el.className=`s-li lv${d.lv}`;
@@ -2552,7 +2634,34 @@ function buildText(it,flow,absLayer,palette){
     el.innerHTML=inlineMd(d.text,palette);
   }
   applyTextStyle(el,d.style,palette,d.abs);
-  placeItem(it,flow,absLayer,el);
+  if(d.run!=null || runs.has(d.id)){
+    // A run is only a layout container. Each row keeps its label, layer,
+    // reveal time and animation target, including across intervening shapes.
+    const first=d.run==null;
+    let parent=runs.get(d.run);
+    if(first){
+      parent=document.createElement("div"); parent.className="text-run";
+      parent.style.left=d.pos.x+"px"; parent.style.top=d.pos.y+"px";
+      absLayer.appendChild(parent);
+    }
+    const row=document.createElement("div"); row.className="abs-item";
+    if(!first) row.style.marginTop=(d.gap??14)+"px";
+    row.appendChild(el); parent.appendChild(row);
+    it.inRun=true; it.el=row; it.inner=el;
+    if(d.style.w) setPositionedWidth(it,el.style.width);
+    if(first){
+      if(d.style.anchor==="center"){
+        parent.classList.add("centered");
+        const tail=document.createElement("div"); tail.className="text-tail";
+        parent.appendChild(tail); parent=tail;
+      }
+      runs.set(d.id,parent);
+    }
+  }else{
+    placeItem(it,flow,absLayer,el);
+    if(!d.pos && d.gap!=null && flow.firstElementChild!==el)
+      el.style.marginTop=(d.gap-14+(d.kind==="h2"?6:0))+"px";
+  }
 }
 function buildImg(it,flow,absLayer){
   const d=it.def, box=document.createElement("div"); box.className="s-img";
@@ -2857,6 +2966,7 @@ function transformedBounds(M,b){
 const matrixCss=M=>`matrix(${M.map(v=>Math.abs(v)<1e-12?0:v).join(",")})`;
 function ensureCollectiveWrapper(it,render){
   if(it.collectiveEl) return;
+  if(it.inRun) liftOutOfFlow(it,render);
   const s=currentScale(render), sr=render.root.getBoundingClientRect();
   let x=it.x,y=it.y,w,h;
   if(!it.def.pos){
@@ -2895,6 +3005,10 @@ function selectionBounds(items,render){
   return {x,y,w:right-x,h:bottom-y,cx:(x+right)/2,cy:(y+bottom)/2};
 }
 
+function anchorTranslation(it){
+  // Centered text runs already have their origin set by flex layout.
+  return !it.inRun && it.def.pos && it.def.style.anchor==="center" ? "translate(-50%,-50%)" : "";
+}
 /* Composes an item's persistent scale + rotation into its transform.
    Rotation pivots on it.rotOrigin (absolute slide coords) when set,
    otherwise on the item's own center.
@@ -2909,7 +3023,7 @@ function applyTransform(it){
   if(!el) return;
   if(!rot && sc===1){
     if(it.shape) el.removeAttribute("transform");
-    else{ el.style.transform=(it.def.pos&&it.def.style.anchor==="center")?"translate(-50%,-50%)":""; el.style.transformOrigin=""; }
+    else{ el.style.transform=anchorTranslation(it); el.style.transformOrigin=""; }
     return;
   }
   if(it.shape){
@@ -2918,7 +3032,7 @@ function applyTransform(it){
     el.setAttribute("transform",
       `rotate(${rot} ${ox} ${oy}) translate(${scx} ${scy}) scale(${sc}) translate(${-scx} ${-scy})`);
   }else{
-    const base=it.def.pos&&it.def.style.anchor==="center" ? "translate(-50%,-50%)" : "";
+    const base=anchorTranslation(it);
     if(it.rotOrigin){
       el.style.transformOrigin=`${it.rotOrigin.x-(it.x||0)}px ${it.rotOrigin.y-(it.y||0)}px`;
       el.style.transform=`rotate(${rot}deg) scale(${sc})`+(base?" "+base:"");
@@ -3065,9 +3179,9 @@ function makeItemAnim(a, render, warnings, it){
           el.setAttribute("transform",
             `translate(${ox} ${oy}) translate(${cx0} ${cy0}) scale(${s2}) rotate(${r}) translate(${-cx0} ${-cy0})`);
         }else{
-          const base=it.def.pos&&it.def.style.anchor==="center" ? "translate(-50%,-50%) " : "";
+          const base=anchorTranslation(it);
           el.style.transformOrigin="center center";
-          el.style.transform=base+`translate(${ox}px,${oy}px) scale(${s2}) rotate(${r}deg)`;
+          el.style.transform=(base?base+" ":"")+`translate(${ox}px,${oy}px) scale(${s2}) rotate(${r}deg)`;
         }
         el.style.opacity=String(entering ? 1-k : (a.effect==="fade"?1-k:Math.min(1,1.4*(1-k))));
       };
@@ -3349,16 +3463,23 @@ function makePhaseAnimList(ph,render,warnings){
 }
 function currentScale(render){ const r=render.root.getBoundingClientRect(); return r.width/SW || 1; }
 function liftOutOfFlow(it,render){
-  if(it.def.pos || it.lifted) return;
+  if((it.def.pos && !it.inRun) || it.lifted) return;
   const s=currentScale(render);
   const transform=it.el.style.transform;
   if(transform) it.el.style.transform="none";
   const r=it.el.getBoundingClientRect(), sr=render.root.getBoundingClientRect();
   if(transform) it.el.style.transform=transform;
-  const x=(r.left-sr.left)/s, y=(r.top-sr.top)/s, w=r.width/s;
+  let x=(r.left-sr.left)/s, y=(r.top-sr.top)/s;
+  const w=r.width/s;
   const ph=document.createElement("div"); ph.style.height=(r.height/s)+"px"; ph.style.width=w+"px"; ph.style.visibility="hidden";
   ph.style.margin=getComputedStyle(it.el).margin;
   it.el.parentNode.insertBefore(ph,it.el);
+  if(it.inRun){
+    ph.style.flex="none";
+    render.absLayer.appendChild(it.el);
+    it.inRun=false;
+    if(it.def.pos && it.def.style.anchor==="center"){ x+=w/2; y+=r.height/s/2; applyTransform(it); }
+  }
   // The flow container covers the slide. Absolute positioning in place keeps
   // embedded documents and media mounted while their old slot stays reserved.
   it.el.style.position="absolute"; it.el.style.left=x+"px"; it.el.style.top=y+"px"; it.el.style.width=w+"px"; it.el.style.margin="0";
@@ -3499,6 +3620,94 @@ class Player{
     return false;
   }
 }
+
+// Browser and VS Code share the scaled preview, snapping and placement logic.
+// Keep the overlay outside .slide so it never enters the deck, print or presenter.
+function bindPlacementGuides(holder,pick,hint){
+  const overlay=document.createElement("div");
+  overlay.className="placement-guides"; overlay.setAttribute("aria-hidden","true");
+  overlay.innerHTML="<i></i><i></i><span></span>";
+  const [vertical,horizontal,label]=overlay.children;
+  let render=null,target=null,stops=null,hover=null;
+  function defaults(){
+    if(!target || !render.root.getBoundingClientRect().width) return null;
+    const {x,y}=itemVisualBounds(target,render);
+    return {x,y};
+  }
+  function show(point,alignedX=false,alignedY=false,message=""){
+    if(!overlay.isConnected) holder.appendChild(overlay);
+    const {x,y}=point;
+    vertical.style.left=x/SW*100+"%"; horizontal.style.top=y/SH*100+"%";
+    vertical.classList.toggle("aligned",alignedX);
+    horizontal.classList.toggle("aligned",alignedY);
+    label.textContent=message+placementText(x,y);
+    const w=holder.clientWidth,h=holder.clientHeight;
+    label.style.left=Math.max(0,Math.min(x/SW*w+10,w-label.offsetWidth-4))+"px";
+    label.style.top=Math.max(0,Math.min(y/SH*h+10,h-label.offsetHeight-4))+"px";
+  }
+  function rest(){
+    hover=null; stops=null;
+    const pos=defaults();
+    if(pos) show(pos,false,false,hint);
+    else overlay.remove();
+  }
+  function pointer(e){
+    const r=render.root.getBoundingClientRect(),scale=r.width/SW;
+    if(!stops){
+      stops={x:[0,SW/2,SW],y:[0,SH/2,SH]};
+      for(const it of render.items.values()){
+        if(!it.visible||it===target) continue;
+        const b=itemVisualBounds(it,render);
+        stops.x.push(b.x,b.x+b.w/2,b.x+b.w);
+        stops.y.push(b.y,b.y+b.h/2,b.y+b.h);
+      }
+    }
+    function snap(value,edges,max){
+      let best=null,distance=e.shiftKey?0:4/scale;
+      for(const edge of edges){
+        const d=Math.abs(value-edge);
+        if(d<distance&&edge>=0&&edge<=max){ distance=d; best=edge; }
+      }
+      return [best??clamp(Math.round(value),0,max),best!=null];
+    }
+    const [x,sx]=snap((e.clientX-r.left)/scale,stops.x,SW);
+    const [y,sy]=snap((e.clientY-r.top)/scale,stops.y,SH);
+    show({x,y},sx,sy);
+    return {x,y};
+  }
+  holder.addEventListener("pointermove",e=>{
+    if(!render || e.pointerType==="touch") return;
+    hover={clientX:e.clientX,clientY:e.clientY,shiftKey:e.shiftKey};
+    pointer(hover);
+  });
+  holder.addEventListener("pointerleave",rest);
+  holder.addEventListener("pointerdown",e=>{ if(target) e.preventDefault(); },true);
+  holder.addEventListener("click",e=>{
+    if(!target) return;
+    e.preventDefault(); e.stopPropagation();
+    pick(pointer(e));
+  },true);
+  function sync(preview,source="",caret=0,index=0){
+    render=preview; target=null;
+    if(render && isPlacementSite(source,caret)){
+      // Resolve the exact row via the parser, including fences, !all and imports.
+      const mark="__placement_"+caret+"__";
+      const probe=parseScript(source.slice(0,caret-1)+mark+source.slice(caret));
+      const def=probe.slides[index]?.items.find(d=>LINE_KINDS.includes(d.kind)&&d.text.startsWith(mark));
+      const item=def&&render.items.get(def.id);
+      if(item?.visible && item.def.text?.startsWith("@")) target=item;
+    }
+    overlay.classList.toggle("picking",!!target);
+    // Caret and import updates can arrive while the pointer is stationary.
+    // Keep its guides on the picked point after the preview is rebuilt.
+    if(render && hover && holder.matches(":hover")){
+      stops=null;
+      pointer(hover);
+    }else rest();
+    return defaults();
+  }
+  return {sync,defaults};
+}
 </script>
 <script>
 /* ============================================================
@@ -3535,7 +3744,22 @@ function setEditorWrap(wrap,persist=true){
 try{ setEditorWrap(localStorage.getItem(EDITOR_WRAP_KEY)==="true",false); }catch(_){}
 $("#btnWrap").addEventListener("click",()=>setEditorWrap(!srcEl.classList.contains("wrap-text")));
 let parseTimer=null;
-srcEl.addEventListener("input",()=>{ clearTimeout(parseTimer); parseTimer=setTimeout(refresh,300); scheduleAutosave(); });
+srcEl.addEventListener("input",()=>{
+  clearTimeout(parseTimer);
+  if(isPlacementSite(srcEl.value,srcEl.selectionStart)) refresh();
+  else parseTimer=setTimeout(refresh,300);
+  scheduleAutosave();
+});
+function insertPlacement(point){
+  const a=srcEl.selectionStart;
+  if(!point || a!==srcEl.selectionEnd || !isPlacementSite(srcEl.value,a)) return false;
+  let text=placementText(point.x,point.y);
+  if(!text) return false;
+  if(!/[ \t]/.test(srcEl.value[a]||"")) text+=" ";
+  const end=a-1+text.length;
+  replaceEditorRange(a-1,a,text,end,end);
+  return true;
+}
 function replaceEditorRange(start,end,text,selectionStart,selectionEnd){
   const before=srcEl.value;
   srcEl.focus(); srcEl.setSelectionRange(start,end);
@@ -3676,6 +3900,7 @@ srcEl.addEventListener("keydown",e=>{
   }
   if(e.key==="Tab"){ e.preventDefault();
     const {selectionStart:a,selectionEnd:b,value:v}=srcEl;
+    if(!e.shiftKey && insertPlacement(previewGuides.defaults())) return;
     replaceEditorRange(a,b,"  ",a+2,a+2);
   }
 });
@@ -4087,6 +4312,8 @@ function buildThumbs(container,onPick,markSelected){
    within one section or edits elsewhere in the script. Resize just re-fits the
    existing render. */
 let lastPreviewKey=null;
+let previewRender=null;
+const previewGuides=bindPlacementGuides(stageHolder,insertPlacement,"Tab · ");
 let previewStepCache=null;
 function previewStepAtCaret(i){
   const sd=deck.slides[i], finalStep=Math.max(0,(sd?.steps.length||1)-1);
@@ -4118,17 +4345,21 @@ function previewKey(i,step){
   return JSON.stringify([documentBaseUrl,i,step,deckRenderSettings(),deck.slides[i]]);
 }
 function showPreview(){
-  if(!deck.slides.length){ stageHolder.innerHTML=""; lastPreviewKey=null; return; }
+  if(!deck.slides.length){ stageHolder.innerHTML=""; lastPreviewKey=null; previewGuides.sync(null); return; }
   if(!presenterMode){
     const step=previewStepAtCaret(selected), key=previewKey(selected,step);
     if(key!==lastPreviewKey){
       const sd=deck.slides[selected];
       const p=new Player(sd,stageHolder,{settings:deck.settings,index:selected,total:deck.slides.length}); p.jumpToStep(step);
+      previewRender=p.render;
       lastPreviewKey=key;
     }
   }
   const r=previewStage.getBoundingClientRect();
   if(r.width>60 && r.height>60) fitInto(stageHolder,r.width-44,r.height-44,presenterMode?player?.renders[1]?.root:undefined);
+  const caret=srcEl.selectionStart;
+  previewGuides.sync(presentOn||presenterMode?null:previewRender,srcEl.value,
+    caret===srcEl.selectionEnd&&slideIndexAt(caret)===selected?caret:0,selected);
   markSelectedThumb();
 }
 /* highlight the selected thumbnail and keep it visible in the rail */
@@ -4239,6 +4470,7 @@ function startPresent(fromIndex, o={}){
   }
   srcEl.blur();
   presentOn=true; presentEl.classList.add("on");
+  previewGuides.sync(null);
   player?.dispose();
   stageHolder.querySelectorAll("video,audio").forEach(m=>m.pause());
   player=null;                                   // fresh entry — no transition from a stale slide
@@ -4253,6 +4485,7 @@ function exitPresent(){
   presentEl.classList.remove("phone-ui","phone-landscape","phone-portrait");
   killLiveTransition();
   overviewEl.classList.remove("on"); blackout.classList.remove("on");
+  showPreview();
   if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
 }
 /* ---------- slide-to-slide transitions ----------
@@ -4934,6 +5167,7 @@ function openPresenterView(){
   w.addEventListener("pagehide",()=>{ if(presenterMode&&presenterWin===w) exitPresenter(false); });
 
   presenterMode=true;
+  previewGuides.sync(null);
   // The preview is a pointing surface, including over sandboxed frames and links.
   stageHolder.inert=true;
   previewStage.tabIndex=0;
@@ -5136,10 +5370,10 @@ Each press of the spacebar reveals the next chunk:
   - But this one waits for its own keypress
 ---
 ### Placement, images, and styling
-% Position anything with @(x,y) — fractions of the slide, or pixels.
+% Position the first bullet. The next one stays below it, even when it wraps.
 @(0.6, 0.2) {w=0.34} ![A friendly specimen](${DEMO_IMG})
-- Bullets still flow on the left
-- {color=#b03030, size=36px} Styled text via {color=..., size=...}
+- @(84,185) {w=560, size=36px, gap=22} This bullet starts a list
+- {color=#b03030} This one keeps its width and size
 - @(0.58, 0.72) This line was placed with @(0.58, 0.72)
 ---
 !bg(#14212b)
