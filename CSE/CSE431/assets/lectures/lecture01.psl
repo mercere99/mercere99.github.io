@@ -1,6 +1,5 @@
 !set baseurl https://ofria.com/CSE/CSE431/assets/lectures/lecture01.psl
-% Spring 2027 course introduction. Adapted from the 2024 Week 1 PowerPoint.
-% Images in week-01/ come from that deck. The route diagrams are editable PSL.
+
 !set bg #F8FCFC
 !set color #142F3D
 !set accent #165D61
@@ -9,6 +8,7 @@
 !set font Inter, Arial, sans-serif
 !set headfont Spectral, Georgia, serif
 !set size 33px
+
 !set palette midnight #1d3258
 !set palette ink #142F3D
 !set palette muted #415C69
@@ -351,8 +351,6 @@
 !anim raceQuestion text **How could we make this a fair race?**
 
 ---
-% Adapted from slide 13 in the original PowerPoint. Ask about one variable at a time.
-% For a fair timing test, hold the input and environment fixed. To compare algorithms, ask how the work grows.
 % Lenharth Systems, CC0: https://commons.wikimedia.org/wiki/File:Computer_Motherboard_Closeup.jpg
 !transition fade 0.35
 {dim=0.72, tint=#071932} !bg(week-01/motherboard.jpg)
@@ -371,7 +369,6 @@ What about the **{{color=#FFE38A|optimization level}}**?
 {color=white} Can’t we just use a **faster computer**?
 
 ---
-% Ask for a method before showing the first one. Let the class do the counting.
 !style method {w=466, size=39, color=midnight}
 !style parityStep {w=116, size=33, align=center}
 !bg(#F3FAFF)
@@ -433,7 +430,6 @@ What about the **{{color=#FFE38A|optimization level}}**?
 !anim bits text **1001 1111 1001 001{{color=blue|0}}**
 
 ---
-% Reuse the sorting tiles to count comparisons. Green is the best value so far.
 {dim=0.87, tint=#F4FFFC} !bg(week-01/motherboard.jpg)
 {$title, y=37, size=48} ### The random access machine (RAM) model
 ...
@@ -469,7 +465,6 @@ What about the **{{color=#FFE38A|optimization level}}**?
 !anim howMany text For **n ≥ 1** numbers, we make **{{color=teal|n − 1 comparisons}}**.
 
 ---
-% Background from the original Week 1 PowerPoint, slide 20. All checkpoints and paths are editable.
 !style rallyTitle {x=70, y=32, w=1150, size=54, color=white}
 !style raceText {w=519, size=35, color=white}
 !style ruleText {w=362, size=30, color=white}
@@ -514,7 +509,6 @@ Tag every checkpoint{{br}}in **any order**.
 @(70,626) {w=1130, size=29, color=#D0F4FF} We’ll measure each leg in a straight line.
 
 ---
-% The ring and each new leg move together. Stop anywhere to ask for the next checkpoint.
 {dim=0.85, tint=#06162E} !bg(week-01/rally.jpg)
 {$rallyTitle} **A complete tour**
 {$board} !rect (72,151) (769,516)
@@ -944,7 +938,6 @@ return best_tour
 !anim faster text **At 100× the speed, the last search still takes about 770 years.**
 
 ---
-% Ask the class to name the problem type before revealing each answer.
 !style problem {x=73, w=831, size=33, color=white}
 !style kind {x=891, w=309, size=34, color=#9CFFD3, align=right}
 !transition fade 0.4
@@ -971,7 +964,6 @@ return best_tour
 {$kind, color=#FFDB79, y=527} **Optimization**
 
 ---
-% One link per unit, in schedule order. The opening agenda uses the same desk photo.
 {dim=0.75, tint=white} !bg(week-01/desk.jpg)
 {$title, y=37, size=55} ### Where do we go from here?
 !style unit {x=76, w=476, size=32}
@@ -998,7 +990,6 @@ return best_tour
 @(76,621) {w=1131, size=31} The [course schedule](../../schedule.html) lists homework deadlines and quiz dates.
 
 ---
-% Finish where we started, with the beach from the opening slide.
 !transition fade 0.4
 {dim=0.59, tint=white} !bg(week-01/beach.jpg)
 @(71,40) {w=1155, color=midnight, size=63} **Before Monday’s class**
