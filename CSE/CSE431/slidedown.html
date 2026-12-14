@@ -4082,13 +4082,23 @@ function contentFingerprint(text){
   for(let i=0;i<text.length;i++){ h^=text.charCodeAt(i); h=Math.imul(h,16777619); }
   return (h>>>0).toString(36)+":"+text.length;
 }
+function setWebSource(doc,sourceUrl,text=doc.text){
+  const fingerprint=contentFingerprint(text);
+  if(doc.sourceUrl===sourceUrl&&doc.sourceFingerprint===fingerprint) return false;
+  doc.sourceUrl=sourceUrl;
+  doc.sourceFingerprint=fingerprint;
+  return true;
+}
 function isDownloaded(doc=currentDoc,text=srcEl.value){ return !!(doc&&doc.downloadedFingerprint&&doc.downloadedFingerprint===contentFingerprint(text)); }
 function isDropboxSaved(doc=currentDoc,text=srcEl.value){ return !!(doc?.dropbox?.id&&doc.dropbox.rev&&doc.dropbox.savedText===text); }
-function isDirty(){
-  if(!currentDoc) return false;
-  if(currentDoc.transient&&srcEl.value===currentDoc.text) return false;
-  return !isDownloaded(currentDoc,srcEl.value)&&!isDropboxSaved(currentDoc,srcEl.value);
+function documentSaveStatus(doc,text){
+  if(doc.transient&&doc.text===text) return "starter";
+  if(isDropboxSaved(doc,text)) return "dropbox";
+  if(isDownloaded(doc,text)) return "downloaded";
+  if(doc.sourceUrl&&doc.sourceFingerprint&&doc.sourceFingerprint===contentFingerprint(text)) return "web";
+  return "local";
 }
+function isDirty(doc=currentDoc,text=srcEl.value){ return !!doc&&documentSaveStatus(doc,text)==="local"; }
 function cleanedTitle(value){ return String(value||"").replace(/\s+/g," ").trim().slice(0,120)||"Presentation"; }
 function downloadFilename(title){
   const stem=cleanedTitle(title).replace(/[<>:"/\\|?*\x00-\x1f]/g,"_").replace(/[. ]+$/g,"")||"Presentation";
@@ -4156,7 +4166,7 @@ function hasUnprotectedChanges(){
   const records=new Map([...memoryStores.docs,...liveDocuments]);
   if(currentDoc&&!currentDoc.transient) records.set(currentDoc.id,{...currentDoc,text:srcEl.value});
   if(currentDoc?.transient&&srcEl.value!==currentDoc.text) return true;
-  return [...records.values()].some(doc=>localSavedText.get(doc.id)!==doc.text && !isDownloaded(doc,doc.text) && doc.dropbox?.savedText!==doc.text);
+  return [...records.values()].some(doc=>localSavedText.get(doc.id)!==doc.text && isDirty(doc,doc.text));
 }
 window.addEventListener("beforeunload",e=>{ if(hasUnprotectedChanges()){ e.preventDefault(); e.returnValue=""; } });
 document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden"&&autosaveTimer) persistCurrentDocument(); });
@@ -4766,11 +4776,13 @@ presentEl.addEventListener("click",e=>{
 /* ---------- files, buttons ---------- */
 function updateDocumentChrome(){
   if(!currentDoc) return;
-  const localOnly=isDirty();
+  const status=documentSaveStatus(currentDoc,srcEl.value);
+  const description=status==="starter"?"Starter presentation":status==="dropbox"?"Saved to Dropbox":
+    status==="downloaded"?"Downloaded":status==="web"?"Matches original web file":"Saved only in this browser";
   $("#docTitle").textContent=currentDoc.title;
-  $("#docTitle").title=(currentDoc.transient?"Starter presentation — ":isDropboxSaved()?"Saved to Dropbox — ":localOnly?"Saved only in this browser — ":"Downloaded — ")+"click to rename";
+  $("#docTitle").title=description+" — click to rename";
   $("#miSave").textContent="Download “"+downloadFilename(currentDoc.title)+"”";
-  document.title=(localOnly?"• ":"")+currentDoc.title+" — SlideDown";
+  document.title=(status==="local"?"• ":"")+currentDoc.title+" — SlideDown";
   updateStorageStatus();
 }
 async function renderRecentDocuments(){
@@ -4779,15 +4791,16 @@ async function renderRecentDocuments(){
   if(!docs.length){ list.innerHTML='<div class="recent-empty">No presentations yet</div>'; return; }
   for(const doc of docs){
     const active=doc.id===currentDoc?.id, text=active?srcEl.value:doc.text;
-    const downloaded=isDownloaded(doc,text), cloudSaved=isDropboxSaved(doc,text);
+    const saved=documentSaveStatus(doc,text), localOnly=saved==="local";
     const row=document.createElement("div"); row.className="recent-row"+(active?" recent-current":"");
     const open=document.createElement("button"); open.className="recent-open"; open.dataset.id=doc.id;
     const status=document.createElement("span");
-    status.className="recent-status "+(downloaded||cloudSaved?"downloaded":"local");
-    status.textContent=downloaded||cloudSaved?"✓":"•";
-    status.title=cloudSaved?"Current version saved to Dropbox (inside the app folder): "+doc.dropbox.path:downloaded
-      ?"Current version downloaded"+(doc.lastDownloadedFilename?" as "+doc.lastDownloadedFilename:"")
-      :(doc.downloadedFingerprint?"Changed since the last download":"Saved only in this browser");
+    status.className="recent-status "+(localOnly?"local":"downloaded");
+    status.textContent=localOnly?"•":"✓";
+    status.title=saved==="dropbox"?"Current version saved to Dropbox (inside the app folder): "+doc.dropbox.path:
+      saved==="downloaded"?"Current version downloaded"+(doc.lastDownloadedFilename?" as "+doc.lastDownloadedFilename:""):
+      saved==="web"?"Matches original web file":doc.downloadedFingerprint?"Changed since the last download":
+      doc.sourceFingerprint?"Changed since opening from the web":"Saved only in this browser";
     const name=document.createElement("span"); name.className="recent-name"; name.textContent=doc.title;
     open.append(status,name); open.title=(active?"Current presentation: ":"Open ")+doc.title;
     open.addEventListener("click",async()=>{ closeMenus(); if(!active) await switchDocument(doc.id); });
@@ -4831,8 +4844,10 @@ async function showStarterPresentation(){
 async function removeLocalDocument(id){
   const doc=await dbGet("docs",id); if(!doc) return;
   const active=doc.id===currentDoc?.id, text=active?srcEl.value:doc.text;
-  if(!isDownloaded(doc,text)&&doc.dropbox?.savedText!==text){
-    const detail=doc.downloadedFingerprint?"It has changes made since its last download.":"It has never been downloaded.";
+  if(isDirty(doc,text)){
+    const detail=doc.downloadedFingerprint?"It has changes made since its last download.":
+      doc.sourceFingerprint?"It has changes made since it was opened from the web.":
+      doc.sourceUrl?"This browser copy may contain edits to the original web file.":"It has never been downloaded.";
     if(!confirm("Remove “"+doc.title+"” from this browser? "+detail+" This cannot be undone.")) return;
   }
   if(active){ clearTimeout(autosaveTimer); autosaveTimer=null; }
@@ -4847,13 +4862,14 @@ async function removeLocalDocument(id){
     else await showStarterPresentation();
   }else await renderRecentDocuments();
 }
-async function createPresentation(text=NEW_DECK_TEXT,wantedTitle=null,downloadedFilename=null){
+async function createPresentation(text=NEW_DECK_TEXT,wantedTitle=null,{downloadedFilename,sourceUrl}={}){
   if(currentDoc) await persistCurrentDocument();
   const title=wantedTitle?await uniqueTitle(wantedTitle):await nextPresentationTitle();
   const doc=newDocument(title,text);
   if(downloadedFilename){
     doc.downloadedFingerprint=contentFingerprint(text); doc.lastDownloadedAt=Date.now(); doc.lastDownloadedFilename=downloadedFilename;
   }
+  if(sourceUrl) setWebSource(doc,sourceUrl);
   await saveLocalSnapshot(doc); await switchDocument(doc.id); return currentDoc;
 }
 async function renameCurrentDocument(value){
@@ -5213,7 +5229,7 @@ $("#fileIn").addEventListener("change",e=>{
   const rd=new FileReader();
   rd.onload=async()=>{
     const stem=f.name.replace(/\.(psl|sd|txt|md|slides)$/i,"")||"Presentation";
-    await createPresentation(String(rd.result),stem,f.name);
+    await createPresentation(String(rd.result),stem,{downloadedFilename:f.name});
   };
   rd.readAsText(f); e.target.value="";
 });
@@ -6582,7 +6598,45 @@ async function initializeLocalLibrary(){
   }
 }
 
- /* ---------- boot: viewer mode via URL, else the local library ----------
+async function openWebPresentation(url){
+  if(!["https:","http:"].includes(url.protocol)) throw new Error("Use an HTTP or HTTPS presentation URL.");
+  const response=await fetch(url);
+  if(!response.ok) throw new Error("HTTP "+response.status);
+  const sourceUrl=response.url||url.href;
+  const bytes=await response.arrayBuffer();
+  let raw=null;
+  try{ raw=new TextDecoder("utf-8",{fatal:true,ignoreBOM:true}).decode(bytes); }catch(_){}
+  const body=raw===null?new TextDecoder().decode(bytes):raw.replace(/^\uFEFF/,"");
+  const text="!set baseurl "+sourceUrl+"\n"+body.replace(/\r\n?/g,"\n");
+
+  let filename=url.pathname.split("/").pop();
+  try{ filename=decodeURIComponent(filename); }catch(_){}
+  const title=filename.replace(/\.[^.]+$/,"")||"Remote presentation";
+  const filenameKey=filename.toLocaleLowerCase(), titleKey=cleanedTitle(title).toLocaleLowerCase();
+  const docs=[...memoryStores.docs.values()].map(doc=>liveDocuments.get(doc.id)||doc);
+  const editorText=doc=>doc===currentDoc?srcEl.value:doc.text;
+
+  // Match the published file before adding the editor's base URL line or normalizing newlines.
+  const exactMatch=raw===null?null:docs.find(doc=>{
+    const localText=editorText(doc);
+    if(localText!==raw) return false;
+    if(doc.sourceUrl===sourceUrl) return true;
+    if(doc.lastDownloadedFilename?.toLocaleLowerCase()===filenameKey&&isDownloaded(doc,localText)) return true;
+    if(doc.sourceUrl||doc.dropbox||doc.resourceDropbox) return false;
+    return doc.title.toLocaleLowerCase()===titleKey||downloadFilename(doc.title).toLocaleLowerCase()===filenameKey;
+  });
+  // Earlier web imports already have the generated base URL line in their editor text.
+  const match=exactMatch||docs.find(doc=>doc.sourceUrl===sourceUrl&&editorText(doc)===text);
+  if(!match) return createPresentation(text,title,{sourceUrl});
+
+  if(setWebSource(match,sourceUrl,editorText(match))&&match===currentDoc){
+    refresh();
+    return persistCurrentDocument();
+  }
+  return switchDocument(match.id);
+}
+
+/* ---------- boot: viewer mode via URL, else the local library ----------
     Post slidedown.html + your .psl script online, then share:
       slidedown.html?present=my_talk.psl        (relative or absolute URL)
       slidedown.html?present=...&slide=5        (start on slide 5)          */
@@ -6602,14 +6656,7 @@ async function initializeLocalLibrary(){
     }
     if(!remote) return;
     try{
-      const url=new URL(remote,location.href);
-      if(!["https:","http:"].includes(url.protocol)) throw new Error("Use an HTTP or HTTPS presentation URL.");
-      const response=await fetch(url); if(!response.ok) throw new Error("HTTP "+response.status);
-      const raw=await response.text();
-      const text="!set baseurl "+(response.url||url.href)+"\n"+raw;
-      const doc=await createPresentation(text,url.pathname.split("/").pop().replace(/\.[^.]+$/,"")||"Remote presentation");
-      doc.sourceUrl=response.url||url.href; documentBaseUrl=doc.sourceUrl;
-      await saveLocalSnapshot(doc); refresh();
+      await openWebPresentation(new URL(remote,location.href));
       const slide=parseInt(q.get("slide"),10); startPresent(isNaN(slide)?0:slide-1,{exact:!isNaN(slide)});
     }catch(error){ showNotice({text:"Could not load the remote presentation: "+error.message}); }
   })();
