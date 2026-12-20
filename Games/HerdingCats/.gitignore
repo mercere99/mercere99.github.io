@@ -1,0 +1,4 @@
+# Keep the source recordings local. The game uses trimmed MP3s in assets/sounds/.
+/assets/Laser Pointer Click.MOV
+/assets/Moving Cardboard Box.MOV
+/assets/Purring.MOV

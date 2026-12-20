@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#1b1939">
+  <title>Herding Cats</title>
+  <link rel="icon" href="assets/Cat%20Pixel%20Art.png">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="assets/custom.js"></script>
+  <script defer src="js/levels.js"></script>
+  <script defer src="js/game.js"></script>
+  <script defer src="js/art.js"></script>
+  <script defer src="js/room.js"></script>
+  <script defer src="js/draw.js"></script>
+  <script defer src="js/sound.js"></script>
+  <script defer src="js/app.js"></script>
+</head>
+<body>
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <main>
+    <header>
+      <button id="levels" aria-label="Choose a level" title="Choose a level (L)">
+        <span data-icon="grid"></span><span class="wide">Levels</span>
+      </button>
+      <h1><i></i>Herding <span>Cats</span><i></i></h1>
+      <nav aria-label="Game settings">
+        <button id="music" aria-label="Music" aria-pressed="true" title="Music (M)"><span data-icon="music"></span></button>
+        <button id="effects" aria-label="Sound effects" aria-pressed="true" title="Sound effects"><span data-icon="sound"></span></button>
+        <button id="help" aria-label="How to play" title="How to play (H)"><span data-icon="help"></span></button>
+      </nav>
+    </header>
+    <section id="cabinet" aria-label="Game">
+      <div class="status">
+        <div id="level"></div>
+        <h2 id="name"></h2>
+        <div class="progress" aria-live="polite">
+          <span data-icon="paw"></span><span id="count"></span><span class="wide">home</span>
+        </div>
+        <div class="tools">
+          <button id="restart" aria-label="Restart level" title="Restart level (R)"><span data-icon="restart"></span></button>
+          <button id="pause" aria-label="Pause" title="Pause (P)"><span data-icon="pause"></span></button>
+        </div>
+      </div>
+      <div id="stage">
+        <canvas id="board" width="872" height="504" tabindex="0" aria-label="Herding Cats. Hold the mouse button or Shift and steer the laser toward the paw rug. Use the arrow keys to aim and Enter to inspect a cat."></canvas>
+      </div>
+      <div class="guide">
+        <canvas id="pointer" width="32" height="32" aria-hidden="true"></canvas>
+        <div id="hint" aria-live="polite">Opening the cat room…</div>
+      </div>
+    </section>
+  </main>
+  <dialog id="dialog" aria-labelledby="dialogTitle">
+    <button id="close" title="Close (Esc)" aria-label="Close"><span data-icon="close"></span></button>
+    <div id="content"></div>
+  </dialog>
+  <noscript>Turn on JavaScript to play Herding Cats.</noscript>
+</body>
+</html>
