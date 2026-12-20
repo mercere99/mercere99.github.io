@@ -1,5 +1,5 @@
 function speech(g,x,y,icon) {
-  x = Math.max(10,Math.min(WIDTH-10,x)); y=Math.max(8,y);
+  x = Math.max(10,Math.min(view.width-10,x)); y=Math.max(8,y);
   rect(g,ink,x-7,y-7,14,15);
   rect(g,ink,x-9,y-5,18,11);
   rect(g,ink,x-2,y+7,5,2); rect(g,ink,x-1,y+9,3);
@@ -157,7 +157,7 @@ function catSprite(g,c,x,y,t) {
 }
 
 function drawCat(g,game,c,index,pointer) {
-  const p=drawPosition(c), x=px(p.x), base=py(p.y);
+  const p=drawPosition(c), {x,y:base}=view.pixels(p);
   const hop=c.pouncing ? c.pouncing/c.pounce : 0;
   const ride=c.riding || (game.roomba && dist(p,drawPosition(game.roomba))<0.48);
   const step=at(game.things,c.x,c.y)?.kind==="stools";
@@ -165,13 +165,15 @@ function drawCat(g,game,c,index,pointer) {
   const t=game.time+index*0.61;
   const y=base-Math.round(28*p.rise+lift)-(ride?13:step?9:0);
   if (!ride && !step) shadow(g,x,base+12,c.sleep?28:20);
+  const here=view.toScreen(c);
   const friend=!c.chasing && !c.moving && game.cats.find(o=>o!==c && !o.moving && !o.chasing &&
-    !o.sleep && !o.box && dist(c,o)<1 && Math.abs(o.y-c.y)<0.49);
+    !o.sleep && !o.box && dist(c,o)<1 && Math.abs(view.toScreen(o).y-here.y)<0.49);
   const look=pointer && dist(c,pointer)<2.5 && game.visible(c,pointer) ?
-    {x:clamp(pointer.x-c.x,-1,1),y:clamp(pointer.y-c.y,-1,1)}:null;
+    {x:clamp(view.toScreen(pointer).x-here.x,-1,1)}:null;
   const yawning=!c.chasing && !c.moving && c.idle>c.patience-1.2 && !at(game.sun,c.x,c.y);
-  const nuzzle=friend && game.time%3.6<1.6 && Math.sign(friend.x-c.x);
-  catSprite(g,{...c,look,yawning,friend:nuzzle},x,y,t);
+  const nuzzle=friend && game.time%3.6<1.6 && Math.sign(view.toScreen(friend).x-here.x);
+  const facing=view.portrait ? {dx:-c.dy,dy:c.dx} : null;
+  catSprite(g,{...c,...facing,look,yawning,friend:nuzzle},x,y,t);
   const bob=Math.round(Math.sin(t*3)*1.5);
   if (c.sleep) zzz(g,x+4,y-11,t);
   else if (c.boxWatch) {
@@ -192,13 +194,17 @@ function drawCat(g,game,c,index,pointer) {
 
 function drawObjects(g,game) {
   for (const d of game.doors) {
-    if(!game.open) divider(g,[d.x,d.y,1,1],true);
+    if(!game.open) divider(g,view.bounds([d.x,d.y,1,1]),true);
     else {
-      for(const dx of [-15,14]) rect(g,"#4684bf",px(d.x)+dx,py(d.y)-16,2,32);
+      const {x,y}=view.pixels(d);
+      for(const edge of [-15,14]) {
+        if(view.portrait) rect(g,"#4684bf",x-16,y+edge,32,2);
+        else rect(g,"#4684bf",x+edge,y-16,2,32);
+      }
     }
   }
   for(const p of game.buttons) {
-    const x=px(p.x),y=py(p.y);
+    const {x,y}=view.pixels(p);
     rect(g,ink,x-13,y-10,26,23);
     rect(g,"#485680",x-12,y-9,24,21);
     rect(g,"#aec2cc",x-12,y-9,24,18);
@@ -208,7 +214,7 @@ function drawObjects(g,game) {
     frame(g,"#d5ffff",x-8,y-(p.on?7:10),16,11);
   }
   for(const p of game.cucumbers) {
-    const x=px(p.x),y=py(p.y);
+    const {x,y}=view.pixels(p);
     shadow(g,x,y+8);
     stamp(g,x-10,y-8,{"#":ink,m:"#35894b",l:"#86c552"},[
       ".......##.","......#ll#","......#lm#",".....#lmm#","....#llm#.",
@@ -216,7 +222,7 @@ function drawObjects(g,game) {
     ],2);
   }
   for(const p of game.food) {
-    const x=px(p.x),y=py(p.y);
+    const {x,y}=view.pixels(p);
     shadow(g,x,y+9);
     stamp(g,x-12,y-4,{"#":ink,p:"#cf5660",l:"#ff9076",w:"#ffce7c"},[
       "..########..",".#llllllll#.",".#pppppppp#.",".#pppwwppp#.","#ppppwwpppp#","############",
@@ -227,7 +233,7 @@ function drawObjects(g,game) {
   }
   for (const a of game.things) {
     if (game.cats.some(c=>c.box===a)) continue;
-    const p=drawPosition(a),x=px(p.x),y=py(p.y);
+    const {x,y}=view.pixels(drawPosition(a));
     shadow(g,x,y+10,26);
     const tile = { boxes:"box", stools:"stool", yarn:"yarn" }[a.kind];
     if (artwork.tiles[tile]) {
@@ -260,7 +266,7 @@ function drawObjects(g,game) {
 
 function drawVisitors(g,game) {
   if (game.mouse) {
-    const p=drawPosition(game.mouse),x=px(p.x),y=py(p.y);
+    const {x,y}=view.pixels(drawPosition(game.mouse));
     shadow(g,x,y+5,16);
     g.save(); g.translate(x,y); g.scale(game.mouse.dir,1);
     if (artwork.tiles.mouse) g.drawImage(Art.tiles.mouse,-16,-16);
@@ -270,7 +276,7 @@ function drawVisitors(g,game) {
     g.restore();
   }
   if (game.roomba) {
-    const p=drawPosition(game.roomba),x=px(p.x),y=py(p.y);
+    const {x,y}=view.pixels(drawPosition(game.roomba));
     shadow(g,x,y+11,28);
     g.drawImage(Art.tiles.vacuum,x-16,y-16);
     if (!artwork.tiles.vacuum) {
@@ -280,7 +286,7 @@ function drawVisitors(g,game) {
     }
   }
   if (game.dog) {
-    const d=game.dog,x=px(d.x),y=py(d.y);
+    const d=game.dog,{x,y}=view.pixels(d);
     for(let i=0;i<5;i++) frame(g,"#5e4c5e",x+i*3,y+i*2,5,4,1);
     rect(g,ink,x+13,y+9,4,6);
     shadow(g,x,y+11,26);
@@ -295,7 +301,7 @@ function drawVisitors(g,game) {
 }
 
 function celebrate(g,game,progress) {
-  const [x,y,w,h]=game.room.rug;
+  const [x,y,w,h]=view.bounds(game.room.rug);
   const rand=rng(31);
   for (let i=0;i<34;i++) {
     const cx=px(x-0.5+w*rand())+(rand()-0.5)*101*progress;
@@ -309,12 +315,13 @@ function celebrate(g,game,progress) {
 function render(g,game,room,cursor) {
   g.imageSmoothingEnabled=false;
   g.drawImage(room,0,0);
-  const [rx,ry,rw,rh]=game.room.rug;
+  const [rx,ry,rw,rh]=view.bounds(game.room.rug);
   const t=game.time;
   if (!game.started && game.room === rooms[0]) {
     const path=[[4,3],[5,2.76],[6,2.85],[7,2.52],[8,2.6]];
-    path.forEach(([x,y],i)=>{
-      g.save(); g.translate(px(x),py(y)); g.rotate(Math.PI*0.5);
+    path.forEach(([col,row],i)=>{
+      const {x,y}=view.pixels({x:col,y:row});
+      g.save(); g.translate(x,y); g.rotate(view.portrait?Math.PI:Math.PI*0.5);
       paw(g,0,0,i===Math.floor(t*2)%8 ? "#fff4b8cd" : "#9956366b");
       g.restore();
     });
@@ -328,10 +335,10 @@ function render(g,game,room,cursor) {
   drawVisitors(g,game);
   const pointer=game.laser || cursor;
   if (pointer && !game.won) {
-    const x=px(pointer.x),y=py(pointer.y);
+    const {x,y}=view.pixels(pointer);
     const blocked=game.wall(pointer.x,pointer.y);
     if (game.laser && !game.cats.some(c=>c.chasing)) {
-      g.save(); g.beginPath(); g.rect(LEFT,TOP,COLS*TILE,ROWS*TILE); g.clip();
+      g.save(); g.beginPath(); g.rect(LEFT,TOP,view.cols*TILE,view.rows*TILE); g.clip();
       for(let i=0;i<40;i++) {
         const a=i*Math.PI/20;
         rect(g,blocked?"#bc415eaa":"#b3475377",x+Math.cos(a)*TILE,y+Math.sin(a)*TILE,1.5,1.5);
@@ -345,9 +352,10 @@ function render(g,game,room,cursor) {
       }
     }
   }
-  game.cats.map((c,i)=>({c,i})).sort((a,b)=>a.c.y-b.c.y).forEach(({c,i})=>drawCat(g,game,c,i,pointer));
+  game.cats.map((c,i)=>({c,i,depth:view.toScreen(c).y})).sort((a,b)=>a.depth-b.depth)
+    .forEach(({c,i})=>drawCat(g,game,c,i,pointer));
   if (pointer && !game.won) {
-    const x=px(pointer.x),y=py(pointer.y);
+    const {x,y}=view.pixels(pointer);
     if(game.laser) {
       const glow = g.createRadialGradient(x,y,1,x,y,12);
       glow.addColorStop(0,"#ff1432ce"); glow.addColorStop(1,"#ff001100");

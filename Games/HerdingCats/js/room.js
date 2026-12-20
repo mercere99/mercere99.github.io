@@ -135,19 +135,20 @@ function shelf(g,x,y,reverse) {
 }
 
 function backWall(g,theme) {
+  const {width,cols} = view;
   // Keep the original gold plaster and cream molding visible behind the furniture.
-  for (let i=0;i<COLS;i++) {
-    const tile=artwork.tiles.wall ? "wall" : i===0?"endB":i===COLS-1?"endA":"wall";
+  for (let i=0;i<cols;i++) {
+    const tile=artwork.tiles.wall ? "wall" : i===0?"endB":i===cols-1?"endA":"wall";
     g.drawImage(Art.tiles[tile],LEFT+i*TILE,0,TILE,TOP);
   }
-  rect(g,ink,0,0,WIDTH,2);
-  rect(g,"#fff3bd",0,2,WIDTH,2);
-  rect(g,"#82483055",0,4,WIDTH,2);
+  rect(g,ink,0,0,width,2);
+  rect(g,"#fff3bd",0,2,width,2);
+  rect(g,"#82483055",0,4,width,2);
+  const x = width/2;
   for (const dir of [-1,1]) {
-    windowArt(g,WIDTH/2+dir*137,8,theme+46+dir);
-    shelf(g,WIDTH/2+dir*74,32,dir);
+    windowArt(g,x+dir*(view.portrait?62:137),8,theme+46+dir);
+    if (!view.portrait) shelf(g,x+dir*74,32,dir);
   }
-  const x = WIDTH/2;
   rect(g,"#61304666",x-17,12,38,29);
   rect(g,ink,x-19,9,38,30);
   rect(g,"#ffd27c",x-18,10,36,28);
@@ -158,7 +159,7 @@ function backWall(g,theme) {
   // Portrait of the designer's cat, sampled from the occupied box.
   g.drawImage(Art.tiles.occupied,7,7,18,13,x-12,16,25,18);
   for (const i of [-1,1]) {
-    const cx=x+i*38;
+    const cx=x+i*(view.portrait?27:38);
     rect(g,"#482a40",cx-1,4,2,12);
     rect(g,ink,cx-3,14,6,4);
     rect(g,ink,cx-6,17,12,3);
@@ -176,15 +177,15 @@ function backWall(g,theme) {
 
 function flooring(g) {
   const size=artwork.tiles.floor ? TILE : TILE*2;
-  g.save(); g.beginPath(); g.rect(LEFT,TOP,COLS*TILE,ROWS*TILE); g.clip();
-  for (let y=TOP;y<HEIGHT;y+=size) for (let x=LEFT;x<WIDTH;x+=size) {
+  g.save(); g.beginPath(); g.rect(LEFT,TOP,view.cols*TILE,view.rows*TILE); g.clip();
+  for (let y=TOP;y<view.height;y+=size) for (let x=LEFT;x<view.width;x+=size) {
     g.drawImage(Art.tiles.floor,x,y,size,size);
   }
   // A small shadow under the baseboards and two pools of lamplight.
   for (const [width,color] of [[11,"#683b3010"],[6,"#66304015"],[2,"#71363728"]]) {
-    frame(g,color,LEFT,TOP,COLS*TILE,ROWS*TILE,width);
+    frame(g,color,LEFT,TOP,view.cols*TILE,view.rows*TILE,width);
   }
-  for (const x of [WIDTH/2-38,WIDTH/2+38]) {
+  for (const x of [view.width/2-38,view.width/2+38]) {
     const glow=g.createRadialGradient(x,TOP,2,x,TOP,69);
     glow.addColorStop(0,"#fff6b14a"); glow.addColorStop(1,"#fff2b000");
     rect(g,glow,x-69,TOP,138,69);
@@ -248,24 +249,25 @@ function rug(g,[x,y,w,h]) {
 }
 
 function roomEdges(g) {
-  const end=TOP+ROWS*TILE;
+  const {width,height,cols,rows}=view;
+  const end=TOP+rows*TILE;
   // Turn the bottom ten pixels of the wall to face into the room.
-  for (let i=0;i<COLS;i++) {
-    g.save(); g.translate(LEFT+i*TILE,HEIGHT); g.scale(1,-1);
+  for (let i=0;i<cols;i++) {
+    g.save(); g.translate(LEFT+i*TILE,height); g.scale(1,-1);
     g.drawImage(Art.tiles.wall,0,22,32,10,0,0,32,10);
     g.restore();
   }
   for (const dir of [-1,1]) {
-    g.save(); g.translate(dir===1?0:WIDTH,0); g.scale(dir,1);
+    g.save(); g.translate(dir===1?0:width,0); g.scale(dir,1);
     g.drawImage(Art.tiles.corner,22,0,10,32,0,0,10,TOP);
     g.save(); g.translate(0,end); g.rotate(-Math.PI/2);
-    for (let i=0;i<ROWS;i++) g.drawImage(Art.tiles.wall,0,22,32,10,i*TILE,0,32,10);
+    for (let i=0;i<rows;i++) g.drawImage(Art.tiles.wall,0,22,32,10,i*TILE,0,32,10);
     g.restore();
-    g.translate(0,HEIGHT); g.scale(1,-1);
+    g.translate(0,height); g.scale(1,-1);
     g.drawImage(Art.tiles.corner,22,22,10,10,0,0,10,10);
     g.restore();
   }
-  frame(g,ink,0,0,WIDTH,HEIGHT);
+  frame(g,ink,0,0,width,height);
 }
 
 function divider(g,[x,y,w,h],door=false) {
@@ -294,14 +296,14 @@ function divider(g,[x,y,w,h],door=false) {
 }
 
 function roomImage(game,index) {
-  const g = surface(WIDTH,HEIGHT);
+  const g = surface(view.width,view.height);
   flooring(g);
   backWall(g,index);
-  for (const r of game.room.platforms || []) platform(g,r);
-  rug(g,game.room.rug);
-  for (const w of game.room.walls || []) divider(g,w);
+  for (const r of game.room.platforms || []) platform(g,view.bounds(r));
+  rug(g,view.bounds(game.room.rug));
+  for (const w of game.room.walls || []) divider(g,view.bounds(w));
   for (const p of game.sun) {
-    const x=px(p.x),y=py(p.y);
+    const {x,y}=view.pixels(p);
     for (let i=0; i<36; i++) rect(g,"#fffbae55",x-13+Math.floor((35-i)/3),y-21+i,27);
     rect(g,"#fffcae88",x-14,y-13,28,26);
     stamp(g,x-5,y-5,{s:"#fffbed",o:"#ffbf36"},[
@@ -310,9 +312,10 @@ function roomImage(game,index) {
     ]);
   }
   if (game.dog) {
-    const {x,y}=game.dog;
-    for(let j=0;j<ROWS;j++) for(let i=0;i<COLS;i++) {
-      if(Math.max(Math.abs(x-i),Math.abs(y-j))>2 || game.wall(i,j)) continue;
+    const {x,y}=view.toScreen(game.dog);
+    for(let j=0;j<view.rows;j++) for(let i=0;i<view.cols;i++) {
+      const cell=view.toWorld(i,j);
+      if(Math.max(Math.abs(x-i),Math.abs(y-j))>2 || game.wall(cell.x,cell.y)) continue;
       const a=px(i)-16,b=py(j)-16;
       rect(g,"#e74e4834",a,b,32,32);
       for(let k=0;k<32;k+=8) {
@@ -322,17 +325,19 @@ function roomImage(game,index) {
     }
   }
   for (const f of game.flaps) {
-    const x=px(f.x), y=py(f.y);
+    const {x,y}=view.pixels(f);
     rect(g,"#775379",x-16,y-16,32,32);
     frame(g,ink,x-16,y-16,32,32,2);
     frame(g,"#dda6cb",x-14,y-14,28,28);
-    g.save(); g.translate(x,y); g.scale(f.dir,1);
+    g.save(); g.translate(x,y);
+    if(view.portrait) g.rotate(Math.PI/2);
+    g.scale(f.dir,1);
     stamp(g,-9,-9,{"#":"#ffe496"},[
       "....#....","....##...","....###..","########.","#########","########.","....###..","....##...","....#....",
     ],2);
     g.restore();
   }
   roomEdges(g);
-  plant(g,25,TOP+8); plant(g,WIDTH-25,TOP+8);
+  plant(g,25,TOP+8); plant(g,view.width-25,TOP+8);
   return g.canvas;
 }

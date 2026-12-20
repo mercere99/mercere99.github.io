@@ -1,7 +1,15 @@
 (() => {
   const $ = id => document.getElementById(id);
   const board = $("board"), g = board.getContext("2d"), dialog = $("dialog");
-  g.scale(board.width/WIDTH,board.height/HEIGHT);
+  const root=document.documentElement, fullscreen=$("fullscreen");
+  const tallScreen=matchMedia("(max-aspect-ratio: 4/5)");
+  function sizeCanvas() {
+    board.width=view.width*2;
+    board.height=view.height*2;
+    board.style.setProperty("--ratio",view.width/view.height);
+    g.scale(2,2);
+  }
+  sizeCanvas();
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const icons = {
     grid: "M0 0h7v7H0zM9 0h7v7H9zM0 9h7v7H0zM9 9h7v7H9z",
@@ -10,6 +18,8 @@
     help: "M4 1h8v1h2v5h-2v1h-2v2H7V7h2V6h2V4H6v2H3V2h1zM7 12h3v3H7z",
     paw: "M4 1h3v5H4zM9 1h3v5H9zM0 5h3v4H0zM13 5h3v4h-3zM6 7h4v1h1v1h1v2h1v3h-1v1H9v-1H7v1H4v-1H3v-3h1V9h1V8h1z",
     pause: "M3 2h4v12H3zM10 2h4v12h-4z",
+    expand: "M0 0h6v2H2v4H0zM10 0h6v6h-2V2h-4zM0 10h2v4h4v2H0zM14 10h2v6h-6v-2h4z",
+    shrink: "M4 0h2v6H0V4h4zM10 0h2v4h4v2h-6zM0 10h6v6H4v-4H0zM10 10h6v2h-4v4h-2z",
     restart: "M2 1h2v2h1V2h2V1h5v1h2v2h1v2h1v5h-1v2h-2v1h-2v1H6v-1H4v-1H3v-2h3v1h5v-1h1v-1h1V6h-1V5h-1V4H7v1H6v1h3v2H2z",
     close: "M1 1h3v2h2v2h1v1h2V5h1V3h2V1h3v3h-2v2h-2v1h-1v2h1v1h2v2h2v3h-3v-2h-2v-2H9v-1H7v1H6v2H4v2H1v-3h2v-2h2V9h1V7H5V6H3V4H1z",
   };
@@ -80,7 +90,7 @@
     if (game.cats.some(cat=>cat.boxWatch>0)) return "Keep the dot <b>beside</b> the box until the bar fills to lure the cat back out.";
     if (data.index===2 && game.cats.some(cat=>cat.box)) return "A cozy cat stays put. Lead the other cat home, keeping the dot away from the box.";
     if (data.index===17 && c.x>=4 && c.x<=8 && game.things[0].x<4)
-      return "Too steep! <b>Restart</b> and push the step off the left ledge first.";
+      return "Too steep! <b>Restart</b> and push the step off the starting ledge first.";
     if (game.buttons.length && !game.open && game.buttons.some(b=>b.on))
       return "One more <b>blue button</b> will open the door.";
     return game.room.hint;
@@ -104,6 +114,36 @@
     game?.aim(null);
     board.style.cursor="default";
   }
+  function fitRoom() {
+    const portrait=root.classList.contains("expanded") && tallScreen.matches;
+    if (portrait===view.portrait) return;
+    stopInput();
+    view.portrait=portrait;
+    sizeCanvas();
+    room=roomImage(game,data.index);
+    render(g,game,room,null);
+  }
+  function setExpanded(on) {
+    stopInput();
+    root.classList.toggle("expanded",on);
+    const label=on?"Exit full screen":"Full screen";
+    fullscreen.setAttribute("aria-label",label);
+    fullscreen.title=label+" (F)";
+    fitRoom();
+  }
+  async function toggleFullscreen() {
+    const enter=!root.classList.contains("expanded");
+    setExpanded(enter);
+    // Keep the viewport layout even if the browser can't hide its own bars.
+    try {
+      if (enter) await root.requestFullscreen?.({navigationUI:"hide"});
+      else if (document.fullscreenElement===root) await document.exitFullscreen();
+    } catch {}
+  }
+  document.addEventListener("fullscreenchange",()=>{
+    if (!document.fullscreenElement) setExpanded(false);
+  });
+  tallScreen.addEventListener("change",fitRoom);
   function close() {
     stopInput();
     if (dialog.open) dialog.close();
@@ -135,8 +175,9 @@
   const restart = () => load(data.index);
   function pause() {
     if (game.won) return;
-    show("pause",title("Paused")+'<small>Level '+num(data.index)+' &nbsp; '+game.room.name+'</small><p>'+game.room.hint+'</p>',
-      [["Restart",restart],["Resume",close,true]]);
+    const actions=[["Restart",restart],["Resume",close,true]];
+    if(root.classList.contains("expanded")) actions.unshift(["Levels",levels],["How to play",help]);
+    show("pause",title("Paused")+'<small>Level '+num(data.index)+' &nbsp; '+game.room.name+'</small><p>'+hint()+'</p>',actions);
   }
   function help() {
     show("help",title("How to play")+
@@ -145,8 +186,15 @@
       '<li>Sweep past several cats to gather a group. A cat counts as home when its center is on the rug.</li>'+
       '<li>Walls break eye contact. When you let go, cats wait a few seconds, then explore.</li>'+
       '<li>Click or tap a cat to read its personality. The game pauses while you read.</li>'+
-      '<li>Use the arrow keys to aim, Space to shine, and Enter to inspect. R restarts and P pauses.</li></ul>'+
-      '<small>Level '+num(data.index)+'</small><p>'+game.room.hint+'</p>',[["Got it",close,true]]);
+      '<li>Use the arrow keys to aim, Space to shine, and Enter to inspect. R restarts, P pauses and F toggles full screen.</li></ul>'+
+      '<small>Level '+num(data.index)+'</small><p>'+game.room.hint+'</p>',[["QR code",share],["Got it",close,true]]);
+  }
+  function share() {
+    show("share",title("Share the game")+
+      '<p>Scan to play Herding Cats on your phone.</p>'+
+      '<img id="qr" src="assets/HerdingCats-QR.svg" alt="QR code for https://ofria.com/Games/HerdingCats">'+
+      '<a href="https://ofria.com/Games/HerdingCats">ofria.com/Games/HerdingCats</a>',
+      [["Back",help,true]]);
   }
   function inspect(c) {
     show("cat",'<canvas id="portrait" width="88" height="88"></canvas>'+title(c.name)+
@@ -204,20 +252,22 @@
 
   function hit(point) {
     if (!point) return;
+    const target=view.toScreen(point);
     let nearest, best=touch?0.57:0.49;
     for (const c of game.cats) {
-      const p=drawPosition(c);
-      p.y-=p.rise+(c.riding?0.4:0);
-      const d=dist(p,point);
+      const p=drawPosition(c), center=view.toScreen(p);
+      center.y-=p.rise+(c.riding?0.4:0);
+      const d=dist(center,target);
       if (d<best) { nearest=c; best=d; }
     }
     return nearest;
   }
   function boardPoint(e) {
     const r=board.getBoundingClientRect();
-    const x=((e.clientX-r.left)*WIDTH/r.width-LEFT)/TILE-0.5;
-    const y=((e.clientY-r.top)*HEIGHT/r.height-TOP)/TILE-0.5;
-    return inside(x,y)?{x,y}:null;
+    const col=((e.clientX-r.left)*view.width/r.width-LEFT)/TILE-0.5;
+    const row=((e.clientY-r.top)*view.height/r.height-TOP)/TILE-0.5;
+    const p=view.toWorld(col,row);
+    return inside(p.x,p.y)?p:null;
   }
   function updateLaser() {
     const on=(held!==null && held!==undefined && !pending) || keys.size;
@@ -273,8 +323,9 @@
   });
   const arrows={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
   function steer(distance) {
-    const x=Number(steering.has("ArrowRight"))-Number(steering.has("ArrowLeft"));
-    const y=Number(steering.has("ArrowDown"))-Number(steering.has("ArrowUp"));
+    const dx=Number(steering.has("ArrowRight"))-Number(steering.has("ArrowLeft"));
+    const dy=Number(steering.has("ArrowDown"))-Number(steering.has("ArrowUp"));
+    const [x,y]=view.portrait ? [dy,-dx] : [dx,dy];
     if (!cursor || !(x || y)) return;
     const step=distance/Math.hypot(x,y);
     cursor={x:clamp(cursor.x+x*step,-0.45,COLS-0.55),y:clamp(cursor.y+y*step,-0.45,ROWS-0.55)};
@@ -292,7 +343,8 @@
       if(arrows[e.key] || e.code==="Space") e.preventDefault();
       return;
     }
-    const action={KeyR:restart, KeyP:pause, Escape:pause, KeyL:levels, KeyH:help, KeyM:()=>toggle("music")}[e.code];
+    const escape=root.classList.contains("expanded")?toggleFullscreen:pause;
+    const action={KeyF:toggleFullscreen, KeyR:restart, KeyP:pause, Escape:escape, KeyL:levels, KeyH:help, KeyM:()=>toggle("music")}[e.code];
     if(action) { e.preventDefault(); action(); return; }
     if (arrows[e.key] || e.key==="Shift" || e.code==="Space" || e.code==="Enter") {
       e.preventDefault();
@@ -357,6 +409,7 @@
     $("close").onclick=dismiss;
     $("restart").onclick=restart;
     $("pause").onclick=pause;
+    fullscreen.onclick=toggleFullscreen;
     $("music").onclick=()=>toggle("music");
     $("effects").onclick=()=>toggle("effects");
     $("levels").onclick=levels;

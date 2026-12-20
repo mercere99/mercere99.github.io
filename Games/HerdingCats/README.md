@@ -6,6 +6,8 @@ Open [index.html](index.html) or serve this folder with `python3 -m http.server 
 
 ## Playing
 
+- Tap **Full screen** on a phone, use the gold corners beside Pause, or press **F**. On a tall screen the room turns so the cats can travel the length of the display. You can turn the phone mid-level. Tap the inward corners to return. If the browser keeps its own bars visible, the game fills the remaining space.
+- During full-screen play, Pause opens the current hint, level picker, and help. Choose **How to play** and then **QR code** to share the game. The [PNG](assets/HerdingCats-QR.png) and [printable SVG](assets/HerdingCats-QR.svg) both open [Herding Cats](https://ofria.com/Games/HerdingCats).
 - Hold the mouse button or **Shift** and steer. On a touchscreen, press and drag. The dot and the cats can move in any direction. Bring the light within one cell of an awake cat. The dotted circle shows this distance, which is two small checks on the floor. Pepper notices it from twice as far away.
 - Once a cat notices the dot, it can track it across the room until a wall blocks its view. Sweep the light past several cats to collect a group. Aim deep enough into the rug for the last cat to fit.
 - Release the laser before going back for the next cat. Watch for yawns. If you need more time, push a box onto the rug and let a cat settle in it.
@@ -87,4 +89,4 @@ Copy a room into the end of the `rooms` list and give it a new name. Keep Mochi 
 
 Run `node tests/game.cjs` for a solution to each room and checks of the game rules. Add a route to `solutions` when adding a room. The routes use normal laser input, so they can catch unreachable goals. These tests run without dependencies.
 
-For the optional browser checks, start the local server above and run `node tests/browser.cjs` in an environment with Playwright and Chrome. The tests cover the tutorial, touch and keyboard input, the first multi-cat rooms, level selection, and saved progress in a temporary profile.
+For the optional browser checks, start the local server above and run `node tests/browser.cjs` in an environment with Playwright and Chrome. The tests cover the tutorial, touch and keyboard input, full screen with and without browser support, phone rotation, the QR dialog, the first multi-cat rooms, level selection, and saved progress in a temporary profile.

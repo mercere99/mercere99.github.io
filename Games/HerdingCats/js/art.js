@@ -1,8 +1,28 @@
 // Artwork is drawn in whole art pixels. The browser only scales the finished frame.
 const TILE = 32, LEFT = 10, TOP = 50;
-const WIDTH = LEFT*2 + COLS*TILE, HEIGHT = TOP + ROWS*TILE + 10;
 const px = x => LEFT + Math.round((x+0.5)*TILE*2)/2;
 const py = y => TOP + Math.round((y+0.5)*TILE*2)/2;
+
+// In portrait the floor turns clockwise, but the wall, sprites and UI stay
+// upright. The simulation always uses the original 13 by 6 room coordinates.
+const view = {
+  portrait: false,
+  get cols() { return this.portrait ? ROWS : COLS; },
+  get rows() { return this.portrait ? COLS : ROWS; },
+  get width() { return LEFT*2 + this.cols*TILE; },
+  get height() { return TOP + this.rows*TILE + 10; },
+  toScreen({x,y}) { return this.portrait ? {x:ROWS-1-y,y:x} : {x,y}; },
+  toWorld(x,y) { return this.portrait ? {x:y,y:ROWS-1-x} : {x,y}; },
+  pixels(point) {
+    const {x,y}=this.toScreen(point);
+    return {x:px(x),y:py(y)};
+  },
+  bounds(rect) {
+    if (!this.portrait) return rect;
+    const [x,y,w,h,...extra]=rect;
+    return [ROWS-y-h,x,h,w,...extra];
+  },
+};
 
 function surface(w,h) {
   const canvas = document.createElement("canvas");

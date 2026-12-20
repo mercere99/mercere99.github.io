@@ -8,12 +8,22 @@ function observe(page) {
   page.on("response",r=>{if(r.status()>=400) errors.push(r.url()+" "+r.status());});
   page.setDefaultTimeout(8000);
 }
-async function grid(page) {
+async function grid(page,portrait=false) {
   const b=await page.locator("#board").boundingBox();
+  if (portrait) return (x,y)=>[b.x+(26+(5-y)*32)*b.width/212,b.y+(66+x*32)*b.height/476];
   return (x,y)=>[b.x+(26+x*32)*b.width/436,b.y+(66+y*32)*b.height/252];
 }
+async function drag(page,from,to) {
+  const session=await page.context().newCDPSession(page);
+  for (const [type,[x,y]] of [["touchStart",from],["touchMove",to]]) {
+    await session.send("Input.dispatchTouchEvent",{type,touchPoints:[{x,y}]});
+  }
+  await page.getByText("Next level").waitFor();
+  await session.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+  await session.detach();
+}
 async function screenshot(page,name) {
-  if(process.env.HERD_SHOTS) await page.screenshot({path:process.env.HERD_SHOTS+"/"+name+".png"});
+  if(process.env.HERD_SHOTS) await page.screenshot({path:process.env.HERD_SHOTS+"/"+name+".png",animations:"disabled"});
 }
 
 async function desktop(browser) {
@@ -89,6 +99,11 @@ async function desktop(browser) {
   }
   await page.locator(".map button").first().click();
   await button("How to play");
+  await button("QR code");
+  await page.locator("#qr").evaluate(img=>img.decode());
+  assert.equal(await page.locator(".share a").getAttribute("href"),"https://ofria.com/Games/HerdingCats");
+  await screenshot(page,"share");
+  await button("Back");
   await page.keyboard.press("Escape");
   await page.keyboard.press("ArrowRight");
   await page.keyboard.down("Space");
@@ -110,21 +125,13 @@ async function mobile(browser) {
   await page.touchscreen.tap(...point(2,3));
   await page.getByText("Curious").waitFor();
   await page.locator("#close").tap();
-  const session=await page.context().newCDPSession(page);
-  async function touch(type,col) {
-    const [x,y]=point(col,3);
-    await session.send("Input.dispatchTouchEvent",{type,touchPoints:type==="touchEnd"?[]:[{x,y}]});
-  }
-  await touch("touchStart",2);
-  await touch("touchMove",10);
-  await page.getByText("Next level").waitFor();
-  await touch("touchEnd",10);
+  await drag(page,point(2,3),point(10,3));
   await page.getByText("Next level").tap();
-  for(const [width,height] of [[320,568],[390,844],[667,375],[844,390],[1024,768]]) {
+  for(const [width,height] of [[320,480],[320,568],[390,844],[667,375],[844,390],[1024,768]]) {
     await page.setViewportSize({width,height});
     await page.waitForTimeout(160);
     await screenshot(page,"mobile"+width);
-    const fits=await page.evaluate(()=>[...document.querySelectorAll("header,nav,main,.guide,#board")].every(el=>{
+    const fits=await page.evaluate(()=>[...document.querySelectorAll("header,nav,main,.guide,#board,#fullscreen")].every(el=>{
       const r=el.getBoundingClientRect();
       return r.x>=0 && r.right<=innerWidth+1 && r.y>=0 && r.bottom<=innerHeight+1;
     }));
@@ -134,10 +141,73 @@ async function mobile(browser) {
   console.log("Touch inspection, dragging and responsive layouts OK");
 }
 
+async function fullscreen(browser) {
+  const page=await browser.newPage({hasTouch:true,isMobile:true,viewport:{width:390,height:844}});
+  observe(page);
+  await page.goto(url);
+  await page.getByText("Touch and hold").waitFor();
+  const tap=name=>page.getByRole("button",{name,exact:true}).tap();
+  const board=page.locator("#board");
+  const before=await board.boundingBox();
+  await tap("Full screen");
+  await page.waitForFunction(()=>document.fullscreenElement===document.documentElement);
+  const after=await board.boundingBox();
+  assert(after.height/476 > 1.6*before.width/436,"portrait tiles should be much larger");
+  await screenshot(page,"portrait-play");
+  const portrait=await grid(page,true);
+  await page.touchscreen.tap(...portrait(2,3));
+  await page.getByText("Curious").waitFor();
+  await tap("Back to the room");
+  await drag(page,portrait(2,3),portrait(10,3));
+  await tap("Next level");
+  await page.getByText("Double Trouble").waitFor();
+  await tap("Pause");
+  await tap("Resume");
+  for (const [width,height] of [[320,568],[430,932],[568,320],[667,375],[844,390]]) {
+    await page.setViewportSize({width,height});
+    await page.waitForFunction(()=>document.querySelector("#board").width===(innerWidth<innerHeight?424:872));
+    await screenshot(page,"expanded"+width);
+    const fits=await page.evaluate(()=>[...document.querySelectorAll("#board,#pause,#restart,#fullscreen,#count")].every(el=>{
+      const r=el.getBoundingClientRect();
+      return r.width>0 && r.height>0 && r.x>=0 && r.right<=innerWidth+1 && r.y>=0 && r.bottom<=innerHeight+1;
+    }));
+    assert(fits,"expanded viewport overflow "+width+"x"+height);
+  }
+  const wide=await grid(page);
+  await page.touchscreen.tap(...wide(2,5));
+  await page.getByText("Energetic").waitFor();
+  await tap("Back to the room");
+  await page.evaluate(()=>document.exitFullscreen());
+  await page.locator("html:not(.expanded)").waitFor();
+  await page.setViewportSize({width:390,height:844});
+  // Browsers without native fullscreen should still enlarge the room.
+  await page.evaluate(()=>{document.documentElement.requestFullscreen=undefined;});
+  await tap("Full screen");
+  await page.locator("#board[width='424']").waitFor();
+  await page.touchscreen.tap(...portrait(2,5));
+  await page.getByText("Energetic").waitFor();
+  await tap("Back to the room");
+  await tap("Pause");
+  await tap("Levels");
+  const levels=page.locator(".map button");
+  for(let i=await levels.count()-1;i>=0;i--) {
+    await levels.nth(i).click();
+    if(i===23) await screenshot(page,"portrait-seven");
+    if(i) await page.keyboard.press("l");
+  }
+  await tap("Exit full screen");
+  assert.equal((await board.boundingBox()).width,before.width);
+  await page.keyboard.press("f");
+  await page.keyboard.press("Escape");
+  assert.equal(await page.locator("html.expanded,dialog[open]").count(),0);
+  await page.close();
+  console.log("Native and fallback full screen, rotation, portrait rooms, tapping and dragging OK");
+}
+
 (async()=>{
   const browser=await chromium.launch({channel:process.env.CHROME_CHANNEL||"chrome",headless:true});
   try {
-    await Promise.all([desktop(browser),mobile(browser)]);
+    await Promise.all([desktop(browser),mobile(browser),fullscreen(browser)]);
     assert.deepEqual(errors,[]);
   } finally {
     await browser.close();

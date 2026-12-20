@@ -83,6 +83,9 @@ h2 { font: 23px/1.2 var(--pixel); margin: 0; text-shadow: 0 2px var(--ink) }
 .tools button { box-shadow: none; --fill: transparent; min-width: 36px; height: 36px }
 .tools [data-icon] { width: 20px; height: 20px }
 .tools button:hover { background: #53476e }
+#fullscreen { color: var(--gold) }
+.screen-label, [data-icon="shrink"], .expanded [data-icon="expand"] { display: none }
+.expanded [data-icon="shrink"] { display: inline-block }
 #stage { outline: 3px solid var(--ink); background: #2b223e }
 #board { width: 100%; height: auto; cursor: none; touch-action: none; -webkit-tap-highlight-color: transparent }
 .guide { padding: 10px 16px; min-height: 74px; gap: 16px }
@@ -111,6 +114,10 @@ small { font: 15px/1.3 var(--pixel); color: var(--mint) }
 button.primary { --fill: var(--gold); color: #3c2438 }
 #portrait { margin: 0 auto 12px; width: 95px; height: 95px }
 #cheer { width: 170px; margin: 0 auto 10px }
+#qr { display: block; margin: 14px auto; width: min(100%,287px,55svh) }
+.share a { color: var(--mint); overflow-wrap: anywhere }
+.expanded .pause .actions { display: grid; grid-template-columns: 1fr 1fr }
+.expanded .pause .actions button { padding-inline: 4px }
 dialog.levels { width: min(860px,95vw) }
 .map { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; text-align: left; margin: 20px 0 5px }
 .map button { color: #fff4d9; font: 600 14px/1.15 system-ui; text-align: left; justify-content: start; height: 48px; padding: 4px 10px 6px; gap: 9px }
@@ -184,5 +191,79 @@ dialog.levels { width: min(860px,95vw) }
   #hint kbd { font: inherit; padding: 0; border: 0; background: none; box-shadow: none }
   dialog { padding: 16px }
   #portrait, #cheer { height: 54px; width: auto }
+}
+@media (orientation:portrait) and (max-width:880px) {
+  :root:not(.expanded) main { position: relative; margin-bottom: 82px }
+  :root:not(.expanded) #fullscreen {
+    position: absolute; top: calc(100% + 30px); left: 50%; translate: -50% 0;
+    height: 46px; padding-inline: 18px; background: var(--gold); color: #3c2438;
+    box-shadow: 0 0 0 3px var(--ink),0 4px 0 3px #141129,inset 0 3px #ffffff40,inset 0 -4px #b159436b;
+  }
+  .screen-label { display: inline; white-space: nowrap }
+}
+@media (orientation:portrait) and (max-height:575px) {
+  :root:not(.expanded) main { margin-bottom: 72px }
+  :root:not(.expanded) #fullscreen { top: calc(100% + 21px) }
+  header { margin-bottom: 10px }
+  .guide { min-height: 60px; padding: 6px }
+  #hint { font-size: 14px; line-height: 1.3 }
+  #pointer { display: none }
+}
+@media (orientation:landscape) and (max-height:520px) {
+  dialog.share { width: min(92vw,584px) }
+  .share #content { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 8px 16px }
+  .share h2, .share p, .share .actions { margin: 0 }
+  .share h2 { padding-right: 20px }
+  #qr { grid-area: 1 / 1 / 5 / 2; width: min(62svh,34vw,246px); margin: 0 }
+}
+
+/* These rules also fill the usable viewport when native fullscreen is unavailable. */
+html.expanded { overflow: hidden; overscroll-behavior: none }
+.expanded body {
+  display: block; height: 100vh; height: 100dvh; min-height: 0; overflow: hidden;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.expanded main { width: 100%; height: 100% }
+.expanded header, .expanded .screen-label { display: none }
+.expanded #cabinet {
+  display: grid; grid-template: 56px minmax(0,1fr) 76px / minmax(0,1fr);
+  height: 100%; padding: 0; border: none; border-radius: 0; background: none; box-shadow: none;
+}
+.expanded .status, .expanded .guide { background: var(--panel); padding: 0 12px; height: auto; min-height: 0 }
+.expanded .status { gap: 8px }
+.expanded .guide { justify-content: center }
+.expanded #stage {
+  container-type: size; display: grid; grid-template: minmax(0,1fr) / minmax(0,1fr); place-items: center;
+  background: #17132c70; outline: none;
+}
+.expanded #board {
+  width: auto; max-width: 100%; max-height: 100%; outline-offset: -3px;
+  width: min(100cqw, 100cqh * var(--ratio));
+}
+.expanded .tools { padding-left: 4px; gap: 0 }
+.expanded .tools button { width: 44px; height: 44px }
+.expanded .tools [data-icon] { width: 20px; height: 20px }
+.expanded #fullscreen { background: var(--button) }
+@media (max-width:575px) {
+  .expanded #name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+  .expanded .status { padding-inline: 6px; gap: 6px }
+  .expanded .guide { padding-inline: 10px }
+  .expanded #hint { font-size: 14px; line-height: 1.3 }
+  .expanded #pointer { display: none }
+}
+@media (orientation:portrait) and (max-width:359px) {
+  .expanded #name { display: none }
+  .expanded #level { font-size: 13px }
+  .expanded #level::before { content: none }
+}
+@media (orientation:landscape) and (max-height:575px), (min-aspect-ratio: 17/10) {
+  .expanded #cabinet { grid-template: 1fr / 60px minmax(0,1fr) }
+  .expanded .guide, .expanded #name, .expanded .wide { display: none }
+  .expanded .status, .expanded .tools, .expanded .progress { flex-direction: column }
+  .expanded .status { justify-content: center; padding: 5px 0; gap: min(5vh,30px) }
+  .expanded .progress { margin: 0; font-size: 14px; gap: 4px }
+  .expanded #level { font-size: 0 }
+  .expanded #level::before { content: attr(data-number); font-size: 16px }
+  .expanded .tools { padding: 0; border: 0; gap: min(2vh,12px) }
 }
 @media (prefers-reduced-motion:reduce) { dialog[open] { animation: none } }

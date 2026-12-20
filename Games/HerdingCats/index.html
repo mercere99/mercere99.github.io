@@ -40,10 +40,13 @@
         <div class="tools">
           <button id="restart" aria-label="Restart level" title="Restart level (R)"><span data-icon="restart"></span></button>
           <button id="pause" aria-label="Pause" title="Pause (P)"><span data-icon="pause"></span></button>
+          <button id="fullscreen" aria-label="Full screen" title="Full screen (F)">
+            <span data-icon="expand"></span><span data-icon="shrink"></span><span class="screen-label">Full screen</span>
+          </button>
         </div>
       </div>
       <div id="stage">
-        <canvas id="board" width="872" height="504" tabindex="0" aria-label="Herding Cats. Hold the mouse button or Shift and steer the laser toward the paw rug. Use the arrow keys to aim and Enter to inspect a cat."></canvas>
+        <canvas id="board" width="872" height="504" tabindex="0" aria-label="Herding Cats. Touch and drag, hold the mouse button or Shift to steer the laser toward the paw rug. Use the arrow keys to aim and Enter to inspect a cat."></canvas>
       </div>
       <div class="guide">
         <canvas id="pointer" width="32" height="32" aria-hidden="true"></canvas>

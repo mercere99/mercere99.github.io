@@ -45,7 +45,7 @@ const rooms = [
   {
     name: "Follow the Dot", rug: [10, 2, 2, 2],
     cats: [["mochi", 2, 3]],
-    hint: "Hold the mouse button or Shift near Mochi, then move the dot to the paw rug.",
+    hint: "Press and hold near Mochi, then drag the dot to the paw rug.",
   },
   {
     name: "Double Trouble", rug: [10, 2, 2, 2],
@@ -82,7 +82,7 @@ const rooms = [
     name: "The Mousetrap", rug: [10, 0, 2, 2],
     cats: [["mochi", 1, 1], ["marmalade", 1, 4], ["pepper", 2, 5]], mouse: [4, 10, 4],
     walls: [[6, 0, 1, 3]], boxes: [[9, 2]],
-    hint: "Slip past the mouse, then push the box up onto the rug. A cat in a box ignores mice.",
+    hint: "Slip past the mouse, then push the box onto the rug. A cat in a box ignores mice.",
   },
   {
     name: "Let Sleeping Dogs Lie", rug: [10, 2, 2, 2],
@@ -93,7 +93,7 @@ const rooms = [
     name: "Bark and Squeak", rug: [10, 4, 2, 2],
     cats: [["mochi", 2, 4], ["pepper", 2, 0]], dog: [7, 4], mouse: [2, 6, 0],
     walls: [[9, 2, 1, 3]], boxes: [[10, 3]],
-    hint: "Take the high road past the dog, then turn down toward the rug.",
+    hint: "Follow the wall farthest from the dog, then turn toward the rug.",
   },
   {
     name: "Wake-Up Call", rug: [10, 2, 2, 2],
@@ -177,6 +177,6 @@ const rooms = [
       ["biscuit", 8, 0], ["socks", 11, 5], ["maple", 5, 5]],
     platforms: [[8, 0, 5, 6, 2]], stools: [[4, 3]], dog: [5, 0],
     boxes: [[9, 2], [9, 3]], sun: [[11, 1]],
-    hint: "Seven cats, one rug. Build a step below the dog. Settle a few cats in boxes before gathering the rest.",
+    hint: "Seven cats, one rug. Build a step outside the dog’s reach. Settle a few cats in boxes before gathering the rest.",
   },
 ];
