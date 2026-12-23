@@ -11,8 +11,7 @@ AvidaGP {
 }
 
 base {
-  # Filename for the initial ancestor, relative to config_dir.
-  ancestor_filename = "ancestor.org";
+  # Set ancestor_filename to override the ancestor bundled for this CPU.
 
   # WebAssembly virtual filesystem locations populated by the web build.
   config_dir = "/config";
@@ -40,17 +39,16 @@ mutations {
   substitution_prob = 0.01;
 }
 
-# Logic tasks rewarded by the default web environment.
-Reaction ECHO    metabolic_mult mult 2.0 1
-Reaction NOT     metabolic_mult mult 2.0 1
-Reaction NAND    metabolic_mult mult 2.0 1
-Reaction AND     metabolic_mult mult 2.0 1
-Reaction OR_NOT  metabolic_mult mult 2.0 1
-Reaction OR      metabolic_mult mult 2.0 1
-Reaction AND_NOT metabolic_mult mult 2.0 1
-Reaction NOR     metabolic_mult mult 2.0 1
-Reaction XOR     metabolic_mult mult 2.0 1
-Reaction EQU     metabolic_mult mult 2.0 1
+# 9 logic. Each reward applies once per gestation, without resource limits.
+Reaction NOT     metabolic_mult mult  2 1
+Reaction NAND    metabolic_mult mult  2 1
+Reaction AND     metabolic_mult mult  4 1
+Reaction OR_NOT  metabolic_mult mult  4 1
+Reaction OR      metabolic_mult mult  8 1
+Reaction AND_NOT metabolic_mult mult  8 1
+Reaction NOR     metabolic_mult mult 16 1
+Reaction XOR     metabolic_mult mult 16 1
+Reaction EQU     metabolic_mult mult 32 1
 
 # Let the web interface retain the live population and return control to the user.
 on update 10000 pause
@@ -69,8 +67,7 @@ AvidaGP {
 }
 
 base {
-  # Filename for the initial ancestor, relative to config_dir.
-  ancestor_filename = "ancestor.org";
+  # Set ancestor_filename to override the ancestor bundled for this CPU.
 
   # WebAssembly virtual filesystem locations populated by the web build.
   config_dir = "/config";
@@ -94,17 +91,16 @@ mutations {
   substitution_prob = 0.01;
 }
 
-# Logic tasks rewarded by the default web environment.
-Reaction ECHO    metabolic_mult mult 2.0 1
-Reaction NOT     metabolic_mult mult 2.0 1
-Reaction NAND    metabolic_mult mult 2.0 1
-Reaction AND     metabolic_mult mult 2.0 1
-Reaction OR_NOT  metabolic_mult mult 2.0 1
-Reaction OR      metabolic_mult mult 2.0 1
-Reaction AND_NOT metabolic_mult mult 2.0 1
-Reaction NOR     metabolic_mult mult 2.0 1
-Reaction XOR     metabolic_mult mult 2.0 1
-Reaction EQU     metabolic_mult mult 2.0 1
+# 9 logic. Each reward applies once per gestation, without resource limits.
+Reaction NOT     metabolic_mult mult  2 1
+Reaction NAND    metabolic_mult mult  2 1
+Reaction AND     metabolic_mult mult  4 1
+Reaction OR_NOT  metabolic_mult mult  4 1
+Reaction OR      metabolic_mult mult  8 1
+Reaction AND_NOT metabolic_mult mult  8 1
+Reaction NOR     metabolic_mult mult 16 1
+Reaction XOR     metabolic_mult mult 16 1
+Reaction EQU     metabolic_mult mult 32 1
 
 population {
   type = "grid";
@@ -140,8 +136,7 @@ AvidaGP {
 }
 
 base {
-  # Filename for the initial ancestor, relative to config_dir.
-  ancestor_filename = "ancestor.org";
+  # Set ancestor_filename to override the ancestor bundled for this CPU.
 
   # WebAssembly virtual filesystem locations populated by the web build.
   config_dir = "/config";
@@ -165,17 +160,16 @@ mutations {
   substitution_prob = 0.01;
 }
 
-# Logic tasks rewarded by the default web environment.
-Reaction ECHO    metabolic_mult mult 2.0 1
-Reaction NOT     metabolic_mult mult 2.0 1
-Reaction NAND    metabolic_mult mult 2.0 1
-Reaction AND     metabolic_mult mult 2.0 1
-Reaction OR_NOT  metabolic_mult mult 2.0 1
-Reaction OR      metabolic_mult mult 2.0 1
-Reaction AND_NOT metabolic_mult mult 2.0 1
-Reaction NOR     metabolic_mult mult 2.0 1
-Reaction XOR     metabolic_mult mult 2.0 1
-Reaction EQU     metabolic_mult mult 2.0 1
+# 9 logic. Each reward applies once per gestation, without resource limits.
+Reaction NOT     metabolic_mult mult  2 1
+Reaction NAND    metabolic_mult mult  2 1
+Reaction AND     metabolic_mult mult  4 1
+Reaction OR_NOT  metabolic_mult mult  4 1
+Reaction OR      metabolic_mult mult  8 1
+Reaction AND_NOT metabolic_mult mult  8 1
+Reaction NOR     metabolic_mult mult 16 1
+Reaction XOR     metabolic_mult mult 16 1
+Reaction EQU     metabolic_mult mult 32 1
 
 # Let the web interface retain the live population and return control to the user.
 on update 10000 pause
@@ -194,8 +188,7 @@ AvidaGP {
 }
 
 base {
-  # Filename for the initial ancestor, relative to config_dir.
-  ancestor_filename = "ancestor.org";
+  # Set ancestor_filename to override the ancestor bundled for this CPU.
 
   # WebAssembly virtual filesystem locations populated by the web build.
   config_dir = "/config";
@@ -218,17 +211,16 @@ mutations {
   substitution_prob = 0.01;
 }
 
-# Logic tasks rewarded by the default web environment.
-Reaction ECHO    metabolic_mult mult 2.0 1
-Reaction NOT     metabolic_mult mult 2.0 1
-Reaction NAND    metabolic_mult mult 2.0 1
-Reaction AND     metabolic_mult mult 2.0 1
-Reaction OR_NOT  metabolic_mult mult 2.0 1
-Reaction OR      metabolic_mult mult 2.0 1
-Reaction AND_NOT metabolic_mult mult 2.0 1
-Reaction NOR     metabolic_mult mult 2.0 1
-Reaction XOR     metabolic_mult mult 2.0 1
-Reaction EQU     metabolic_mult mult 2.0 1
+# 9 logic. Each reward applies once per gestation, without resource limits.
+Reaction NOT     metabolic_mult mult  2 1
+Reaction NAND    metabolic_mult mult  2 1
+Reaction AND     metabolic_mult mult  4 1
+Reaction OR_NOT  metabolic_mult mult  4 1
+Reaction OR      metabolic_mult mult  8 1
+Reaction AND_NOT metabolic_mult mult  8 1
+Reaction NOR     metabolic_mult mult 16 1
+Reaction XOR     metabolic_mult mult 16 1
+Reaction EQU     metabolic_mult mult 32 1
 
 # Let the web interface retain the live population and return control to the user.
 on update 10000 pause
@@ -247,8 +239,7 @@ AvidaGP {
 }
 
 base {
-  # Filename for the initial ancestor, relative to config_dir.
-  ancestor_filename = "ancestor.org";
+  # Set ancestor_filename to override the ancestor bundled for this CPU.
 
   # WebAssembly virtual filesystem locations populated by the web build.
   config_dir = "/config";
@@ -272,38 +263,35 @@ mutations {
   substitution_prob = 0.01;
 }
 
-# Logic tasks rewarded by the default web environment.
-Reaction ECHO    metabolic_mult mult 2.0 1
-Reaction NOT     metabolic_mult mult 2.0 1
-Reaction NAND    metabolic_mult mult 2.0 1
-Reaction AND     metabolic_mult mult 2.0 1
-Reaction OR_NOT  metabolic_mult mult 2.0 1
-Reaction OR      metabolic_mult mult 2.0 1
-Reaction AND_NOT metabolic_mult mult 2.0 1
-Reaction NOR     metabolic_mult mult 2.0 1
-Reaction XOR     metabolic_mult mult 2.0 1
-Reaction EQU     metabolic_mult mult 2.0 1
+# 9 logic. Each reward applies once per gestation, without resource limits.
+Reaction NOT     metabolic_mult mult  2 1
+Reaction NAND    metabolic_mult mult  2 1
+Reaction AND     metabolic_mult mult  4 1
+Reaction OR_NOT  metabolic_mult mult  4 1
+Reaction OR      metabolic_mult mult  8 1
+Reaction AND_NOT metabolic_mult mult  8 1
+Reaction NOR     metabolic_mult mult 16 1
+Reaction XOR     metabolic_mult mult 16 1
+Reaction EQU     metabolic_mult mult 32 1
 
 # Let the web interface retain the live population and return control to the user.
 on update 10000 pause
 # Native Avida defaults. Search paths support both repository-root and build-directory runs.
 base {
   max_updates = 10000;
-  ancestor_filename = "ancestor.org";
+  # Set ancestor_filename to override the ancestor bundled for this CPU.
 }
 mutations { substitution_prob = 0.01; }
-# These match the existing web default rewards. See the logic-9 environment preset
-# for the historical complexity-based reward schedule.
-Reaction ECHO metabolic_mult mult 2 1
-Reaction NOT metabolic_mult mult 2 1
-Reaction NAND metabolic_mult mult 2 1
-Reaction AND metabolic_mult mult 2 1
-Reaction OR_NOT metabolic_mult mult 2 1
-Reaction OR metabolic_mult mult 2 1
-Reaction AND_NOT metabolic_mult mult 2 1
-Reaction NOR metabolic_mult mult 2 1
-Reaction XOR metabolic_mult mult 2 1
-Reaction EQU metabolic_mult mult 2 1
+# 9 logic. Each reward applies once per gestation, without resource limits.
+Reaction NOT     metabolic_mult mult  2 1
+Reaction NAND    metabolic_mult mult  2 1
+Reaction AND     metabolic_mult mult  4 1
+Reaction OR_NOT  metabolic_mult mult  4 1
+Reaction OR      metabolic_mult mult  8 1
+Reaction AND_NOT metabolic_mult mult  8 1
+Reaction NOR     metabolic_mult mult 16 1
+Reaction XOR     metabolic_mult mult 16 1
+Reaction EQU     metabolic_mult mult 32 1
 ==For avida Grid objects:
 
 ### REPRODUCTION_GROUP ###
@@ -891,6 +879,107 @@ HARDWARE_TYPE 0                # 0 = Default, heads-based CPUs
                                # 4 = Multi-threaded Behavioral CPU
 INST_SET -                     # Instruction set file ('-' = use default for hardware type)
 INST_SET_LOAD_LEGACY 0         # Load legacy format instruction set file format
+# Classic 100-site ancestor. Copy through the final A B label.
+h-alloc
+h-search
+nop-C
+nop-A
+mov-head
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+nop-C
+h-search
+h-copy
+if-label
+nop-C
+nop-A
+h-divide
+mov-head
+nop-A
+nop-B
 HeadPos     // Get the position of the Write head (at the end of the genome)
 Nop-C
 Scope       // Start copy loop (in Scope D)

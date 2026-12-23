@@ -136,7 +136,7 @@
         ? `${count(graph.visible.length)} of ${count(graph.count)} records shown${omitted ? ` · ${count(omitted)} ancestors compressed` : ''}`
           + (isolated ? ' · Selected lineage only' : '')
           + (model.complete ? ' · Final state at run completion' : ' · Population paused')
-        : 'No retained ancestry yet. Step or run a population in Population mode to begin.');
+        : 'Step or run the population to see its ancestry.');
     }
     function rebuild(fit = false) {
       graph = layout(model, { compact: $('detail').value === 'compact', selected, isolated, highlights, axis: $('axis').value });
@@ -254,7 +254,10 @@
       if (!model.nodes.has(id)) {
         message = `Organism #${id} is not maintained in this phylogeny.`; updateStatus(); return;
       }
-      selected = id; message = selectionMessage; $('id').value = String(id);
+      selected = id;
+      message = selectionMessage;
+      option('').textContent = `Organism #${id}`;
+      $('id').value = '';
       rebuild();
       const position = screen(graph.visible.find(n => n.node.id === id));
       // Changing selection should not move a visible organism. If it is outside the plot,
@@ -354,6 +357,7 @@
       event.preventDefault();
     });
     rebuild(true);
+    if (Number.isSafeInteger(data.focus)) select(data.focus);
     const observer = new ResizeObserver(resize); observer.observe(canvas); resize();
     active = {
       addHighlightChoice(task, name) {

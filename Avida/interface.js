@@ -65,6 +65,79 @@
     if (hint && list) hint.hidden = list.scrollWidth <= list.clientWidth + 1;
   };
   window.addEventListener('resize', updateGenomeScrollHint);
+  const setupRename = (subject, selector) => {
+    const rename = document.getElementById(subject + '_rename');
+    if (!rename) return;
+    const selection = document.getElementById(selector);
+    const name = document.getElementById(subject + '_name_0');
+    const begin = () => {
+      selection.hidden = rename.hidden = true;
+      name.hidden = false;
+      name.focus();
+      name.select();
+    };
+    rename.addEventListener('click', begin);
+    selection.addEventListener('keydown', event => {
+      if (event.key !== 'F2') return;
+      event.preventDefault();
+      begin();
+    });
+    // The input's native change event commits through Empirical before blur.
+    name.addEventListener('blur', () => {
+      name.hidden = true;
+      selection.hidden = rename.hidden = false;
+    });
+    name.addEventListener('keydown', event => {
+      if (event.isComposing || (event.key !== 'Enter' && event.key !== 'Escape')) return;
+      event.preventDefault();
+      if (event.key === 'Escape') name.value = name.defaultValue;
+      name.blur();
+      selection.focus();
+    });
+  };
+  let organismActions = null;
+  const closeOrganismActions = () => {
+    if (!organismActions) return;
+    organismActions.button.setAttribute('aria-expanded', 'false');
+    organismActions.menu.hidden = true;
+    organismActions = null;
+  };
+  document.addEventListener('click', event => {
+    const button = event.target.closest?.('.organism-actions');
+    const alreadyOpen = button === organismActions?.button;
+    closeOrganismActions();
+    if (!button || alreadyOpen) return;
+    const menu = document.getElementById(button.getAttribute('aria-controls'));
+    if (!menu) return;
+    organismActions = {button, menu};
+    button.setAttribute('aria-expanded', 'true');
+    menu.hidden = false;
+    if (menu.classList.contains('lineage-menu')) {
+      // A short or scrolled table can clip a menu positioned inside the row.
+      const rect = button.getBoundingClientRect();
+      const left = Math.min(rect.right + 6, innerWidth - menu.offsetWidth - 8);
+      const top = Math.min(rect.top, innerHeight - menu.offsetHeight - 8);
+      menu.style.left = Math.max(8, left) + 'px';
+      menu.style.top = Math.max(8, top) + 'px';
+    }
+    menu.querySelector('button')?.focus({preventScroll: true});
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && organismActions) {
+      const {button} = organismActions;
+      closeOrganismActions();
+      button.focus();
+    }
+  });
+  document.addEventListener('focusin', event => {
+    if (organismActions && event.target !== organismActions.button
+        && !organismActions.menu.contains(event.target)) closeOrganismActions();
+  });
+  document.addEventListener('scroll', event => {
+    if (organismActions?.menu.classList.contains('lineage-menu')
+        && event.target !== organismActions.menu) closeOrganismActions();
+  }, true);
+  window.addEventListener('resize', closeOrganismActions);
   let observedHeader = null, headerSize = '';
   const fitHeader = () => {
     const header = document.getElementById('primary_header');
@@ -253,6 +326,43 @@
     body.style.minHeight = running ? `${legendHeight}px` : '';
   };
   window.addEventListener('resize', () => stabilizeLegend());
+
+  // The editor numbers cards by position. Keep open cards with their entries when
+  // a removal shifts that numbering, and bring a newly appended entry into view.
+  let environmentEdit = null;
+  document.addEventListener('click', event => {
+    const button = event.target.closest?.('#configuration_inspector button');
+    if (!button || !document.getElementById('reaction_configuration_list')) return;
+    const add = button.id.match(/^add_(resource|reaction)_button$/);
+    const remove = button.id.match(/^remove_(resource|reaction)_(\d+)$/);
+    if (add || remove) {
+      const list = document.getElementById((add || remove)[1] + '_configuration_list');
+      const open = [...list.querySelectorAll('details')].map(card => card.open);
+      environmentEdit = {list: list.id, open, remove: remove && Number(remove[2])};
+    } else if (button.id === 'load_environment_preset' || button.id === 'reset_configuration_button') {
+      environmentEdit = {replace: true};
+    }
+  }, true);
+  const restoreEnvironmentCards = () => {
+    const edit = environmentEdit;
+    environmentEdit = null;
+    if (!edit) return;
+    if (edit.replace) {
+      for (const card of document.querySelectorAll('.environment-card')) card.open = false;
+      return;
+    }
+    const cards = document.getElementById(edit.list)?.querySelectorAll('details');
+    if (!cards || cards.length === edit.open.length) return; // Removal may have been rejected.
+    if (edit.remove !== null) {
+      edit.open.splice(edit.remove, 1);
+      cards.forEach((card, index) => { card.open = edit.open[index]; });
+    } else {
+      const added = cards[cards.length - 1];
+      added.open = true;
+      added.querySelector('summary').focus({preventScroll: true});
+      added.scrollIntoView({block: 'nearest'});
+    }
+  };
   const configurationHelp = () => {
     const root = document.getElementById('configuration_inspector');
     if (!root) return;
@@ -333,11 +443,210 @@
       else field.append(help);
     }
   };
+  // The VM has already committed the step. All motion is disposable, including when
+  // someone steps again, seeks, changes speed or leaves this workspace mid-flight.
+  let cpuFrame = 0;
+  const cpuMotion = new Set();
+  let pendingInstruction = null;
+  function finishInstruction() {
+    if (!pendingInstruction) return;
+    // The user may have toggled the previous description while the CPU was active.
+    const prior = pendingInstruction.previous.querySelector('details');
+    const next = pendingInstruction.completed.querySelector('details');
+    if (prior && next) next.open = prior.open;
+    pendingInstruction.previous.replaceWith(pendingInstruction.completed);
+    pendingInstruction = null;
+  }
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  function stopCPUMotion() {
+    if (!cpuFrame && !cpuMotion.size && !pendingInstruction) return;
+    cancelAnimationFrame(cpuFrame);
+    cpuFrame = 0;
+    for (const animation of cpuMotion) animation.cancel();
+    cpuMotion.clear();
+    finishInstruction();
+    document.getElementById('organism_instruction_panel')?.removeAttribute('data-animating');
+    document.querySelectorAll('.cpu-flight, .cpu-old-value').forEach(node => node.remove());
+  }
+  reducedMotion.addEventListener('change', stopCPUMotion);
+  window.addEventListener('resize', stopCPUMotion);
+
+  function visibleCenter(node) {
+    if (!node) return null;
+    const box = node.getBoundingClientRect();
+    const x = box.left + box.width / 2, y = box.top + box.height / 2;
+    if (!box.width || !box.height || x < 0 || x > innerWidth) return null;
+    // Offscreen genome sites use the corresponding edge of the scrollable viewport.
+    const clip = node.closest('.memory-grid, .genome-execution-list')?.getBoundingClientRect();
+    const anchor = clip ? Math.max(clip.top + 8, Math.min(y, clip.bottom - 8)) : y;
+    if (anchor < 0 || anchor > innerHeight) return null;
+    return {x, y: anchor};
+  }
+
+  function animateCPU(root, duration, previous) {
+    const panel = root.querySelector('#organism_instruction_panel');
+    const cpu = panel?.querySelector('#organism_cpu');
+    const title = cpu?.querySelector('.cpu-title code');
+    cpuFrame = 0;
+    panel?.removeAttribute('data-animating');
+    if (!title || !root.isConnected) return finishInstruction();
+    const animate = (element, frames, start, end) => {
+      if (!element) return;
+      const animation = element.animate(frames, {
+        delay: start * duration, duration: (end - start) * duration,
+        easing: 'ease-in-out', fill: 'backwards'
+      });
+      cpuMotion.add(animation);
+      animation.onfinish = () => cpuMotion.delete(animation);
+      return animation;
+    };
+    const reveal = (node, start, end) => animate(node, [{opacity: 0}, {opacity: 1}], start, end);
+    const glow = (node, start, end, color = '#72e5dd') => {
+      // A whole task row or CPU contains several text colors. Light its edges so
+      // the labels and counts keep their contrast throughout the pulse.
+      const highlight = node.matches('.analysis-task-row, .organism-cpu')
+        ? {boxShadow: 'inset 0 0 0 2px ' + color + ', 0 0 14px ' + color, filter: 'brightness(1.4)'}
+        : {boxShadow: '0 0 12px ' + color, backgroundColor: color, color: '#061821'};
+      animate(node, [
+        {offset: 0, boxShadow: 'none'},
+        {offset: .45, ...highlight},
+        {offset: 1, boxShadow: 'none'}
+      ], start, end);
+    };
+    // Spans travel above the panels, never inside a scrolling genome or memory viewport.
+    function fly(text, start, end, from, to, color, grow = false) {
+      if (!from || !to) return;
+      const token = document.createElement('span');
+      token.className = 'cpu-flight';
+      token.setAttribute('aria-hidden', 'true');
+      token.textContent = text;
+      token.style.left = from.x + 'px';
+      token.style.top = from.y + 'px';
+      token.style.color = color;
+      document.body.append(token);
+      const move = (fraction, scale) => 'translate(-50%, -50%) translate('
+        + (to.x - from.x) * fraction + 'px,' + (to.y - from.y) * fraction + 'px) scale(' + scale + ')';
+      const flight = animate(token, [
+        {transform: move(0, 1), opacity: 0},
+        {transform: move(.1, grow ? 1.55 : 1.1), opacity: 1, offset: .23},
+        {transform: move(.88, grow ? 1.35 : 1.1), opacity: 1, offset: .8},
+        {transform: move(1, .9), opacity: 0}
+      ], start, end);
+      flight.addEventListener('finish', () => token.remove());
+    }
+    // Hold the previous value until the CPU reads it or the result arrives.
+    const holdValue = (node, until, revealAt = until) => {
+      if (!node?.matches('.stack-value code, .memory-cell code, .register-value code')) return;
+      const old = previous.values.get(node.parentElement.id);
+      if (old === undefined || old === node.textContent) return;
+      reveal(node, revealAt, revealAt + .05);
+      const copy = document.createElement('code');
+      copy.className = 'cpu-old-value';
+      copy.textContent = old;
+      copy.setAttribute('aria-hidden', 'true');
+      node.after(copy);
+      const hold = animate(copy, [{opacity: 1}, {opacity: 0}], until - .04, until);
+      hold.addEventListener('finish', () => copy.remove());
+    };
+    const name = title.textContent;
+    const center = visibleCenter(title);
+    const last = panel.querySelector('.previous');
+    const finish = visibleCenter(last.querySelector('code') || last.querySelector('h2'));
+    const cyan = '#96edf1';
+    fly(name, 0, .25, previous.instruction, center, cyan, true);
+    reveal(title, .16, .25);
+    for (const modifier of cpu.querySelectorAll('.cpu-modifier')) reveal(modifier, .18, .3);
+    for (const op of cpu.querySelectorAll('.cpu-calculation b')) reveal(op, .34, .46);
+    const read = new Set();
+    const results = [...cpu.querySelectorAll('[data-to]')];
+    for (const input of cpu.querySelectorAll('[data-from]')) {
+      const source = document.querySelector(input.dataset.from);
+      const origin = previous.heads.get(input.dataset.from) || visibleCenter(source);
+      read.add(source);
+      const replaced = results.some(output => output.dataset.to === input.dataset.from);
+      holdValue(source, .25, replaced ? .76 : .25);
+      const code = input.querySelector('code');
+      const color = getComputedStyle(input).color;
+      fly(code.textContent, .23, .49, origin, visibleCenter(code), color);
+      reveal(input, .37, .49);
+    }
+    for (const output of results) {
+      const target = document.querySelector(output.dataset.to);
+      const code = output.querySelector('code');
+      const color = getComputedStyle(output).color;
+      reveal(output, .46, .58);
+      fly(code.textContent, .55, .8, visibleCenter(code), visibleCenter(target), color);
+      if (target && !target.matches('.analysis-task-row')) {
+        if (!read.has(target)) holdValue(target, .76);
+        glow(target, .72, .94, color);
+      }
+    }
+    reveal(cpu.querySelector('.cpu-note'), .43, .58);
+    reveal(cpu.querySelector('.cpu-fault'), .43, .58);
+    if (cpu.classList.contains('cpu-error')) glow(cpu, .44, .9, '#ff9b9b');
+    for (const task of root.querySelectorAll('.analysis-task-row.just-changed')) {
+      glow(task, .61, 1, '#ffdf79');
+    }
+    fly(name, .78, 1, center, finish, cyan);
+    // Keep the last instruction and its task notes readable until the new one arrives.
+    const handoff = animate(last, [{opacity: 1}, {opacity: .75}], .96, 1);
+    handoff.addEventListener('finish', () => {
+      if (pendingInstruction?.previous === last) finishInstruction();
+    });
+    reveal(panel.querySelector('.next'), .24, .34);
+  }
+
+  function patchOrganism(html, duration) {
+    stopCPUMotion();
+    const root = document.getElementById('organism_mode_content');
+    if (!root) return;
+    const motion = duration > 0 && !reducedMotion.matches && !!root.animate;
+    let previous;
+    if (motion) {
+      previous = {
+        instruction: visibleCenter(root.querySelector('.next code')),
+        executed: root.querySelector('.previous')?.cloneNode(true),
+        heads: new Map(), values: new Map()
+      };
+      for (const slot of root.querySelectorAll(
+        '.stack-value:nth-of-type(-n+2), .memory-cell, .register-value')) {
+        previous.values.set(slot.id, slot.querySelector('code').textContent);
+      }
+      for (const head of root.querySelectorAll('[data-vm-head]')) {
+        const key = '[data-vm-head="' + head.dataset.vmHead + '"]';
+        previous.heads.set(key, visibleCenter(head));
+      }
+    }
+    patchHTML(root, html);
+    // Follow a memory access locally, without moving the page or changing the tracked head.
+    const memory = root.querySelector('.cpu-value[data-from^="#organism_memory_"], '
+      + '.cpu-value[data-to^="#organism_memory_"]');
+    if (memory) {
+      const cell = root.querySelector(memory.dataset.from || memory.dataset.to)?.parentElement;
+      if (cell) {
+        const grid = cell.parentElement;
+        const bounds = grid.getBoundingClientRect(), row = cell.getBoundingClientRect();
+        if (row.top < bounds.top || row.bottom > bounds.bottom)
+          grid.scrollTop += row.top - bounds.top - (bounds.height - row.height) / 2;
+      }
+    }
+    if (!motion) return;
+    const panel = root.querySelector('#organism_instruction_panel');
+    if (!panel) return;
+    const completed = panel.querySelector('.previous');
+    if (completed && previous.executed) {
+      pendingInstruction = {previous: previous.executed, completed};
+      completed.replaceWith(previous.executed);
+    }
+    panel.dataset.animating = 'true';
+    // Allow the tracked genome head and offspring controls to reach their new positions.
+    cpuFrame = requestAnimationFrame(() => animateCPU(root, duration, previous));
+  }
+
   window.AvidaInterface = {
     stabilizeLegend,
-    patchOrganism(html) {
-      patchHTML(document.getElementById('organism_mode_content'), html);
-    },
+    patchOrganism,
+    stopCPUMotion,
     preserveInspector() {
       const root = document.getElementById('org_stats_inspector');
       // An empty selection temporarily removes the sections. Retain their disclosure choices
@@ -371,6 +680,8 @@
     },
     refresh: null,
     preservePage() {
+      closeOrganismActions();
+      stopCPUMotion();
       const saved = new Map(page.map(item => [item.id, item]));
       for (const item of capture(document.getElementById('avida_app'))) saved.set(item.id, item);
       page = [...saved.values()];
@@ -385,6 +696,10 @@
       if (sort) sort.value = freezerSort;
       filterFreezer();
       configurationHelp();
+      restoreEnvironmentCards();
+      setupRename('lineage', 'lineage_selection');
+      setupRename('organism', 'organism_freezer_selector');
+      document.querySelector('#lineage_table [aria-current="true"]')?.scrollIntoView({block: 'center'});
       updateGenomeScrollHint();
       observeHeader();
       resizeFreezer();
