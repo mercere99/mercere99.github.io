@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Help and support · Librivore</title>
+  <link rel="canonical" href="https://ofria.com/Librivore/">
+  <link rel="icon" type="image/png" href="librivore.png">
+  <style>
+    :root { --page:#f9f8f1; --ink:#152a2a; --green:#114c41; --rule:#d9dbcf; --accent:#aa411c }
+    @media (prefers-color-scheme:dark) {
+      :root { --page:#101917; --ink:#f4f3eb; --green:#8edcc3; --rule:#344842; --accent:#ffac7d }
+    }
+    body { max-width:63rem; margin:auto; padding:0 6vw 2rem; background:var(--page);
+           color:var(--ink); font:1.06rem/1.65 -apple-system,BlinkMacSystemFont,system-ui,sans-serif }
+    header,footer,.brand,.heading,header nav { display:flex; align-items:center; gap:.65rem; flex-wrap:wrap }
+    header,footer,.heading { justify-content:space-between; padding:1.25rem 0; border-bottom:1px solid var(--rule) }
+    header nav { gap:1.6rem; font-size:.98rem; font-weight:560 }
+    header nav a { color:var(--green); text-decoration:none; padding:.65rem 0 }
+    header nav a[aria-current],header nav a:hover { text-decoration:underline; text-decoration-color:var(--accent);
+                                                  text-decoration-thickness:2px; text-underline-offset:.48rem }
+    .brand,h1,h2 { font-family:ui-serif,Georgia,'Times New Roman',serif; font-weight:bold; line-height:1.18 }
+    .brand { font-size:1.55rem; color:var(--ink); text-decoration:none; letter-spacing:-.03em }
+    img { border-radius:23% }
+    footer { border-top:1px solid var(--rule); border-bottom:0; margin-top:3rem; font-size:.94rem }
+    .heading { padding:2.5rem 0; flex-wrap:nowrap }
+    h1 { margin:0; font-size:clamp(2.25rem,6vw,4rem); letter-spacing:-.045em; text-wrap:balance }
+    h2 { font-size:1.6rem; margin:2rem 0 .6rem; color:var(--green); letter-spacing:-.02em; scroll-margin-top:1rem }
+    p { margin:.5rem 0 1rem; overflow-wrap:anywhere }
+    strong { font-weight:600 }
+    a { color:var(--accent); text-underline-offset:.2em }
+    a:focus-visible { outline:3px solid var(--green); outline-offset:4px }
+    .guide { display:grid; grid-template-columns:minmax(0,1fr) 16rem; gap:clamp(2rem,6vw,5rem); margin-top:2.2rem }
+    article > :first-child { margin-top:0; font-size:1.18rem; line-height:1.55 }
+    article a[href^=mailto] { font-weight:650 }
+    aside { position:sticky; top:2rem; align-self:start; border-left:1px solid var(--rule); padding-left:1.5rem }
+    aside strong { display:block; color:var(--accent); font-size:.8rem; text-transform:uppercase; letter-spacing:.09em }
+    aside ul { list-style:none; padding:0; margin:.5rem 0 0 }
+    aside a { display:block; padding:.5rem 0; line-height:1.4; color:var(--green); text-decoration:none;
+              font-size:.95rem; font-weight:530 }
+    aside a:hover { text-decoration:underline }
+    .jackets { position:relative; width:10rem; height:6.4rem; margin-right:1rem; flex:none }
+    .jackets i { position:absolute; width:4.65rem; height:6.4rem; border-radius:.24rem; left:2.7rem;
+                 transform-origin:50% 90%; background:linear-gradient(90deg,#0002 5%,transparent 5% 7%,#0003 7% 9%,transparent 9%),
+                 radial-gradient(100% 56% at 22% 109%,#132e2b 95%,transparent 96%),
+                 radial-gradient(96% 45% at 100% 92%,#357360 99%,transparent 100%),
+                 radial-gradient(90% 40% at 24% 88%,#ffc66b77 99%,transparent 100%),
+                 radial-gradient(circle at 54% 40%,#ffcc78 21%,transparent 22%),#124e42;
+                 box-shadow:0 .3rem .7rem #152a2a38 }
+    .jackets i:first-child { transform:translate(-1.9rem,.35rem) rotate(-16deg) scale(.88); background-color:#ae441c }
+    .jackets i:nth-child(2) { transform:translate(1.9rem,.35rem) rotate(16deg) scale(.88); background-color:#dd8d32 }
+    @media (max-width:52rem) {
+      body { max-width:40rem }
+      .guide { display:block; margin-top:1.6rem }
+      aside { display:none }
+      .heading { padding:1.65rem 0 }
+      .jackets { zoom:.72; margin:0 }
+    }
+    @media (max-width:32rem) {
+      .brand { font-size:1.27rem; gap:.43rem }
+      .brand img { width:34px; height:34px }
+      header { padding:.7rem 0 }
+      header nav { gap:.85rem; font-size:.9rem }
+      .jackets { zoom:.54 }
+      h2 { font-size:1.43rem }
+    }
+    @media (max-width:23rem) { .jackets { display:none } }
+  </style>
+</head>
+<body id="top">
+  <header>
+    <a class="brand" href="index.html"><img src="librivore.png" width="42" height="42" alt="">Librivore</a>
+    <nav aria-label="Librivore">
+      <a href="index.html" aria-current="page">Support</a>
+      <a href="privacy.html">Privacy</a>
+    </nav>
+  </header>
+  <main>
+    <div class="heading">
+      <h1>Help and support</h1>
+      <div class="jackets" aria-hidden="true"><i></i><i></i><i></i></div>
+    </div>
+    <div class="guide">
+      <article>
+        <p>For help with Librivore or to suggest a feature, email <a href="mailto:librivore@ofria.com">librivore@ofria.com</a>.</p>
+        <h2 id="how-do-i-play-my-first-book">How do I play my first book?</h2>
+        <p>Tap <strong>Explore LibriVox</strong> on the welcome screen or <strong>Discover</strong> in the app. Search for a title, author or reader. Open a recording and tap <strong>Play</strong>. Playing or downloading a recording adds it to your library. No sign-in is required.</p>
+        <h2 id="can-i-listen-offline">Can I listen offline?</h2>
+        <p>Tap <strong>Download</strong> on a book’s page. Keep Librivore open until the button says <strong>Downloaded</strong>. You can then find the book in <strong>Downloads</strong>. To free up space, tap <strong>Downloaded</strong> and choose <strong>Remove download</strong>. Your position stays saved.</p>
+        <h2 id="why-wont-a-recording-open">Why won’t a recording open?</h2>
+        <p>Opening a new recording needs internet access, even when search works offline. Try again later or choose another reading. If streaming stops, try downloading the book first.</p>
+        <h2 id="can-i-use-my-own-files">Can I use my own files?</h2>
+        <p>Choose <strong>Add your own library</strong> or open <strong>Library settings → Libraries → Add Dropbox library</strong>. You need a Dropbox viewing link that allows downloads without signing in. Use only books you have permission to share.</p>
+        <p>Librivore reads a prepared <strong>AudibleVisual.json</strong> catalog alongside M4B, M4A or MP3 files, or an OpenAudible <strong>books.json</strong> catalog with audio in a <strong>books</strong> subfolder. A folder of audio files alone won’t work. Encrypted files are unsupported.</p>
+        <p>Check every file before creating a link. Don’t link a folder with passwords, credentials.json, account details or other private files. If you add books, update the catalog, let Dropbox finish syncing and tap <strong>Refresh library</strong>.</p>
+        <h2 id="how-do-i-move-to-a-new-phone">How do I move to a new phone?</h2>
+        <p>In <strong>Library settings</strong>, tap <strong>Export backup</strong>. Save the file somewhere private. On the new phone, open a library or explore LibriVox, then choose <strong>Restore from backup</strong> in settings. This replaces listening data on that phone. Reconnect Dropbox folders and download offline copies separately.</p>
+        <h2 id="what-should-i-include-in-a-support-request">What should I include in a support request?</h2>
+        <p>Include your iPhone model, iOS version, Librivore version and what happened just before the problem. You can find the app version at the bottom of Library settings. Keep folder links, login details, catalog files and listening backups private.</p>
+      </article>
+      <aside>
+        <strong id="contents">On this page</strong>
+        <nav aria-labelledby="contents"><ul>
+<li><a href="#how-do-i-play-my-first-book" id="toc-how-do-i-play-my-first-book">How do I play my first book?</a></li>
+<li><a href="#can-i-listen-offline" id="toc-can-i-listen-offline">Can I listen offline?</a></li>
+<li><a href="#why-wont-a-recording-open" id="toc-why-wont-a-recording-open">Why won’t a recording open?</a></li>
+<li><a href="#can-i-use-my-own-files" id="toc-can-i-use-my-own-files">Can I use my own files?</a></li>
+<li><a href="#how-do-i-move-to-a-new-phone" id="toc-how-do-i-move-to-a-new-phone">How do I move to a new phone?</a></li>
+<li><a href="#what-should-i-include-in-a-support-request" id="toc-what-should-i-include-in-a-support-request">What should I include in a support request?</a></li>
+</ul></nav>
+      </aside>
+    </div>
+  </main>
+  <footer>
+    <a href="#top">Back to top</a>
+    <a href="privacy.html">Privacy policy</a>
+  </footer>
+</body>
+</html>
