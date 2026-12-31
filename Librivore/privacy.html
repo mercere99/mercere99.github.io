@@ -5,107 +5,51 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>Privacy policy · Librivore</title>
+  <meta name="description" content="Learn what Librivore stores on your iPhone and how the app connects to LibriVox, Internet Archive and Dropbox.">
   <link rel="canonical" href="https://ofria.com/Librivore/privacy.html">
   <link rel="icon" type="image/png" href="librivore.png">
-  <style>
-    :root { --page:#f9f8f1; --ink:#152a2a; --green:#114c41; --rule:#d9dbcf; --accent:#aa411c }
-    @media (prefers-color-scheme:dark) {
-      :root { --page:#101917; --ink:#f4f3eb; --green:#8edcc3; --rule:#344842; --accent:#ffac7d }
-    }
-    body { max-width:63rem; margin:auto; padding:0 6vw 2rem; background:var(--page);
-           color:var(--ink); font:1.06rem/1.65 -apple-system,BlinkMacSystemFont,system-ui,sans-serif }
-    header,footer,.brand,.heading,header nav { display:flex; align-items:center; gap:.65rem; flex-wrap:wrap }
-    header,footer,.heading { justify-content:space-between; padding:1.25rem 0; border-bottom:1px solid var(--rule) }
-    header nav { gap:1.6rem; font-size:.98rem; font-weight:560 }
-    header nav a { color:var(--green); text-decoration:none; padding:.65rem 0 }
-    header nav a[aria-current],header nav a:hover { text-decoration:underline; text-decoration-color:var(--accent);
-                                                  text-decoration-thickness:2px; text-underline-offset:.48rem }
-    .brand,h1,h2 { font-family:ui-serif,Georgia,'Times New Roman',serif; font-weight:bold; line-height:1.18 }
-    .brand { font-size:1.55rem; color:var(--ink); text-decoration:none; letter-spacing:-.03em }
-    img { border-radius:23% }
-    footer { border-top:1px solid var(--rule); border-bottom:0; margin-top:3rem; font-size:.94rem }
-    .heading { padding:2.5rem 0; flex-wrap:nowrap }
-    h1 { margin:0; font-size:clamp(2.25rem,6vw,4rem); letter-spacing:-.045em; text-wrap:balance }
-    h2 { font-size:1.6rem; margin:2rem 0 .6rem; color:var(--green); letter-spacing:-.02em; scroll-margin-top:1rem }
-    p { margin:.5rem 0 1rem; overflow-wrap:anywhere }
-    strong { font-weight:600 }
-    a { color:var(--accent); text-underline-offset:.2em }
-    a:focus-visible { outline:3px solid var(--green); outline-offset:4px }
-    .guide { display:grid; grid-template-columns:minmax(0,1fr) 16rem; gap:clamp(2rem,6vw,5rem); margin-top:2.2rem }
-    article > :first-child { margin-top:0; font-size:1.18rem; line-height:1.55 }
-    article a[href^=mailto] { font-weight:650 }
-    aside { position:sticky; top:2rem; align-self:start; border-left:1px solid var(--rule); padding-left:1.5rem }
-    aside strong { display:block; color:var(--accent); font-size:.8rem; text-transform:uppercase; letter-spacing:.09em }
-    aside ul { list-style:none; padding:0; margin:.5rem 0 0 }
-    aside a { display:block; padding:.5rem 0; line-height:1.4; color:var(--green); text-decoration:none;
-              font-size:.95rem; font-weight:530 }
-    aside a:hover { text-decoration:underline }
-    .jackets { position:relative; width:10rem; height:6.4rem; margin-right:1rem; flex:none }
-    .jackets i { position:absolute; width:4.65rem; height:6.4rem; border-radius:.24rem; left:2.7rem;
-                 transform-origin:50% 90%; background:linear-gradient(90deg,#0002 5%,transparent 5% 7%,#0003 7% 9%,transparent 9%),
-                 radial-gradient(100% 56% at 22% 109%,#132e2b 95%,transparent 96%),
-                 radial-gradient(96% 45% at 100% 92%,#357360 99%,transparent 100%),
-                 radial-gradient(90% 40% at 24% 88%,#ffc66b77 99%,transparent 100%),
-                 radial-gradient(circle at 54% 40%,#ffcc78 21%,transparent 22%),#124e42;
-                 box-shadow:0 .3rem .7rem #152a2a38 }
-    .jackets i:first-child { transform:translate(-1.9rem,.35rem) rotate(-16deg) scale(.88); background-color:#ae441c }
-    .jackets i:nth-child(2) { transform:translate(1.9rem,.35rem) rotate(16deg) scale(.88); background-color:#dd8d32 }
-    @media (max-width:52rem) {
-      body { max-width:40rem }
-      .guide { display:block; margin-top:1.6rem }
-      aside { display:none }
-      .heading { padding:1.65rem 0 }
-      .jackets { zoom:.72; margin:0 }
-    }
-    @media (max-width:32rem) {
-      .brand { font-size:1.27rem; gap:.43rem }
-      .brand img { width:34px; height:34px }
-      header { padding:.7rem 0 }
-      header nav { gap:.85rem; font-size:.9rem }
-      .jackets { zoom:.54 }
-      h2 { font-size:1.43rem }
-    }
-    @media (max-width:23rem) { .jackets { display:none } }
-  </style>
+  <link rel="stylesheet" href="librivore.css">
 </head>
 <body id="top">
+  <a class="skip" href="#content">Skip to privacy policy</a>
   <header>
-    <a class="brand" href="index.html"><img src="librivore.png" width="42" height="42" alt="">Librivore</a>
-    <nav aria-label="Librivore">
-      <a href="index.html">Support</a>
-      <a href="privacy.html" aria-current="page">Privacy</a>
-    </nav>
-  </header>
-  <main>
-    <div class="heading">
-      <h1>Privacy policy</h1>
-      <div class="jackets" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="wrap row">
+      <a class="brand" href="index.html"><img src="librivore.png" width="44" height="44" alt="">Librivore</a>
+      <nav aria-label="Main">
+        <a href="index.html#features">Features</a>
+        <a href="index.html#support">Support</a>
+        <a href="privacy.html" aria-current="page">Privacy</a>
+      </nav>
     </div>
-    <div class="guide">
-      <article>
-        <p>Librivore works without an account. It has no ads, tracking or analytics. The developer does not run a server that receives your library, searches or listening history.</p>
-        <h2 id="on-your-iphone">On your iPhone</h2>
-        <p>Librivore stores book details, artwork and downloads so you can browse and listen offline. It saves your preferences, positions, bookmarks, tags, edits and listening history to resume playback and show your statistics. Searches run on your phone.</p>
-        <p>iOS can display the current title, artwork and playback position on the Lock Screen and connected devices. Your device backups may include listening data and settings. Librivore excludes its cached catalogs, covers and downloaded audio from those backups.</p>
-        <h2 id="librivox-and-internet-archive">LibriVox and Internet Archive</h2>
-        <p>Opening an unsaved recording sends its ID to LibriVox for chapter details. Refreshing the catalog sends a date and page information. Internet Archive receives requests for covers as you browse, including search results, and for audio when you stream or download a recording. These requests can reveal which books appear on screen or which sections you play.</p>
-        <h2 id="optional-dropbox-libraries">Optional Dropbox libraries</h2>
-        <p>Librivore stores the folder link in this iPhone’s Keychain. It sends the link and requested file paths only to Dropbox to fetch the catalog, covers and audio. It never needs your Dropbox password. If you import a reading history file, Librivore reads it on your device.</p>
-        <p>Anyone with a viewing link may be able to access every file in that folder. Keep the link private. Never link a folder containing credentials or personal account files.</p>
-        <h2 id="network-requests">Network requests</h2>
-        <p>Each service you use can see your IP address, request time and the files or records requested. Librivore uses encrypted connections. These services manage their own logs and retention. Contact the relevant service about its records. To avoid new requests while listening, download your book and listen offline.</p>
-        <p>You can read this policy and the help guide inside Librivore without connecting to the website. If you visit the online pages, <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages">GitHub Pages</a> logs your IP address for security.</p>
-        <h2 id="removing-data">Removing data</h2>
-        <p>To remove a Dropbox link from Keychain, go to <strong>Library settings → Libraries</strong>, open the folder menu and choose <strong>Disconnect library</strong>. This also removes that catalog and its downloads. It keeps listening progress. To stop others using the link, delete the shared link in Dropbox.</p>
-        <p>You can remove a download from the book’s page. To clear local listening data, disconnect your folders first, then delete the app from your iPhone. Offloading the app preserves its data. Manage device backups separately.</p>
-        <p>An exported listening backup includes history, book titles and bookmarks. It excludes audio and Dropbox links. Protect the file and delete it from the location you chose when you no longer need it.</p>
-        <h2 id="support-and-privacy-requests">Support and privacy requests</h2>
-        <p>The developer uses your email address and the details you send to answer your support request. Messages stay in email until deleted. Please leave out private links, credentials and backup files.</p>
-        <p>For privacy questions or to request deletion of support correspondence, email <a href="mailto:librivore@ofria.com">librivore@ofria.com</a>.</p>
-      </article>
-      <aside>
-        <strong id="contents">On this page</strong>
-        <nav aria-labelledby="contents"><ul>
+  </header>
+  <main id="content">
+    <section class="wrap guide" aria-labelledby="guide-title">
+      <h1 id="guide-title">Privacy policy</h1>
+      <div class="guide-body">
+        <article>
+          <p>Librivore works without an account. It has no ads, tracking or analytics. The developer does not run a server that receives your library, searches or listening history.</p>
+          <h2 id="on-your-iphone">On your iPhone</h2>
+          <p>Librivore stores book details, artwork and downloads so you can browse and listen offline. It saves your preferences, positions, bookmarks, tags, edits and listening history to resume playback and show your statistics. Searches run on your phone.</p>
+          <p>iOS can display the current title, artwork and playback position on the Lock Screen and connected devices. Your device backups may include listening data and settings. Librivore excludes its cached catalogs, covers and downloaded audio from those backups.</p>
+          <h2 id="librivox-and-internet-archive">LibriVox and Internet Archive</h2>
+          <p>Opening an unsaved recording sends its ID to LibriVox for chapter details. Refreshing the catalog sends a date and page information. Internet Archive receives requests for covers as you browse, including search results, and for audio when you stream or download a recording. These requests can reveal which books appear on screen or which sections you play.</p>
+          <h2 id="optional-dropbox-libraries">Optional Dropbox libraries</h2>
+          <p>Librivore stores the folder link in this iPhone’s Keychain. It sends the link and requested file paths only to Dropbox to fetch the catalog, covers and audio. It never needs your Dropbox password. If you import a reading history file, Librivore reads it on your device.</p>
+          <p>Anyone with a viewing link may be able to access every file in that folder. Keep the link private. Never link a folder containing credentials or personal account files.</p>
+          <h2 id="network-requests">Network requests</h2>
+          <p>Each service you use can see your IP address, request time and the files or records requested. Librivore uses encrypted connections. These services manage their own logs and retention. Contact the relevant service about its records. To avoid new requests while listening, download your book and listen offline.</p>
+          <p>You can read this policy and the help guide inside Librivore without connecting to the website. If you visit the online pages, <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages">GitHub Pages</a> logs your IP address for security.</p>
+          <h2 id="removing-data">Removing data</h2>
+          <p>To remove a Dropbox link from Keychain, go to <strong>Library settings → Libraries</strong>, open the folder menu and choose <strong>Disconnect library</strong>. This also removes that catalog and its downloads. It keeps listening progress. To stop others using the link, delete the shared link in Dropbox.</p>
+          <p>You can remove a download from the book’s page. To clear local listening data, disconnect your folders first, then delete the app from your iPhone. Offloading the app preserves its data. Manage device backups separately.</p>
+          <p>An exported listening backup includes history, book titles and bookmarks. It excludes audio and Dropbox links. Protect the file and delete it from the location you chose when you no longer need it.</p>
+          <h2 id="support-and-privacy-requests">Support and privacy requests</h2>
+          <p>The developer uses your email address and the details you send to answer your support request. Messages stay in email until deleted. Please leave out private links, credentials and backup files.</p>
+          <p>For privacy questions or to request deletion of support correspondence, email <a href="mailto:librivore@ofria.com">librivore@ofria.com</a>.</p>
+        </article>
+        <aside>
+          <strong id="contents">On this page</strong>
+          <nav aria-labelledby="contents"><ul>
 <li><a href="#on-your-iphone" id="toc-on-your-iphone">On your iPhone</a></li>
 <li><a href="#librivox-and-internet-archive" id="toc-librivox-and-internet-archive">LibriVox and Internet Archive</a></li>
 <li><a href="#optional-dropbox-libraries" id="toc-optional-dropbox-libraries">Optional Dropbox libraries</a></li>
@@ -113,12 +57,13 @@
 <li><a href="#removing-data" id="toc-removing-data">Removing data</a></li>
 <li><a href="#support-and-privacy-requests" id="toc-support-and-privacy-requests">Support and privacy requests</a></li>
 </ul></nav>
-      </aside>
-    </div>
+        </aside>
+      </div>
+    </section>
   </main>
-  <footer>
-    <a href="#top">Back to top</a>
-    <a href="index.html">Help and support</a>
+  <footer class="wrap row">
+    <a href="#top">Back to top ↑</a>
+    <a href="index.html#support">Help and support</a>
   </footer>
 </body>
 </html>

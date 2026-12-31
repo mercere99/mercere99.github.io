@@ -1,0 +1,317 @@
+:root {
+  color-scheme: light dark;
+  --page: #fffcf4;
+  --paper: #fcf7e9;
+  --ink: #103932;
+  --text: #314c48;
+  --green: #0c564a;
+  --rust: #a14b21;
+  --line: #dcded0;
+  --tint: #ffd38b;
+  --accent: #ffbe60;
+  --serif: Georgia, 'Times New Roman', serif;
+  --width: min(86%, 74rem);
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--page);
+  color: var(--text);
+  margin: 0;
+  font: 1.0625rem/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+h1, h2, h3, p, figure { margin: 0; }
+h1, h2, h3, .brand {
+  font-family: var(--serif);
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: -.035em;
+  line-height: 1.14;
+  text-wrap: balance;
+}
+h2, h3 { font-size: clamp(1.45rem, 2.15vw, 1.9rem); }
+p { text-wrap: pretty; }
+a { color: var(--green); text-underline-offset: .22em; }
+a:hover { text-decoration-thickness: .13em; }
+:focus-visible { outline: 3px solid var(--rust); outline-offset: 5px; }
+:target { scroll-margin-top: 1.6rem; }
+.wrap { width: var(--width); margin-inline: auto; }
+.row, header nav, .actions, .brand, .eyebrow, .button, .controls {
+  display: flex;
+  align-items: center;
+}
+.row { justify-content: space-between; }
+.skip {
+  position: absolute;
+  z-index: 2;
+  background: var(--page);
+  top: -10rem;
+  padding: .65rem 1.2rem;
+  left: 1rem;
+}
+.skip:focus { top: 1rem; }
+header { background: var(--paper); border-bottom: 1px solid var(--line); }
+header .row { min-height: 5.1rem; gap: 1rem; flex-wrap: wrap; }
+.brand { gap: .5rem; font-size: 2rem; text-decoration: none; }
+.brand img { border-radius: 23%; }
+header nav { gap: clamp(1rem, 3vw, 3rem); }
+header nav a, footer a { font-size: 1rem; font-weight: 550; text-decoration: none; }
+header nav a { padding-block: .7rem; color: var(--ink); }
+header nav a:hover, [aria-current], footer a:hover { text-decoration: underline; }
+
+/* Align the setting sun and lighthouse around the phone. */
+.hero { background: var(--paper); position: relative; isolation: isolate; overflow: hidden; }
+.hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset-block: 0;
+  left: calc(50% + min(23.22vw, 19.98rem));
+  width: clamp(82rem, 148vw, 130rem);
+  transform: translateX(-27.5%);
+  background: url("media/coast.svg") center / 100% 100% no-repeat;
+}
+.intro {
+  display: grid;
+  grid-template-columns: 54% 46%;
+  align-items: center;
+  padding-block: clamp(2.5rem, 3.6vw, 3.6rem);
+}
+.copy { padding-block: 1rem; }
+.eyebrow {
+  color: var(--rust);
+  text-transform: uppercase;
+  font-weight: 650;
+  font-size: .83rem;
+  letter-spacing: .13em;
+  gap: .85rem;
+}
+#welcome {
+  font-size: min(4.96vw, 4.27rem);
+  line-height: 1.025;
+  letter-spacing: -.046em;
+  margin-block: .3em;
+}
+#welcome em { color: var(--green); }
+.lead { font-size: clamp(1.08rem, 1.5vw, 1.31rem); max-width: min(88%, 25em); }
+.actions { flex-wrap: wrap; gap: 1rem 2rem; margin-top: 2rem; font-weight: 600; }
+.button {
+  background: #0d5044;
+  color: #fffdf3;
+  text-decoration: none;
+  padding: .84rem 1.6rem;
+  gap: .95rem;
+  border-radius: 2rem;
+}
+.button:hover { background: #083a32; }
+.button svg { color: var(--accent); }
+.beta-link { padding-block: .65rem; }
+.device {
+  position: relative;
+  width: clamp(13.8rem, 20.1vw, 17.5rem);
+  margin-inline: auto;
+  padding: clamp(6px, .55vw, 8px);
+  border-radius: 16% / 7.7%;
+  background: #0f1413;
+  box-shadow: 0 0 0 1px #797975, 0 0 0 2px #2b322f, 0 1rem 2rem #09282045, 0 .4rem .6rem #10373030;
+}
+.device img { width: 100%; height: auto; display: block; border-radius: 14% / 6.6%; }
+
+/* Listening features and beta availability */
+.features {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: min(3.5vw, 3rem);
+  padding-block: clamp(3rem, 4vw, 4.2rem);
+}
+.symbol {
+  display: block;
+  width: 2.8rem;
+  height: 2.8rem;
+  fill: none;
+  stroke: var(--green);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.25;
+  margin-bottom: 1rem;
+}
+.symbol .tint { fill: var(--tint); }
+.features p, .beta p, figcaption p { margin-top: .7rem; }
+.beta {
+  padding: clamp(1.6rem, 3.5vw, 3.5rem);
+  background: #104b41;
+  color: #fffbed;
+  border-radius: 1.4rem;
+}
+.beta h2 { color: inherit; font-size: clamp(1.8rem, 2.8vw, 2.5rem); }
+.beta p { max-width: 76ch; }
+.beta a { color: var(--tint); }
+.beta :focus-visible { outline-color: var(--accent); }
+
+/* Inline without JavaScript, one screen at a time in the dialog. */
+.tour figure:not([hidden]) {
+  display: grid;
+  align-items: center;
+  grid-template-columns: min(15rem, 28vh) 1fr;
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+}
+main > .tour figure { margin: 3rem auto; max-width: 47rem; }
+.tour img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14% / 6.6%;
+  box-shadow: 0 0 0 5px #15231f, 0 1.2rem 2rem #082f2926;
+}
+.tour h2 { font-size: clamp(2rem, 3.5vw, 2.7rem); }
+html:has(dialog[open]) { overflow: hidden; }
+dialog:not([open]) { display: none; }
+dialog {
+  width: min(90vw, 48rem);
+  max-height: 92dvh;
+  padding: 2.6rem;
+  border: none;
+  border-radius: 1.5rem;
+  background: var(--page);
+  color: var(--text);
+}
+dialog::backdrop { background: #051e1bd4; }
+dialog .tour { width: 100%; }
+dialog .tour figure { min-height: min(58vh, 32rem); }
+dialog figcaption { padding-block: 1.5rem 4.5rem; }
+dialog button {
+  width: 2.8rem;
+  height: 2.8rem;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--page);
+  color: var(--green);
+  font: 1.55rem/1 system-ui, sans-serif;
+  cursor: pointer;
+}
+dialog button:hover { background: var(--green); color: var(--page); }
+.close { position: absolute; right: 1rem; top: 1rem; }
+.controls { position: absolute; right: 2.6rem; bottom: 2rem; gap: 1.2rem; font-variant-numeric: tabular-nums; }
+
+/* Help and privacy share their text with the app. */
+.guide { padding-block: clamp(3rem, 6vw, 6rem); }
+#guide-title { font-size: clamp(2.4rem, 4vw, 3.6rem); }
+.guide-body {
+  display: grid;
+  grid-template-columns: minmax(0, 66ch) 1fr;
+  gap: 7%;
+  margin-top: 1.5rem;
+}
+article { font-size: 1.125rem; overflow-wrap: anywhere; }
+article h2, article h3 { margin-block: 2.25rem .7rem; }
+article p + p { margin-top: 1rem; }
+aside { align-self: start; position: sticky; top: 2rem; font-size: .98rem; }
+aside strong { color: var(--ink); }
+aside ul { padding: 0; margin: 0; list-style-type: none; }
+aside li { margin-top: .75rem; }
+footer { border-top: 1px solid var(--line); padding-block: 1.7rem; }
+
+@media (max-width: 66rem) {
+  :root { --width: 90%; }
+  .hero::before { left: 74.3%; }
+  .guide-body { grid-template-columns: 2.2fr 1fr; gap: 5%; }
+  .actions { gap: .75rem 1.5rem; }
+  .features { gap: 2rem; }
+}
+@media (max-width: 51rem) {
+  header .row { min-height: 4.35rem; }
+  .hero::before {
+    top: auto;
+    left: 50%;
+    width: 90rem;
+    height: 35rem;
+  }
+  .intro { grid-template-columns: 100%; padding: 2.8rem 0 2.3rem; }
+  .copy { text-align: center; padding: 0 0 2.5rem; }
+  .eyebrow, .actions { justify-content: center; }
+  #welcome { font-size: clamp(2.4rem, 10.1vw, 4.5rem); }
+  .lead { margin-inline: auto; max-width: 30em; }
+  .actions { margin-top: 1.5rem; }
+  .device { width: 13.4rem; }
+  .features { grid-template-columns: 1fr; }
+  .features div { display: grid; grid-template-columns: 2.4rem 1fr; column-gap: 1rem; }
+  .features p { grid-column: 2; margin-top: .3rem; }
+  .symbol { width: 100%; height: auto; margin: 0; grid-row: span 2; }
+  .guide-body { grid-template-columns: 100%; gap: 2.3rem; }
+  .guide-body aside { display: none; }
+  .guide-body article { font-size: 1.0625rem; }
+  .tour figure:not([hidden]) { grid-template-columns: min(26vw, 23vh) 1fr; }
+  dialog { padding: 2.1rem 1.5rem; }
+  .controls { right: 1.5rem; }
+}
+@media (max-width: 38rem) {
+  .brand { font-size: 1.5rem; gap: .3rem; }
+  .brand img { width: 2rem; height: 2rem; }
+  header nav a { font-size: .91rem; }
+  header nav { gap: .85rem; }
+  header .row { gap: .4rem; }
+  .eyebrow { font-size: .73rem; gap: .5rem; }
+  .eyebrow svg { width: 2.3rem; }
+  .lead, .actions { font-size: 1rem; }
+  .button { padding: .7rem 1.1rem; gap: .6rem; }
+  .hero::before { width: 80rem; height: 32rem; }
+  .device { width: 12rem; }
+  .intro { padding-block: 2rem 1.65rem; }
+  .copy { padding-bottom: 2rem; }
+  .features { padding-block: 2.25rem; }
+  .tour figure:not([hidden]) { grid-template-columns: 1fr; }
+  .tour img { width: min(43vw, 11rem); margin-inline: auto; }
+  dialog { font-size: 1rem; padding: 1.7rem 1.3rem 1rem; max-width: 100%; width: 94%; }
+  dialog .tour img { width: min(45vw, 20dvh); }
+  dialog .tour figure { min-height: auto; grid-template-rows: auto minmax(12rem, auto); align-items: start; }
+  dialog figcaption { padding-block: 0; }
+  dialog h2 { font-size: 1.7rem; }
+  .controls { position: static; margin-top: 1rem; justify-content: center; }
+}
+@media (max-width: 25rem) {
+  header nav a:first-child { display: none; }
+  #welcome { font-size: 10.1vw; }
+  .actions { gap: 1.25rem; }
+}
+@media (max-height: 44rem) and (min-width: 38.01rem) {
+  dialog { padding: 1.1rem 4.5rem 1.1rem 1.5rem; font-size: 1rem; }
+  dialog .tour figure:not([hidden]) { grid-template-columns: min(32dvh, 14rem) 1fr; min-height: 70dvh; }
+  dialog figcaption { padding-block: .5rem 3.75rem; }
+  dialog .tour h2 { font-size: 1.7rem; }
+  .controls { bottom: 1rem; right: 1.5rem; }
+}
+@media (max-height: 44rem) and (max-width: 38rem) {
+  dialog { padding-top: 1rem; line-height: 1.4; }
+  dialog .tour img { width: min(40vw, 16dvh); }
+  dialog .tour figure { gap: 1rem; grid-template-rows: auto minmax(10.5rem, auto); }
+  dialog .tour h2 { font-size: 1.5rem; }
+}
+@media (max-height: 24rem) and (min-width: 32rem) {
+  dialog { padding: 1rem 4rem 1rem 1.2rem; font-size: .96rem; line-height: 1.35; }
+  dialog .tour figure:not([hidden]) {
+    grid-template: auto / 31dvh 1fr;
+    align-items: center;
+    gap: 1.25rem;
+  }
+  dialog .tour img { width: 100%; }
+  dialog figcaption { padding-block: 0 3.75rem; }
+  .close { top: .7rem; right: .7rem; }
+  .controls { position: absolute; bottom: .85rem; right: 4rem; margin: 0; }
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #0f2422;
+    --paper: #152f2b;
+    --ink: #fff7e5;
+    --text: #d5e3dd;
+    --green: #98dfc6;
+    --line: #38514b;
+    --rust: #ffbd75;
+    --tint: #ffce85;
+  }
+  .hero::before { filter: brightness(.74); }
+  .button { color: #113832; background: var(--accent); }
+  .button svg { color: #113832; }
+  .button:hover { background: #ffd38b; }
+  .symbol .tint { fill: #685232; }
+}
